@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:modify_damage",
+  "direction": "in",
+  "multiplier": 0.0,
+  "damage_type": "fly_into_wall",
+  "name": "Aerodynamic Ward",
+  "description": "Immunity to kinetic wall collision damage."
+}

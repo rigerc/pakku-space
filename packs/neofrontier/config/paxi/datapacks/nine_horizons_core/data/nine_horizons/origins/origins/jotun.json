@@ -1,0 +1,13 @@
+{
+  "name": "Jotun (Jotunheim)",
+  "description": "Colossal mountain giant with unmatched raw brute force.\n\n(+) +5 Max Hearts (+10 HP) and +3 melee attack damage\n(+) Extended reach (+1.0 block)\n(-) Massive hitbox and slightly reduced sprint agility",
+  "icon": "minecraft:iron_block",
+  "impact": "high",
+  "order": 9,
+  "powers": [
+    "nine_horizons:jotun_colossal_frame",
+    "nine_horizons:jotun_heavy_strike",
+    "nine_horizons:jotun_extended_reach",
+    "nine_horizons:jotun_hunger"
+  ]
+}

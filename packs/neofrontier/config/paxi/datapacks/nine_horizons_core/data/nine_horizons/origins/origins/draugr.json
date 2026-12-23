@@ -1,0 +1,12 @@
+{
+  "name": "Draugr (Helheim)",
+  "description": "Undead warrior risen from the underworld.\n\n(+) Permanent night vision and water breathing (cannot drown)\n(+) Massive combat strength in the dark and at night\n(-) Burns in direct daylight unless wearing a helmet or standing in water",
+  "icon": "minecraft:wither_skeleton_skull",
+  "impact": "high",
+  "order": 8,
+  "powers": [
+    "nine_horizons:draugr_undead",
+    "nine_horizons:draugr_night_hunter",
+    "nine_horizons:draugr_sun_burn"
+  ]
+}

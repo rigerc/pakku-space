@@ -1,0 +1,11 @@
+{
+  "type": "neoorigins:restrict_items",
+  "item_condition": {
+    "type": "neoorigins:ingredient",
+    "item": "minecraft:firework_rocket"
+  },
+  "prevent_use": true,
+  "deny": true,
+  "name": "Celestial Purity",
+  "description": "Asgardian flight disdains mortal contraptions. You cannot use fireworks to propel your celestial wings."
+}

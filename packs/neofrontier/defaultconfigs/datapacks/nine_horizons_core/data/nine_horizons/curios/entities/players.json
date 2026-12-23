@@ -1,0 +1,18 @@
+{
+  "entities": [
+    "player"
+  ],
+  "slots": [
+    "head",
+    "necklace",
+    "back",
+    "body",
+    "belt",
+    "hands",
+    "feet",
+    "ring",
+    "charm",
+    "spellbook",
+    "curio"
+  ]
+}

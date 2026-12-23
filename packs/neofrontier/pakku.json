@@ -1,0 +1,9 @@
+{
+    "name": "NeoFrontier",
+    "version": "2.0.7",
+    "overrides": [
+        "config",
+        "defaultconfigs",
+        "kubejs"
+    ]
+}

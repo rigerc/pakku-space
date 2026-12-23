@@ -1,0 +1,13 @@
+{
+  "name": "Dwarf (Nidavellir)",
+  "description": "Tanky underground miner built for deep cave delving.\n\n(+) Permanent darkvision in subterranean caves\n(+) +4 Natural Armor and +30% underground mining speed\n(-) Shorter attack and interaction reach (-0.5 blocks)",
+  "icon": "minecraft:iron_pickaxe",
+  "impact": "high",
+  "order": 3,
+  "powers": [
+    "nine_horizons:dwarf_darkvision",
+    "nine_horizons:dwarf_stonecunning",
+    "nine_horizons:dwarf_iron_skin",
+    "nine_horizons:dwarf_short_reach"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.movement_speed",
+  "amount": 0.02,
+  "operation": "add_value",
+  "name": "Grace of Alfheim",
+  "description": "Increased movement speed and agile reflexes."
+}

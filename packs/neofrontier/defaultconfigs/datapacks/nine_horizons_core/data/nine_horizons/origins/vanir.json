@@ -1,0 +1,12 @@
+{
+  "name": "Vanir (Vanaheim)",
+  "description": "Nature guardian connected to plants and living beasts.\n\n(+) Constant passive regeneration in sunlight and lush biomes\n(+) Faster crop growth and bonus harvest yields\n(-) Takes a penalty to health when trapped deep underground in barren rock",
+  "icon": "minecraft:flowering_azalea",
+  "impact": "medium",
+  "order": 7,
+  "powers": [
+    "nine_horizons:vanir_aura",
+    "nine_horizons:vanir_nature_harvest",
+    "nine_horizons:vanir_stone_wither"
+  ]
+}

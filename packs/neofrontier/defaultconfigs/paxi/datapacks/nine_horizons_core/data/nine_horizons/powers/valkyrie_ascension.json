@@ -1,0 +1,45 @@
+{
+  "type": "neoorigins:active_ability",
+  "cooldown_ticks": 300,
+  "cooldown_icon": "minecraft:feather",
+  "cooldown_countdown": true,
+  "always_show_icon": true,
+  "key": "key.origins.primary_active",
+  "entity_action": {
+    "type": "neoorigins:and",
+    "actions": [
+      {
+        "type": "neoorigins:add_velocity",
+        "y": 1.4,
+        "set": true,
+        "space": "world"
+      },
+      {
+        "type": "neoorigins:apply_effect",
+        "effect": "minecraft:slow_falling",
+        "duration": 160,
+        "amplifier": 0,
+        "show_particles": true,
+        "show_icon": true
+      },
+      {
+        "type": "neoorigins:execute_command",
+        "command": "playsound minecraft:block.amethyst_block.chime player @a ~ ~ ~ 2 1.5"
+      },
+      {
+        "type": "neoorigins:execute_command",
+        "command": "playsound minecraft:entity.illusioner.cast_spell player @a ~ ~ ~ 1.5 1.8"
+      },
+      {
+        "type": "neoorigins:execute_command",
+        "command": "particle minecraft:totem_of_undying ~ ~1 ~ 0.5 1.0 0.5 0.2 40 normal"
+      },
+      {
+        "type": "neoorigins:execute_command",
+        "command": "particle minecraft:end_rod ~ ~0.5 ~ 0.3 0.5 0.3 0.05 25 normal"
+      }
+    ]
+  },
+  "name": "Valkyrie Ascension",
+  "description": "Press Primary Active to vault into the heavens on radiant wings! Grants vertical launch and celestial gliding (15s cooldown)."
+}

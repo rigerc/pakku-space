@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.max_health",
+  "amount": -2.0,
+  "operation": "add_value",
+  "name": "Stone Sickness",
+  "description": "-1 Heart maximum health when severed from sunlight and wild nature."
+}

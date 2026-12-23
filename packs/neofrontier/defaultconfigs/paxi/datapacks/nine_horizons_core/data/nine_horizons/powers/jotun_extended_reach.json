@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:block_interaction_range",
+  "amount": 1.0,
+  "operation": "add_value",
+  "name": "Titan Reach",
+  "description": "+1.0 block interaction range from your massive arms."
+}

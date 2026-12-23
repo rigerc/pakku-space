@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:effect_immunity",
+  "effect": "minecraft:slowness",
+  "name": "Glacial Blood",
+  "description": "Immune to freezing, sub-zero frostbite, and movement slowness."
+}
