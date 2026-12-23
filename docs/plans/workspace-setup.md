@@ -8,13 +8,13 @@ Status: in progress. Last updated 2026-12-23.
 | 2. Toolchain | Done |
 | 3. CurseForge key | Done |
 | 4. Template and build commands | Done, tried on a throwaway multiplatform pack |
-| 5. Server | Written, no server started yet |
+| 5. Server | Test level 2 passed on a small pack (three mods). `just server` not run yet |
 | 6. Client | Written, no client started yet |
 | 7. Performance | Written, not run yet |
 | 8. Agent instructions | Done |
 | 9. Acceptance | Not started |
 
-The first server start is on hold at the owner's request.
+The owner allows game starts one step at a time. The first server test ran on 2026-12-23.
 
 ## Goal
 

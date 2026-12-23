@@ -4,7 +4,7 @@
 
 Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/juraj-hrivnak/Pakku), with commands to build, test and profile each of them. New packs start on Minecraft 1.21.1 with NeoForge, for CurseForge and Modrinth, client and server.
 
-> Building and checking packs works. The commands that start a server or client have not been run yet. See the [plan](docs/plans/workspace-setup.md).
+> Building packs and the server test (`just test <slug> --levels 1,2`) work. The client, join and performance commands have not been run yet. See the [plan](docs/plans/workspace-setup.md).
 
 ## Setup
 
