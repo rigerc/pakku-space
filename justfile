@@ -15,6 +15,11 @@ setup:
 new slug *options:
     @python3 -m packtools new "$@"
 
+# Make a pack from a .mrpack or CurseForge .zip: just import my-pack pack.mrpack [--target multiplatform]
+[no-cd]
+import slug file *options:
+    @python3 -m packtools import "$@"
+
 # Download and verify a pack's mods
 fetch slug:
     @python3 -m packtools fetch "$@"

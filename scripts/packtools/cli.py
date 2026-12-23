@@ -7,10 +7,13 @@ import asyncio
 import contextlib
 import signal
 import sys
+from pathlib import Path
 from types import FrameType
 
-from . import build, levels, perf, process
+from . import build, importer, levels, perf, process
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
+
+TARGETS = ["multiplatform", "modrinth", "curseforge"]
 
 
 def main(arguments: list[str]) -> int:
@@ -44,7 +47,12 @@ def _parser() -> argparse.ArgumentParser:
     new.add_argument("slug")
     new.add_argument("--mc", default=build.DEFAULT_MC)
     new.add_argument("--loader", default=build.DEFAULT_LOADER, metavar="NAME=VERSION")
-    new.add_argument("--target", default=build.DEFAULT_TARGET, choices=["multiplatform", "modrinth", "curseforge"])
+    new.add_argument("--target", default=build.DEFAULT_TARGET, choices=TARGETS)
+
+    source = commands.add_parser("import", help="make a pack from a .mrpack or CurseForge .zip")
+    source.add_argument("slug")
+    source.add_argument("file", type=Path)
+    source.add_argument("--target", default=build.DEFAULT_TARGET, choices=TARGETS)
 
     for name in ("fetch", "check", "export", "client"):
         commands.add_parser(name).add_argument("slug")
@@ -79,6 +87,8 @@ def _run(options: argparse.Namespace) -> int:
     match options.command:
         case "new":
             build.new(options.slug, options.mc, options.loader, options.target)
+        case "import":
+            importer.import_pack(options.slug, options.file, options.target)
         case "fetch":
             build.fetch(Pack(options.slug))
         case "check":

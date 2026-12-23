@@ -5,6 +5,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 ## Commands
 
 - `just new <slug>`: create a pack.
+- `just import <slug> <file>`: create a pack from a `.mrpack` or CurseForge `.zip`. It fails if it had to leave anything out, but keeps the new pack and lists what is missing.
 - `bin/pakku <slug> <command>`: change a pack, such as `bin/pakku my-pack add jei`. Never use plain `pakku`: it runs a different, global copy.
 - `just check <slug>`: download, export and verify. Run it after every change to a pack.
 - `just test <slug> [--levels 1,2,3,4]`: 1 static checks, 2 server, 3 client in a new world, 4 client joins the server. `just test-all` covers every pack.
@@ -16,8 +17,10 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 
 - Read the Minecraft and loader versions from `pakku-lock.json`. Do not repeat them elsewhere.
 - Change mods through `bin/pakku`, and never edit `pakku-lock.json` by hand. Commit it together with `pakku.json`.
+- Put config files in the pack folder, in a folder listed under `overrides` in `pakku.json` (`config`, `defaultconfigs` and `kubejs` by default). Loose files, and files for one side only, go in `.pakku/overrides`, `.pakku/server-overrides` or `.pakku/client-overrides`.
+- Files that mods write during a test stay in `.run/`. Copy the ones worth keeping into the pack.
 - Pakku can exit with code 0 after a failure. Trust `just check`, not Pakku's exit code.
-- `just check` notes mods found on only one platform. Their jar is bundled into the other platform's export, so check that the licence allows it.
+- `just check` notes folders that are in no export, and mods found on only one platform. The jar of such a mod is bundled into the other platform's export, so check that the licence allows it.
 - Start servers and clients only through these commands, never with `nohup` or `&`. The scripts accept the Minecraft EULA and stop what they start.
 - Questy and the test mods belong only in `.run/`, never in a pack. Questy is private and must not be published.
 - Never print, copy or commit `.env`: it holds the CurseForge key.

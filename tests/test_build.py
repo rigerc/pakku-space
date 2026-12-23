@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from conftest import JAR, project
 
-from packtools.build import archive_path, verify_archives, verify_lock
+from packtools.build import archive_path, unexported, verify_archives, verify_lock
 from packtools.core import CheckFailed, Pack
 
 MakePack = Callable[..., Pack]
@@ -86,4 +86,25 @@ def test_project_on_one_platform_gets_a_licence_note(make_pack: MakePack) -> Non
     raw: dict[str, Any] = project("ferrite-core")
     raw["files"] = [f for f in raw["files"] if f["type"] == "modrinth"]
     (note,) = verify_lock(make_pack(raw))
-    assert "not on curseforge" in note and "licence" in note
+    assert "not found on curseforge" in note and "licence" in note
+
+
+def test_folders_that_are_in_no_export_are_pointed_out(make_pack: MakePack) -> None:
+    pack = make_pack()
+    for name in ("config/a.toml", "kubejs/x.js", "mods/a.jar", ".pakku/overrides/lib/mods/b.txt", "config/draft.toml"):
+        (pack.dir / name).parent.mkdir(parents=True, exist_ok=True)
+        (pack.dir / name).touch()
+    write_archives(pack, (), (), {"config/a.toml": b""})
+    folder, manual = unexported(pack)
+    assert folder.startswith("kubejs/ is in no export") and '"overrides"' in folder
+    assert manual.startswith(".pakku/overrides/lib/mods/b.txt is in no export")
+
+
+def test_files_in_a_client_override_folder_count_as_exported(make_pack: MakePack) -> None:
+    pack = make_pack(lock={"target": "modrinth"})
+    write_archives(pack, (), ())
+    with zipfile.ZipFile(archive_path(pack, "modrinth"), "a") as archive:
+        archive.writestr("client-overrides/options.txt", "")
+    (pack.dir / ".pakku/client-overrides").mkdir(parents=True)
+    (pack.dir / ".pakku/client-overrides/options.txt").touch()
+    assert unexported(pack) == []

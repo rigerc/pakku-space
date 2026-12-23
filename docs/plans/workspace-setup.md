@@ -79,6 +79,7 @@ scripts/           check, install and test scripts
 | Command | What it does |
 |---|---|
 | `just new <slug>` | Create a pack from the defaults |
+| `just import <slug> <file>` | Create a pack from a `.mrpack` or CurseForge `.zip`, with its configs. Added after the first plan |
 | `just fetch <slug>` | Download mods |
 | `just check <slug>` | Run the static checks |
 | `just export <slug>` | Build and inspect the archives |

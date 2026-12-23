@@ -105,10 +105,13 @@ def extract(archive: zipfile.ZipFile, prefix: str, target: Path) -> None:
     for item in archive.infolist():
         if item.is_dir() or not item.filename.startswith(prefix):
             continue
-        destination = inside(target, item.filename.removeprefix(prefix))
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with archive.open(item) as stream, destination.open("wb") as out:
-            shutil.copyfileobj(stream, out)
+        unpack(archive, item, inside(target, item.filename.removeprefix(prefix)))
+
+
+def unpack(archive: zipfile.ZipFile, item: zipfile.ZipInfo, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with archive.open(item) as stream, destination.open("wb") as out:
+        shutil.copyfileobj(stream, out)
 
 
 def tail(log: Path, lines: int = 40) -> str:
@@ -169,6 +172,9 @@ class Pack:
     @cached_property
     def config(self) -> dict[str, Any]:
         return json.loads((self.dir / "pakku.json").read_text())
+
+    def write_config(self, config: dict[str, Any]) -> None:
+        (self.dir / "pakku.json").write_text(json.dumps(config, indent=4, ensure_ascii=False) + "\n")
 
     @property
     def version(self) -> str:

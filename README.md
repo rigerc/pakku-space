@@ -23,6 +23,25 @@ just check my-pack
 
 The archives end up in `packs/my-pack/build/`.
 
+To start from an existing pack, import its `.mrpack` or CurseForge `.zip`:
+
+```bash
+just import my-pack ~/Downloads/some-pack.mrpack
+```
+
+This takes over the versions, mods, configs and scripts. It lists what it left out, such as jars bundled in the archive. The original platform keeps the exact mod versions; the other one gets the latest, and `just check` shows where they differ.
+
+## Config files
+
+| Where in `packs/<slug>/` | Who gets it |
+|---|---|
+| `config/`, `defaultconfigs/`, `kubejs/` | Client and server |
+| `.pakku/overrides/` | Client and server, for loose files |
+| `.pakku/server-overrides/` | Server only, such as `server.properties` |
+| `.pakku/client-overrides/` | Client only, such as `options.txt` |
+
+To ship another folder, add its name to `overrides` in `pakku.json`. `just check` points out folders that are in no export.
+
 ## Test and play
 
 | Command | What it does |

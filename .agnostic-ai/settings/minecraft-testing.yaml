@@ -4,6 +4,7 @@ permissions:
     - shell(bin/hmc:*)
     - shell(bin/questy:*)
     - shell(just new:*)
+    - shell(just import:*)
     - shell(just fetch:*)
     - shell(just check:*)
     - shell(just export:*)

@@ -11,37 +11,50 @@ import zipfile
 from pathlib import Path
 from typing import Any, cast
 
-from .core import PACKS, ROOT, TEMPLATE, Pack, Project, SetupError, check, check_slug, file_hash, say
+from .core import PACKS, ROOT, TEMPLATE, TYPE_PATHS, Pack, Project, SetupError, check, check_slug, file_hash, say
 
 DEFAULT_MC = "1.21.1"
 DEFAULT_LOADER = "neoforge=21.1.268"
 DEFAULT_TARGET = "multiplatform"
 
+EXPORTED_FOLDERS = ["config", "defaultconfigs", "kubejs"]
+MANUAL_OVERRIDES = ("overrides", "server-overrides", "client-overrides")
+
 
 def new(slug: str, mc: str, loader: str, target: str) -> None:
+    loader_name, separator, loader_version = loader.partition("=")
+    if not separator:
+        raise SetupError(f"Give the loader with its version, such as {DEFAULT_LOADER}, not '{loader}'.")
+    create(slug, mc, (loader_name, loader_version), target, name=slug, version="0.1.0")
+    say(f"Add mods with: bin/pakku {slug} add <mod>")
+
+
+def create(slug: str, mc: str, loader: tuple[str, str], target: str, *, name: str, version: str) -> None:
     directory = PACKS / check_slug(slug)
     if directory.exists():
         raise SetupError(f"packs/{slug} already exists.")
-    if "=" not in loader:
-        raise SetupError(f"Give the loader with its version, such as {DEFAULT_LOADER}, not '{loader}'.")
-    shutil.copytree(TEMPLATE, directory)
-    command = [str(ROOT / "bin" / "pakku"), slug, "init", "--name", slug, "--version", "0.1.0"]
-    command += ["--mc-versions", mc, "--loaders", loader, "--target", target]
-    result = subprocess.run(
-        command,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        timeout=120,
-        check=False,
-    )
-    if not (directory / "pakku-lock.json").is_file():
-        shutil.rmtree(directory)
-        raise SetupError(f"pakku init did not create a pack:\n{result.stdout}")
-    pack = Pack(slug)
-    say(f"Created packs/{slug}: Minecraft {pack.mc_version}, {' '.join(pack.loader)}, {target}.")
-    say(f"Add mods with: bin/pakku {slug} add <mod>")
+    command = [str(ROOT / "bin" / "pakku"), slug, "init", f"--name={name}", f"--version={version}"]
+    command += [f"--mc-versions={mc}", f"--loaders={'='.join(loader)}", f"--target={target}"]
+    try:
+        shutil.copytree(TEMPLATE, directory)
+        result = subprocess.run(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        if not (directory / "pakku-lock.json").is_file():
+            raise SetupError(f"pakku init did not create a pack:\n{result.stdout}")
+        pack = Pack(slug)
+        # Pakku ignores a listed folder that does not exist.
+        pack.write_config({**pack.config, "overrides": EXPORTED_FOLDERS})
+    except BaseException:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
+    say(f"Created packs/{slug}: Minecraft {mc}, {' '.join(loader)}, {target}.")
 
 
 def static(pack: Pack) -> None:
@@ -49,12 +62,20 @@ def static(pack: Pack) -> None:
     notes = verify_lock(pack)
     fetch(pack)
     export(pack)
+    notes += unexported(pack)
     for note in notes:
         say(f"  note: {note}")
 
 
 def verify_lock(pack: Pack) -> list[str]:
     """Fails on projects without a file. Returns notes on mods that differ between platforms."""
+    problems, notes = lock_findings(pack)
+    _fail_on(problems, f"{pack.slug}: the lock file has problems")
+    return notes
+
+
+def lock_findings(pack: Pack) -> tuple[list[str], list[str]]:
+    """Problems and notes about the projects in the lock file."""
     problems, notes = [], []
     for project in pack.projects:
         missing = [platform for platform in pack.platforms if not project.file_on(platform)]
@@ -62,12 +83,14 @@ def verify_lock(pack: Pack) -> list[str]:
             problems.append(f"{project.name}: no file for {pack.mc_version} {pack.loader[0]}")
         elif missing and project.exported:
             where = " or ".join(missing)
-            notes.append(f"{project.name} is not on {where}. Its file is bundled there: check its licence.")
+            notes.append(
+                f"{project.name} was not found on {where}. Its file is bundled there: check its licence, "
+                "or add it by hand if it has another name there."
+            )
         elif len({f["file_name"] for f in project.files}) > 1:
             names = ", ".join(f"{f['type']}: {f['file_name']}" for f in project.files)
             notes.append(f"{project.name} has a different file on each platform ({names}).")
-    _fail_on(problems, f"{pack.slug}: the lock file has problems")
-    return notes
+    return problems, notes
 
 
 def fetch(pack: Pack) -> None:
@@ -117,6 +140,41 @@ def verify_archives(pack: Pack) -> None:
             if present and not project.exported:
                 problems.append(f"{kind}: {project.name} is included although its export is off")
     _fail_on(problems, f"{pack.slug}: the exports have problems")
+
+
+def unexported(pack: Pack) -> list[str]:
+    """Notes on the pack's own files that are in no export."""
+    shipped: set[str] = set()
+    for kind in [*pack.platforms, "serverpack"]:
+        with zipfile.ZipFile(archive_path(pack, kind)) as archive:
+            for name in archive.namelist():
+                top, _, rest = name.partition("/")
+                shipped.add(rest if top in MANUAL_OVERRIDES else name)
+
+    def files_in(folder: Path, base: Path) -> list[str]:
+        files = [path for path in sorted(folder.rglob("*")) if path.is_file() and path.name != ".gitkeep"]
+        return [path.relative_to(base).as_posix() for path in files]
+
+    notes = []
+    managed = {"build", *(pack.folder(project_type).split("/")[0] for project_type in TYPE_PATHS)}
+    for folder in sorted(pack.dir.iterdir()):
+        if folder.is_dir() and not folder.name.startswith(".") and folder.name not in managed:
+            files = files_in(folder, pack.dir)
+            # A folder that is partly exported has its exceptions set in pakku.json.
+            if files and shipped.isdisjoint(files):
+                notes.append(
+                    f"{folder.name}/ is in no export (files: {len(files)}). "
+                    f'To ship it, add "{folder.name}" to "overrides" in packs/{pack.slug}/pakku.json.'
+                )
+    for name in MANUAL_OVERRIDES:
+        folder = pack.dir / ".pakku" / name
+        notes += [
+            f".pakku/{name}/{path} is in no export. "
+            "Pakku skips files here that are below a nested folder with a name like mods or datapacks."
+            for path in files_in(folder, folder)
+            if path not in shipped
+        ]
+    return notes
 
 
 class ArchiveContent:
@@ -172,7 +230,7 @@ def _wanted(pack: Pack, project: Project, kind: str) -> bool:
 
 def _own_files(pack: Pack) -> set[str]:
     """SHA-1 of the files the pack ships itself, from .pakku/*overrides."""
-    folders = [pack.dir / ".pakku" / name for name in ("overrides", "server-overrides", "client-overrides")]
+    folders = [pack.dir / ".pakku" / name for name in MANUAL_OVERRIDES]
     return {file_hash(path, "sha1") for folder in folders for path in folder.rglob("*") if path.is_file()}
 
 
