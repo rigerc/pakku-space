@@ -4,7 +4,7 @@
 
 Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/juraj-hrivnak/Pakku), with commands to build, test and profile each of them. New packs start on Minecraft 1.21.1 with NeoForge, for CurseForge and Modrinth, client and server.
 
-> Building packs and the server test (`just test <slug> --levels 1,2`) work. The client, join and performance commands have not been run yet. See the [plan](docs/plans/workspace-setup.md).
+> Building, testing and profiling work on a small trial pack with three mods. `just server`, `just client` and `just inspect` have not been run yet. See the [plan](docs/plans/workspace-setup.md).
 
 ## Setup
 
@@ -65,6 +65,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
 | `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
+
+Without a Microsoft login, HeadlessMC turns rendering off in the client tests. They then catch crashes and failed joins, but not problems with shaders or rendering mods. Log in once with `bin/hmc account login` to test with rendering.
 
 These commands accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 

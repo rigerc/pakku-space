@@ -34,7 +34,8 @@ AREA = 128  # blocks; 8 by 8 chunks
 MOBS = ("cow", "sheep", "chicken", "villager", "zombie")
 MOBS_PER_LOAD = 100
 WARM_UP = 20
-NEW_AREA_EVERY = 5.0
+NEW_CHUNK_EVERY = 0.2
+CHUNKS_KEPT = 64
 
 # A slowdown is reported when both are exceeded. These are first guesses: tune them on real packs.
 SLOWER_BY_PERCENT = 20.0
@@ -47,7 +48,7 @@ class Load:
     def __init__(self, server: Server, factor: int) -> None:
         self.server = server
         self.factor = factor
-        self.areas = 0
+        self.chunks = 0
 
     def prepare(self) -> None:
         for rule in ("doDaylightCycle", "doWeatherCycle", "doMobSpawning", "mobGriefing"):
@@ -64,15 +65,38 @@ class Load:
         self.server.run("execute if entity @e[tag=packtools]", "Test passed", 60)
 
     def run(self, seconds: float) -> None:
-        """Generates new terrain, 64 chunks at a time, until the time is up."""
-        end = time.monotonic() + seconds
-        while (left := end - time.monotonic()) > 0:
+        """Generates new terrain until the time is up.
+
+        One chunk at a time: the server stands still until a forced chunk is ready, so many at once would freeze it.
+        """
+        start = time.monotonic()
+        for step in range(round(seconds / NEW_CHUNK_EVERY)):
+            time.sleep(max(0.0, start + step * NEW_CHUNK_EVERY - time.monotonic()))
             for _ in range(self.factor):
-                self.areas += 1
-                x = 1024 + self.areas * AREA
-                self.server.send(f"forceload add {x} 0 {x + AREA - 1} {AREA - 1}")
-                self.server.send(f"forceload remove {x - 2 * AREA} 0 {x - AREA - 1} {AREA - 1}")
-            time.sleep(min(NEW_AREA_EVERY, left))
+                self.server.send(f"forceload add {new_chunk(self.chunks)}")
+                if self.chunks >= CHUNKS_KEPT:
+                    self.server.send(f"forceload remove {new_chunk(self.chunks - CHUNKS_KEPT)}")
+                self.chunks += 1
+
+
+def new_chunk(number: int) -> str:
+    """Block coordinates of a chunk in a strip of eight chunks wide, away from the mobs."""
+    column, row = divmod(number, 8)
+    return f"{1024 + column * 16} {row * 16}"
+
+
+def busy_cpus(seconds: float = 2.0) -> float:
+    """How many CPUs are in use right now. The load average would still count the previous run."""
+
+    def sample() -> tuple[int, int]:
+        times = [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:9]]
+        return sum(times), times[3] + times[4]
+
+    total, idle = sample()
+    time.sleep(seconds)
+    later_total, later_idle = sample()
+    passed = max(1, later_total - total)
+    return round((os.cpu_count() or 1) * (1 - (later_idle - idle) / passed), 1)
 
 
 def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
@@ -111,13 +135,15 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
             "spark": file_hash(spark, "sha256"),
             "seconds": seconds,
             "load": factor,
-            "busy_cpus_before": round(os.getloadavg()[0], 1),
+            "busy_cpus_before": busy_cpus(),
         }
         say(f"[{pack.slug}] starting the server with spark and {jar.name}...")
+        started = time.monotonic()
         with Server(pack, folder, results / f"{stamp}.log", SPARK_ENV) as server:
             report["jvm"] = server.jvm
             server.wait_for(listening, 300, "Questy start")
-            report["start_seconds"] = round(server.wait_until_ready(), 1)
+            server.wait_until_ready()
+            report["start_seconds"] = round(time.monotonic() - started, 1)
             client = questy.Client(mcp_port)
             load = Load(server, factor)
             load.prepare()
@@ -212,7 +238,7 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     cpus = os.cpu_count() or 1
     for run, name in ((before, "baseline"), (after, "latest run")):
         if run["busy_cpus_before"] > cpus / 4:
-            found.append(f"the computer was busy before the {name} (load {run['busy_cpus_before']} on {cpus} CPUs).")
+            found.append(f"the computer was busy before the {name} ({run['busy_cpus_before']} of {cpus} CPUs in use).")
     return found
 
 

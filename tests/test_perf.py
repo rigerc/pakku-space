@@ -8,7 +8,7 @@ import pytest
 
 from packtools import questy
 from packtools.core import SetupError
-from packtools.perf import differences, is_slower
+from packtools.perf import CHUNKS_KEPT, Load, busy_cpus, differences, is_slower
 
 
 def report(average: float, **changes: Any) -> dict[str, Any]:
@@ -67,3 +67,28 @@ def test_latest_jar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pyt
     os.utime(source, (400, 400))
     questy.latest_jar()
     assert "source is newer" in capsys.readouterr().out
+
+
+class FakeServer:
+    def __init__(self) -> None:
+        self.sent: list[str] = []
+
+    def send(self, command: str) -> None:
+        self.sent.append(command)
+
+
+@pytest.mark.parametrize("factor", [1, 3])
+def test_load_adds_new_chunks_one_by_one_and_frees_old_ones(monkeypatch: pytest.MonkeyPatch, factor: int) -> None:
+    monkeypatch.setattr("packtools.perf.time.sleep", lambda seconds: None)
+    server = FakeServer()
+    load = Load(server, factor)  # type: ignore[arg-type]
+    load.run(20)
+    load.run(20)
+    added = [command.removeprefix("forceload add ") for command in server.sent if " add " in command]
+    removed = [command.removeprefix("forceload remove ") for command in server.sent if " remove " in command]
+    assert len(added) == len(set(added)) == 200 * factor
+    assert removed == added[:-CHUNKS_KEPT]
+
+
+def test_busy_cpus() -> None:
+    assert 0 <= busy_cpus(0.1) <= (os.cpu_count() or 1)

@@ -4,17 +4,17 @@ Status: in progress. Last updated 2026-12-23.
 
 | Step | State |
 |---|---|
-| 1. Permissions | Rules in place. A real server and client run is still to prove them |
+| 1. Permissions | Rules in place. Games start, but so far only in a session without permission prompts, which does not prove the rules |
 | 2. Toolchain | Done |
 | 3. CurseForge key | Done |
 | 4. Template and build commands | Done, tried on a throwaway multiplatform pack |
-| 5. Server | Test level 2 passed on a small pack (three mods). `just server` not run yet |
-| 6. Client | Written, no client started yet |
-| 7. Performance | Written, not run yet |
+| 5. Server | Test level 2 passed on a small pack (three mods). `just server` has not been run yet |
+| 6. Client | Levels 3 and 4 passed on the same pack, without rendering because no account is logged in. `just client` has not been run yet |
+| 7. Performance | Done on the same pack: unchanged runs differ by 10 % or less, triple load is reported as slower. `just inspect` has not been run yet |
 | 8. Agent instructions | Done |
 | 9. Acceptance | Not started |
 
-The owner allows game starts one step at a time. The first server test ran on 2026-12-23.
+The owner allows game starts one step at a time. The first tests ran on 2026-12-23.
 
 ## Goal
 
