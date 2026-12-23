@@ -1,0 +1,14 @@
+{
+  "name": "Neomized Horizons",
+  "version": "1.0.0",
+  "overrides": [
+    "config",
+    "defaultconfigs",
+    "kubejs"
+  ],
+  "projects": {
+    "forgematica": {
+      "update_strategy": "NONE"
+    }
+  }
+}
