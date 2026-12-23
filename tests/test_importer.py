@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -12,6 +13,7 @@ from conftest import project
 from packtools import core, importer
 from packtools.core import CheckFailed, Pack, SetupError
 from packtools.importer import import_pack, read_source
+from packtools.jvm import CLIENT_FILE, CLIENT_MEMORY, SERVER_FILE, read_options
 
 SHA1 = project("jei")["files"][0]["hashes"]["sha1"]
 MODRINTH = {
@@ -49,6 +51,7 @@ def pakku(make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch) -> Ma
         def create(slug: str, mc: str, loader: tuple[str, str], target: str, **names: str) -> None:
             created.append({"mc": mc, "loader": loader, "target": target, **names})
             make_pack(overrides=["config"])
+            shutil.copytree(core.TEMPLATE, core.PACKS / slug, dirs_exist_ok=True)
 
         def run(pack: Pack, *arguments: str) -> str:
             assert Path(arguments[-1]).name in (importer.MODRINTH, importer.CURSEFORGE)
@@ -134,3 +137,18 @@ def test_other_files_are_refused(tmp_path: Path) -> None:
         import_pack("demo", tmp_path / "missing.zip", "modrinth")
     with zipfile.ZipFile(archive(tmp_path / "a", "manifest.json", {"other": 1})) as file, pytest.raises(SetupError):
         read_source(file)
+
+
+@pytest.mark.parametrize(("recommended", "heap"), [(None, "10G"), (8960, "10G"), (12288, "12288M")])
+def test_recommended_memory(tmp_path: Path, pakku: Make, recommended: int | None, heap: str) -> None:
+    pakku(project("jei"))
+    content = {**CURSEFORGE, "minecraft": {**CURSEFORGE["minecraft"], "recommendedRam": recommended}}
+    import_pack("demo", archive(tmp_path / "a", importer.CURSEFORGE, content), "curseforge")
+    assert read_options(Pack("demo").dir / CLIENT_FILE, CLIENT_MEMORY) == [f"-Xmx{heap}"]
+
+
+def test_java_options_of_the_archive_replace_the_default(tmp_path: Path, pakku: Make) -> None:
+    pakku(project("jei"))
+    source = archive(tmp_path / "a", importer.MODRINTH, MODRINTH, f"overrides/{SERVER_FILE}")
+    import_pack("demo", source, "modrinth")
+    assert (Pack("demo").dir / ".pakku/server-overrides" / SERVER_FILE).read_text() == f"overrides/{SERVER_FILE}"

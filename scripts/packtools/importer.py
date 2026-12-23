@@ -16,6 +16,7 @@ from typing import Any
 
 from .build import create, lock_findings
 from .core import TYPE_PATHS, CheckFailed, Pack, SetupError, check, inside, say, unpack
+from .jvm import CLIENT_FILE, DEFAULT_HEAP, SERVER_FILE, heap_mb
 
 MODRINTH = "modrinth.index.json"
 CURSEFORGE = "manifest.json"
@@ -41,6 +42,11 @@ class Source:
     @property
     def name(self) -> str:
         return self.content.get("name") or ""
+
+    @property
+    def recommended_mb(self) -> int | None:
+        """The memory that some CurseForge packs recommend for the client."""
+        return (self.content.get("minecraft") or {}).get("recommendedRam")
 
     @property
     def files(self) -> list[dict[str, Any]]:
@@ -81,6 +87,7 @@ def import_pack(slug: str, file: Path, target: str) -> None:
         try:
             _add_projects(pack, source)
             copied, bundled = copy_files(archive, source, pack)
+            _set_client_memory(pack, source.recommended_mb)
         except BaseException:
             shutil.rmtree(pack.dir)
             raise
@@ -130,10 +137,11 @@ def copy_files(archive: zipfile.ZipFile, source: Source, pack: Pack) -> tuple[in
         if item.is_dir() or prefix is None:
             continue
         path = PurePosixPath(item.filename.removeprefix(prefix).replace("\\", "/"))
+        kind = "server-overrides" if str(path) == SERVER_FILE else source.folders[prefix]
         if path.suffix.lower() == ".jar" or ".git" in path.parts:
             left_out.append(str(path))
             continue
-        kind, top = source.folders[prefix], path.parts[0]
+        top = path.parts[0]
         base = pack.dir / ".pakku" / kind
         # Pakku drops files from .pakku/overrides that are below a nested folder named mods or datapacks, for example.
         if kind == "overrides" and len(path.parts) > 1 and top not in RESERVED and PLAIN_NAME.fullmatch(top):
@@ -145,6 +153,17 @@ def copy_files(archive: zipfile.ZipFile, source: Source, pack: Pack) -> tuple[in
     config["overrides"] += sorted(folders - set(config["overrides"]))
     pack.write_config(config)
     return copied, left_out
+
+
+def _set_client_memory(pack: Pack, recommended_mb: int | None) -> None:
+    if not recommended_mb:
+        return
+    heap = DEFAULT_HEAP
+    if recommended_mb > heap_mb([f"-Xmx{DEFAULT_HEAP}"]):
+        heap = f"{recommended_mb}M"
+        file = pack.dir / CLIENT_FILE
+        file.write_text(file.read_text().replace(f"-Xmx{DEFAULT_HEAP}", f"-Xmx{heap}"))
+    say(f"The pack recommends {recommended_mb} MB of memory. {CLIENT_FILE} allows {heap}.")
 
 
 def _report(pack: Pack, source: Source, copied: int, bundled: list[str]) -> None:

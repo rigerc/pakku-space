@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import time
 from datetime import datetime
@@ -114,6 +115,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
         }
         say(f"[{pack.slug}] starting the server with spark and {jar.name}...")
         with Server(pack, folder, results / f"{stamp}.log", SPARK_ENV) as server:
+            report["jvm"] = server.jvm
             server.wait_for(listening, 300, "Questy start")
             report["start_seconds"] = round(server.wait_until_ready(), 1)
             client = questy.Client(mcp_port)
@@ -205,6 +207,8 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     for key, label in (("spark", "spark"), ("loader", "the loader"), ("load", "the load"), ("seconds", "the duration")):
         if before[key] != after[key]:
             found.append(f"{label} is not the same in both runs.")
+    if before["jvm"] != after["jvm"]:
+        found.append(f"the Java options changed from '{shlex.join(before['jvm'])}' to '{shlex.join(after['jvm'])}'.")
     cpus = os.cpu_count() or 1
     for run, name in ((before, "baseline"), (after, "latest run")):
         if run["busy_cpus_before"] > cpus / 4:

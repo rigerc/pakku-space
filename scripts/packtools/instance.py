@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .build import archive_path
 from .core import CACHE, ROOT, RUN, USER_AGENT, Pack, SetupError, check, download, extract, inside, place, say
+from .jvm import SERVER_FILE
 
 # Marks a folder as made by these scripts. No other folder is ever deleted.
 MARKER = ".packtools"
@@ -127,6 +128,8 @@ def install_server(
     archive = archive_path(pack, "serverpack")
     check(archive.is_file(), f"{pack.slug} has no server pack yet. Run: just export {pack.slug}")
     prepare(folder, fresh)
+    # The last run left its own version here.
+    (folder / SERVER_FILE).unlink(missing_ok=True)
     for item in _loader_files(pack).iterdir():
         if item.is_dir():
             # Libraries are only read, so links save about 180 MB per server.

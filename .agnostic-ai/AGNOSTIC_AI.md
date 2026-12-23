@@ -18,6 +18,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - Read the Minecraft and loader versions from `pakku-lock.json`. Do not repeat them elsewhere.
 - Change mods through `bin/pakku`, and never edit `pakku-lock.json` by hand. Commit it together with `pakku.json`.
 - Put config files in the pack folder, in a folder listed under `overrides` in `pakku.json` (`config`, `defaultconfigs` and `kubejs` by default). Loose files, and files for one side only, go in `.pakku/overrides`, `.pakku/server-overrides` or `.pakku/client-overrides`.
+- Java options: `.pakku/server-overrides/user_jvm_args.txt` for the server and `client_jvm_args.txt` for the client, both 10 GB by default. Add other options only when `just profile` shows that they help. If a test says too little memory is free, tell the user; `PACK_SERVER_MEMORY` and `PACK_CLIENT_MEMORY` allow less for one run.
 - Files that mods write during a test stay in `.run/`. Copy the ones worth keeping into the pack.
 - Pakku can exit with code 0 after a failure. Trust `just check`, not Pakku's exit code.
 - `just check` notes folders that are in no export, and mods found on only one platform. The jar of such a mod is bundled into the other platform's export, so check that the licence allows it.

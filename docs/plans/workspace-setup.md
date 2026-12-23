@@ -29,6 +29,7 @@ Defaults for new packs, which each pack can override:
 | Java | 21 |
 | Platforms | CurseForge and Modrinth (`multiplatform`) |
 | Sides | Client and server |
+| Memory | 10 GB each for server and client, set per pack |
 | Minecraft EULA | Always accepted by the scripts (decided by the repo owner) |
 
 ## Evidence before building

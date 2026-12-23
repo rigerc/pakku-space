@@ -12,7 +12,15 @@ from packtools.perf import differences, is_slower
 
 
 def report(average: float, **changes: Any) -> dict[str, Any]:
-    base = {"questy": {"sha256": "a"}, "spark": "s", "loader": "n", "load": 1, "seconds": 60, "busy_cpus_before": 0.1}
+    base = {
+        "questy": {"sha256": "a"},
+        "spark": "s",
+        "loader": "n",
+        "load": 1,
+        "seconds": 60,
+        "busy_cpus_before": 0.1,
+        "jvm": ["-Xmx10G"],
+    }
     return {**base, "measured": {"ticks": {"mspt_avg": average}}, **changes}
 
 
@@ -28,6 +36,11 @@ def test_a_new_questy_build_is_pointed_out() -> None:
     assert differences(report(1), report(1)) == []
     (warning,) = differences(report(1), report(1, questy={"sha256": "b"}))
     assert "Questy build changed" in warning
+
+
+def test_changed_java_options_are_pointed_out() -> None:
+    (warning,) = differences(report(1), report(1, jvm=["-Xmx4G", "-XX:+UseZGC"]))
+    assert "from '-Xmx10G' to '-Xmx4G -XX:+UseZGC'" in warning
 
 
 def test_a_busy_computer_is_pointed_out() -> None:

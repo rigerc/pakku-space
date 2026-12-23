@@ -11,8 +11,9 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from .core import CheckFailed, Pack, SetupError, check, tail
+from .core import CheckFailed, Pack, check, tail
 from .instance import java_home
+from .jvm import SERVER_FILE, SERVER_MEMORY, read_options, require_free_memory, write_options
 
 _running: set[subprocess.Popen[bytes]] = set()
 
@@ -21,28 +22,6 @@ def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.bind(("127.0.0.1", 0))
         return probe.getsockname()[1]
-
-
-def memory(name: str, default: str) -> str:
-    value = os.environ.get(name) or default
-    if value[-1:].upper() not in ("M", "G") or not value[:-1].isdigit():
-        raise SetupError(f"{name} must look like 1536M or 4G, not '{value}'.")
-    return value
-
-
-def require_free_memory(heap: str) -> None:
-    """Refuses to start a game that would push the computer into swap."""
-    needed = int(heap[:-1]) * (1024 if heap[-1].upper() == "G" else 1) + 1024
-    try:
-        lines = Path("/proc/meminfo").read_text().splitlines()
-        free = next(int(line.split()[1]) // 1024 for line in lines if line.startswith("MemAvailable:"))
-    except (OSError, StopIteration):
-        return
-    if free < needed:
-        raise SetupError(
-            f"This needs about {needed} MB of free memory and only {free} MB is free. Close something, "
-            "or set PACK_SERVER_MEMORY / PACK_CLIENT_MEMORY to less."
-        )
 
 
 def kill_all() -> None:
@@ -144,15 +123,15 @@ class Game:
 class Server(Game):
     def __init__(self, pack: Pack, folder: Path, log: Path, env: dict[str, str] | None = None) -> None:
         java = java_home(pack)
-        heap = memory("PACK_SERVER_MEMORY", "3G")
-        require_free_memory(heap)
+        self.jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
+        require_free_memory(self.jvm)
         if (folder / "run.sh").is_file():
-            (folder / "user_jvm_args.txt").write_text(f"-Xmx{heap}\n")
+            write_options(folder / SERVER_FILE, self.jvm)
             command = ["sh", "run.sh", "nogui"]
         else:
             jars = sorted(folder.glob("*.jar"))
             check(len(jars) == 1, f"Cannot tell which jar starts the server: {[jar.name for jar in jars]}")
-            command = [str(java / "bin" / "java"), f"-Xmx{heap}", "-jar", jars[0].name, "nogui"]
+            command = [str(java / "bin" / "java"), *self.jvm, "-jar", jars[0].name, "nogui"]
         path = f"{java / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
         super().__init__(command, folder, log, {"JAVA_HOME": str(java), "PATH": path, "TERM": "dumb", **(env or {})})
 

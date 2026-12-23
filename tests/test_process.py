@@ -10,7 +10,7 @@ import pytest
 
 from packtools.core import CheckFailed, Pack, SetupError, extract
 from packtools.instance import MARKER, _write_properties, prepare
-from packtools.process import Game, require_free_memory
+from packtools.process import Game
 
 ECHO = 'echo \'Done (1s)\'; while read line; do echo "got $line"; [ "$line" = stop ] && exit 0; done'
 
@@ -55,11 +55,6 @@ def test_crash_report_fails(tmp_path: Path) -> None:
     (tmp_path / "crash-reports" / "crash-1.txt").touch()
     with pytest.raises(CheckFailed, match=r"crash-1\.txt"):
         game(tmp_path, "true").require_no_crash()
-
-
-def test_too_little_memory_is_refused() -> None:
-    with pytest.raises(SetupError, match="free memory"):
-        require_free_memory("99999G")
 
 
 def test_prepare_keeps_the_world_but_not_the_mods(make_pack: Callable[..., Pack]) -> None:

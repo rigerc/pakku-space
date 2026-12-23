@@ -42,6 +42,17 @@ This takes over the versions, mods, configs and scripts. It lists what it left o
 
 To ship another folder, add its name to `overrides` in `pakku.json`. `just check` points out folders that are in no export.
 
+## Memory and Java options
+
+New packs allow the server and the client 10 GB each. Change that, or add other Java options, in the pack:
+
+| File in `packs/<slug>/` | Used by |
+|---|---|
+| `.pakku/server-overrides/user_jvm_args.txt` | Every server run here, and people who install your server pack |
+| `client_jvm_args.txt` | `just client` and the client tests. Exports cannot contain it, so players set their own memory |
+
+To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just test my-pack`. The join test runs a server and a client at the same time. Tests refuse to start when the allowed memory is not free.
+
 ## Test and play
 
 | Command | What it does |

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import time
 from collections.abc import Callable
@@ -12,7 +13,8 @@ from pathlib import Path
 from .build import static
 from .core import ROOT, CheckFailed, Pack, check, pinned_mod, say, tail
 from .instance import add_client_profile, install_client, install_server, locked
-from .process import Game, Server, free_port, memory, require_free_memory
+from .jvm import CLIENT_FILE, CLIENT_MEMORY, read_options, require_free_memory
+from .process import Game, Server, free_port
 
 LEVELS = {1, 2, 3, 4}
 Level = Callable[[str, Callable[[], None]], bool]
@@ -50,10 +52,10 @@ class Skipped(Exception):
 class Client(Game):
     """The game client on a virtual display, with an offline player."""
 
-    def __init__(self, profile: str, folder: Path, log: Path, *arguments: str) -> None:
-        heap = memory("PACK_CLIENT_MEMORY", "4G")
-        require_free_memory(heap)
-        jvm = f"-Xmx{heap} -Djava.awt.headless=true"
+    def __init__(self, pack: Pack, profile: str, folder: Path, log: Path, *arguments: str) -> None:
+        options = read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY)
+        require_free_memory(options)
+        jvm = shlex.join([*options, "-Djava.awt.headless=true"])
         screen = "-screen 0 1280x720x24 +extension GLX +render -noreset"
         command = ["xvfb-run", "-a", "-s", screen, str(ROOT / "bin" / "hmc")]
         command += ["launch", "--offline", "--jvm", jvm, *arguments, profile]
@@ -131,7 +133,7 @@ def single_player(pack: Pack, logs: Path) -> None:
         raise Skipped(f"testing/mods.json has no mc-runtime-test for {pack.mc_version} {pack.loader[0]}")
     folder = pack.run_dir("test", "client")
     profile = _test_client(pack, folder, [mod], "client")
-    with Client(profile, folder, logs / "client.log") as client:
+    with Client(pack, profile, folder, logs / "client.log") as client:
         code = client.wait_for_exit(420, "Client test")
         check(code == 0, f"The client exited with code {code}.\n{tail(client.log)}")
         client.require_no_crash()
@@ -146,7 +148,7 @@ def join(pack: Pack, server: Server, port: int, logs: Path) -> None:
     folder = pack.run_dir("test", "join")
     profile = _test_client(pack, folder, [mod], "join")
     start = len(server.text())
-    with Client(profile, folder, logs / "join.log", "--server", f"127.0.0.1:{port}") as client:
+    with Client(pack, profile, folder, logs / "join.log", "--server", f"127.0.0.1:{port}") as client:
         deadline = time.monotonic() + 420
         while "joined the game" not in server.text()[start:]:
             code = client.process.poll()
@@ -193,8 +195,8 @@ def play_client(pack: Pack) -> int:
     with locked(pack.run_dir(".client.lock")):
         install_client(pack, folder, fresh=False)
         add_client_profile(pack, f"{pack.slug}-play", folder)
-        heap = memory("PACK_CLIENT_MEMORY", "4G")
-        command = [str(ROOT / "bin" / "hmc"), "launch", "--jvm", f"-Xmx{heap}", f"{pack.slug}-play"]
+        jvm = shlex.join(read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY))
+        command = [str(ROOT / "bin" / "hmc"), "launch", "--jvm", jvm, f"{pack.slug}-play"]
         code = subprocess.run(command, cwd=folder, check=False).returncode
     if code != 0:
         say("If it asked for an account, log in once with: bin/hmc account login")
