@@ -10,7 +10,7 @@ import pytest
 from conftest import project
 
 from packtools import cli, site, site_meta
-from packtools.core import Pack, SetupError
+from packtools.core import TYPE_PATHS, Pack, SetupError
 
 MakePack = Callable[..., Pack]
 
@@ -83,7 +83,7 @@ def test_platform_links_use_canonical_type_paths(make_pack: MakePack) -> None:
         project("mymod"),
         project("myshader", type="SHADER", side="CLIENT"),
         project("mypack", type="RESOURCE_PACK"),
-        project("mydata", type="DATAPACK"),
+        project("mydata", type="DATA_PACK"),
     )
     page = site.load_page(pack)
     urls = {entry.name: [link.url for link in entry.links] for entry in page.projects}
@@ -100,6 +100,32 @@ def test_platform_links_use_canonical_type_paths(make_pack: MakePack) -> None:
         "https://www.curseforge.com/minecraft/texture-packs/mypack",
     ]
     assert urls["mydata"] == ["https://modrinth.com/datapack/mydata"]
+
+
+def test_every_pakku_type_has_labels_and_a_place(make_pack: MakePack) -> None:
+    assert set(site.TYPE_ORDER) == set(site.TYPE_LABELS) == set(site.TYPE_SUMMARIES) == set(TYPE_PATHS)
+    page = site.load_page(make_pack(project("one", type="DATA_PACK"), project("two", type="DATA_PACK")))
+    rendered = site.render_page(page)
+    assert ">Data packs</h2>" in rendered
+    assert "2 data packs" in rendered
+
+
+def test_pack_text_may_look_like_a_template_field(make_pack: MakePack) -> None:
+    pack = make_pack(project("jei"), overrides=["config"])
+    put_file(pack, "config/{{x}}.json")
+    write_site(pack, {"tagline": "Hello {{player}}, not {{version}}"})
+    rendered = site.render_page(site.load_page(pack))
+    assert "Hello {{player}}, not {{version}}" in rendered
+    assert "<li>{{x}}.json</li>" in rendered
+
+
+def test_unknown_template_field_fails(make_pack: MakePack, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    template = tmp_path / "page.html"
+    template.write_text("{{title}} {{mystery}}")
+    monkeypatch.setattr(site, "SITE_TEMPLATE", template)
+    page = site.load_page(make_pack(project("jei")))
+    with pytest.raises(RuntimeError, match="mystery"):
+        site.render_page(page)
 
 
 def test_metadata_and_categories_render_with_fallbacks(make_pack: MakePack) -> None:
@@ -229,7 +255,15 @@ def test_site_json_rejects_unknown_keys_and_bad_types(make_pack: MakePack) -> No
 
 @pytest.mark.parametrize(
     "url",
-    ["http://example.com", "javascript:alert(1)", "data:text/html,hi", "https://", "https://exa mple.com", "ftp://x"],
+    [
+        "http://example.com",
+        "javascript:alert(1)",
+        "data:text/html,hi",
+        "https://",
+        "https://exa mple.com",
+        "ftp://x",
+        "https://[x",
+    ],
 )
 def test_site_json_requires_https_links(make_pack: MakePack, url: str) -> None:
     pack = make_pack(project("jei"))
@@ -298,6 +332,29 @@ def test_config_inventory_and_hidden_files(make_pack: MakePack) -> None:
     assert "config/.hidden" not in rendered
     assert "secret-content-marker" not in rendered
     assert "README marker" not in rendered
+
+
+def test_bundled_projects_are_not_config_files(make_pack: MakePack) -> None:
+    pack = make_pack(project("jei"), overrides=["config"], paths={"shader_packs": "custom/shaders"})
+    put_file(pack, "config/mods/kept.toml")
+    put_file(pack, ".pakku/overrides/options.txt")
+    put_file(pack, ".pakku/overrides/mods/bundled.jar")
+    put_file(pack, ".pakku/overrides/custom/shaders/bundled.zip")
+    put_file(pack, ".pakku/overrides/custom/kept.txt")
+    put_file(pack, ".pakku/client-overrides/resourcepacks/pack/pack.mcmeta")
+    assert site.load_page(pack).config_groups == (
+        site.ConfigGroup("config", ("mods/kept.toml",)),
+        site.ConfigGroup(".pakku/overrides", ("custom/kept.txt", "options.txt")),
+    )
+
+
+def test_output_must_not_be_a_folder(make_pack: MakePack, tmp_path: Path) -> None:
+    make_pack(project("jei"))
+    folder = tmp_path / "out"
+    folder.mkdir()
+    with pytest.raises(SetupError, match="is a folder"):
+        site.write_page("demo", folder)
+    assert not (tmp_path / "out.tmp").exists()
 
 
 def test_no_config_files_hides_panel_and_fact(make_pack: MakePack) -> None:

@@ -52,7 +52,7 @@ Companion to [`pack-site.md`](pack-site.md). Visual concept:
 
 The page shows what a pack preconfigures without exposing raw config values (config files can contain tokens or server settings).
 
-- **Automatic inventory (no `site.json` needed):** scan the override folders declared in `pakku.json` (`config`, `defaultconfigs`, `kubejs` by default, plus `.pakku/overrides`, `.pakku/client-overrides`, `.pakku/server-overrides` when present), skipping `.gitkeep` and hidden files. Counts per top-level folder feed the `Configs` fact (`516` / `514 config · 1 kubejs · 1 .pakku/server-overrides` for the current LunarShore snapshot) and the panel meta. If the pack ships no config files, both the fact and the panel are omitted.
+- **Automatic inventory (no `site.json` needed):** scan the override folders declared in `pakku.json` (`config`, `defaultconfigs`, `kubejs` by default, plus `.pakku/overrides`, `.pakku/client-overrides`, `.pakku/server-overrides` when present), skipping `.gitkeep`, hidden files, and bundled projects in the `.pakku` folders (`mods`, `resourcepacks`, `shaderpacks` and so on). Counts per top-level folder feed the `Configs` fact (`516` / `514 config · 1 kubejs · 1 .pakku/server-overrides` for the current LunarShore snapshot) and the panel meta. If the pack ships no config files, both the fact and the panel are omitted.
 - **Curated highlights (optional `site.json`):**
 
 ```json

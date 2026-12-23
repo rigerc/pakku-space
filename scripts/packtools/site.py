@@ -12,17 +12,17 @@ from typing import Any
 from urllib.parse import quote, urlparse
 
 from . import site_meta
-from .core import ROOT, Pack, Project, SetupError, say
+from .core import ROOT, TYPE_PATHS, Pack, Project, SetupError, say
 
 SITE_TEMPLATE = ROOT / "templates" / "site" / "page.html"
 
-TYPE_ORDER = ["MOD", "RESOURCE_PACK", "SHADER", "DATAPACK", "WORLD"]
+TYPE_ORDER = ["MOD", "RESOURCE_PACK", "SHADER", "DATA_PACK", "WORLD"]
 TYPE_LABELS = MappingProxyType(
     {
         "MOD": "Mods",
         "RESOURCE_PACK": "Resource packs",
         "SHADER": "Shaders",
-        "DATAPACK": "Data packs",
+        "DATA_PACK": "Data packs",
         "WORLD": "Worlds",
     }
 )
@@ -31,7 +31,7 @@ TYPE_SUMMARIES = MappingProxyType(
         "MOD": ("mod", "mods"),
         "RESOURCE_PACK": ("resource pack", "resource packs"),
         "SHADER": ("shader", "shaders"),
-        "DATAPACK": ("data pack", "data packs"),
+        "DATA_PACK": ("data pack", "data packs"),
         "WORLD": ("world", "worlds"),
     }
 )
@@ -41,7 +41,7 @@ LOADER_LABELS = MappingProxyType({"neoforge": "NeoForge", "forge": "Forge", "fab
 
 # Project type to platform URL path. Unknown types get no link rather than a guess.
 MODRINTH_PATHS = MappingProxyType(
-    {"MOD": "mod", "RESOURCE_PACK": "resourcepack", "SHADER": "shader", "DATAPACK": "datapack"}
+    {"MOD": "mod", "RESOURCE_PACK": "resourcepack", "SHADER": "shader", "DATA_PACK": "datapack"}
 )
 CURSEFORGE_PATHS = MappingProxyType({"MOD": "mc-mods", "RESOURCE_PACK": "texture-packs", "SHADER": "shaders"})
 
@@ -190,6 +190,7 @@ def load_page(pack: Pack, *, refresh_meta: bool = False) -> Page:
 def render_page(page: Page) -> str:
     """Renders page data into the self-contained HTML template."""
     template = SITE_TEMPLATE.read_text()
+    field = re.compile(r"\{\{([a-z_]+)\}\}")
     total = len(page.projects)
     replacements = {
         "title": _e(f"{page.name} — modpack for Minecraft {page.mc_version}"),
@@ -209,23 +210,21 @@ def render_page(page: Page) -> str:
         "total": str(total),
     }
 
-    def substitute(match: re.Match[str]) -> str:
-        key = match.group(1)
-        return replacements.get(key, match.group(0))
-
-    result = re.sub(r"\{\{([a-z_]+)\}\}", substitute, template)
-    leftover = re.findall(r"\{\{[a-z_]+\}\}", result)
-    if leftover:
-        raise RuntimeError(f"Unfilled page template fields: {', '.join(leftover)}")
-    return result
+    # Checks the template and not the result: names, descriptions and paths may contain {{word}} themselves.
+    unknown = sorted(set(field.findall(template)) - set(replacements))
+    if unknown:
+        raise RuntimeError(f"Unknown page template fields: {', '.join(unknown)}")
+    return field.sub(lambda match: replacements[match.group(1)], template)
 
 
 def write_page(slug: str, output: Path | None = None, *, refresh_meta: bool = False) -> Path:
     """Loads, renders and atomically writes the page, then prints its path."""
     pack = Pack(slug)
-    page = load_page(pack, refresh_meta=refresh_meta)
     default = pack.dir.parent.parent / "site" / pack.slug / "index.html"
     destination = default if output is None else output.expanduser()
+    if destination.is_dir():
+        raise SetupError(f"{destination} is a folder. Give a file name, such as {destination / 'index.html'}")
+    page = load_page(pack, refresh_meta=refresh_meta)
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(f"{destination.name}.tmp")
     temporary.write_text(render_page(page))
@@ -340,6 +339,8 @@ def _inventory_configs(pack: Pack) -> tuple[tuple[ConfigGroup, ...], set[str]]:
                 seen.add(resolved)
                 sources.append((name, base))
 
+    # Mods, resource packs, shaders and so on that the pack bundles itself are not config files.
+    bundled = [PurePosixPath(pack.folder(project_type)) for project_type in TYPE_PATHS]
     groups: list[ConfigGroup] = []
     inventory: set[str] = set()
     for name, base in sources:
@@ -351,6 +352,8 @@ def _inventory_configs(pack: Pack) -> tuple[tuple[ConfigGroup, ...], set[str]]:
                 continue
             relative = path.relative_to(base)
             if any(part.startswith(".") for part in relative.parts):
+                continue
+            if name in OVERRIDE_EXTRAS and any(relative.is_relative_to(folder) for folder in bundled):
                 continue
             files.append(relative.as_posix())
         files.sort()
@@ -671,9 +674,13 @@ def _string(value: Any, where: str, maximum: int) -> str:
 
 def _https_url(value: Any, where: str, slug: str) -> str:
     url = _string(value, where, URL_MAX)
-    parsed = urlparse(url)
+    message = f"packs/{slug}/site.json: {where} must be an https URL."
+    try:
+        parsed = urlparse(url)
+    except ValueError as error:
+        raise SetupError(message) from error
     if parsed.scheme != "https" or not parsed.netloc or any(char.isspace() for char in url):
-        raise SetupError(f"packs/{slug}/site.json: {where} must be an https URL.")
+        raise SetupError(message)
     return url
 
 
