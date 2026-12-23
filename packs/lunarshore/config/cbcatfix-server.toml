@@ -3,10 +3,6 @@
 		# Default: 9.0
 		# Range: 0.1 ~ 20.0
 		maxSpeedBlocksPerTick = 9.0
-		#Maximum guided turn rate in degrees per tick.
-		# Default: 36.0
-		# Range: 0.0 ~ 45.0
-		guidedTurnRateDegreesPerTick = 36.0
 		#Powered flight time in seconds for a long-range rocket.
 		#A double-payload rocket receives half of this duration.
 		# Default: 1.5
@@ -16,38 +12,12 @@
 		# Default: 10.0
 		# Range: 1.0 ~ 1000.0
 		durability = 10.0
-		#Maximum distance in blocks at which a guided rocket can retain its target.
-		# Default: 256.0
-		# Range: 1.0 ~ 4096.0
-		maximumGuidanceRangeBlocks = 256.0
-
-		[rockets.small.apWarhead]
-			#CBC penetrator mass consumed by impacts; distinct from rocket hull health.
-			# Default: 2.0
-			# Range: 0.01 ~ 100.0
-			durabilityMass = 2.0
-			#CBC armor penetration coefficient; not a fixed number of blocks.
-			# Default: 2.0
-			# Range: 0.0 ~ 100.0
-			penetration = 2.0
-			#CBC resistance to projectile shatter.
-			# Default: 1.0
-			# Range: 0.0 ~ 100.0
-			toughness = 1.0
-			#CBC angle coefficient used by the native ricochet calculation.
-			# Default: 0.7
-			# Range: 0.0 ~ 1.0
-			deflection = 0.7
 
 	[rockets.medium]
 		#Maximum powered speed in blocks per tick.
 		# Default: 6.0
 		# Range: 0.1 ~ 20.0
 		maxSpeedBlocksPerTick = 6.0
-		#Maximum guided turn rate in degrees per tick.
-		# Default: 18.0
-		# Range: 0.0 ~ 45.0
-		guidedTurnRateDegreesPerTick = 18.0
 		#Powered flight time in seconds for a long-range rocket.
 		#A double-payload rocket receives half of this duration.
 		# Default: 6.0
@@ -57,38 +27,12 @@
 		# Default: 20.0
 		# Range: 1.0 ~ 1000.0
 		durability = 20.0
-		#Maximum distance in blocks at which a guided rocket can retain its target.
-		# Default: 768.0
-		# Range: 1.0 ~ 4096.0
-		maximumGuidanceRangeBlocks = 768.0
-
-		[rockets.medium.apWarhead]
-			#CBC penetrator mass consumed by impacts; distinct from rocket hull health.
-			# Default: 3.25
-			# Range: 0.01 ~ 100.0
-			durabilityMass = 3.25
-			#CBC armor penetration coefficient; not a fixed number of blocks.
-			# Default: 2.75
-			# Range: 0.0 ~ 100.0
-			penetration = 2.75
-			#CBC resistance to projectile shatter.
-			# Default: 1.33
-			# Range: 0.0 ~ 100.0
-			toughness = 1.33
-			#CBC angle coefficient used by the native ricochet calculation.
-			# Default: 0.66
-			# Range: 0.0 ~ 1.0
-			deflection = 0.66
 
 	[rockets.big]
 		#Maximum powered speed in blocks per tick.
 		# Default: 4.5
 		# Range: 0.1 ~ 20.0
 		maxSpeedBlocksPerTick = 4.5
-		#Maximum guided turn rate in degrees per tick.
-		# Default: 4.0
-		# Range: 0.0 ~ 45.0
-		guidedTurnRateDegreesPerTick = 4.0
 		#Powered flight time in seconds for a long-range rocket.
 		#A double-payload rocket receives half of this duration.
 		# Default: 18.0
@@ -98,56 +42,12 @@
 		# Default: 40.0
 		# Range: 1.0 ~ 1000.0
 		durability = 40.0
-		#Maximum distance in blocks at which a guided rocket can retain its target.
-		# Default: 1536.0
-		# Range: 1.0 ~ 4096.0
-		maximumGuidanceRangeBlocks = 1536.0
-
-		[rockets.big.apWarhead]
-			#CBC penetrator mass consumed by impacts; distinct from rocket hull health.
-			# Default: 8.0
-			# Range: 0.01 ~ 100.0
-			durabilityMass = 8.0
-			#CBC armor penetration coefficient; not a fixed number of blocks.
-			# Default: 2.0
-			# Range: 0.0 ~ 100.0
-			penetration = 2.0
-			#CBC resistance to projectile shatter.
-			# Default: 1.0
-			# Range: 0.0 ~ 100.0
-			toughness = 1.0
-			#CBC angle coefficient used by the native ricochet calculation.
-			# Default: 0.7
-			# Range: 0.0 ~ 1.0
-			deflection = 0.7
 
 	[rockets.guidance]
-		#Fraction of speed lost for each degree actually turned in one tick.
-		# Default: 0.003
-		# Range: 0.0 ~ 0.1
-		speedLossPerTurnDegree = 0.003
-		#Maximum fraction of speed a rocket can lose to steering in one tick.
-		# Default: 0.15
-		# Range: 0.0 ~ 0.9
-		maximumSpeedLossPerTick = 0.15
-		#Mass multiplier for the one-warhead, one-fuel lightweight recipe.
-		# Default: 0.6
-		# Range: 0.1 ~ 1.0
-		lightweightMassMultiplier = 0.6
 		#Powered-flight-time multiplier for the one-warhead, one-fuel lightweight recipe.
 		# Default: 0.5
 		# Range: 0.05 ~ 1.0
 		lightweightFuelMultiplier = 0.5
-		#Allow rocket steering and launch-time Radar designation.
-		enabled = true
-		#Half-angle of the seeker's forward detection cone.
-		# Default: 30.0
-		# Range: 1.0 ~ 85.0
-		seekerHalfAngleDegrees = 30.0
-		#Multiplier before speed/mass steering inertia; effective cap 45 degrees/tick.
-		# Default: 1.0
-		# Range: 0.0 ~ 4.0
-		turnRateMultiplier = 1.0
 
 	[rockets.physics]
 		#Powered speed multiplier; effective speed is capped at 20 blocks/tick.
@@ -166,10 +66,6 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 4.0
 		gravityMultiplier = 1.0
-		#Lightweight powered speed advantage; same 20 blocks/tick powered ceiling applies.
-		# Default: 1.2
-		# Range: 1.0 ~ 1.5
-		lightweightSpeedMultiplier = 1.2
 
 	[rockets.payload]
 		#Direct rocket impact damage multiplier; explosion and jet power have separate munition settings.
@@ -180,11 +76,11 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 4.0
 		penetrationMultiplier = 1.0
-		#Double-warhead damage/effect and penetrator mass scale; fuel remains halved.
+		#Legacy two-charge power multiplier and CBC impact mass multiplier. Configured rocket effects and motor response use the loadout rules.
 		# Default: 1.75
 		# Range: 1.0 ~ 2.0
 		doublePayloadMultiplier = 1.75
-		#Lightweight hull health multiplier; does not weaken the AP penetrator.
+		#Lightweight hull health multiplier; payload effect is unchanged.
 		# Default: 0.75
 		# Range: 0.1 ~ 1.0
 		lightweightDurabilityMultiplier = 0.75
@@ -777,9 +673,9 @@
 				# Default: 25.0
 				# Range: 0.0 ~ 180.0
 				submunitionInaccuracyDegrees = 25.0
-				#Emitted cluster submunitions; crafting still consumes eight parts. Fuzes repeat in assembly order.
+				#Cluster shells contain exactly eight submunitions. Rockets release eight or sixteen.
 				# Default: 8
-				# Range: 1 ~ 64
+				# Range: 8 ~ 8
 				submunitionCount = 8
 
 			[munitions.fix.bigCannon.flak]
@@ -829,22 +725,18 @@
 				# Default: 1.0
 				# Range: 0.0 ~ 100.0
 				addedRecoil = 1.0
-				#Explosion strength against terrain, subject to CBC damage restrictions.
-				# Default: 2.0
-				# Range: 0.0 ~ 32.0
-				blockExplosionPower = 2.0
 				#Explosion strength against entities.
 				# Default: 2.0
 				# Range: 0.0 ~ 32.0
 				entityExplosionPower = 2.0
-				#Number of native fragment projectiles per detonation.
-				# Default: 45
-				# Range: 0 ~ 256
-				shrapnelCount = 45
-				#Number of native fragment projectiles per detonation.
-				# Default: 30
-				# Range: 0 ~ 256
-				burstParticleProjectileCount = 30
+				#Fragments per charge. One burst supports up to 1024 fragments.
+				# Default: 200
+				# Range: 0 ~ 512
+				fragmentCount = 200
+				#Maximum damage per fragment at the burst center, before armor and the datapack multiplier.
+				# Default: 7.0
+				# Range: 0.0 ~ 1000.0
+				fragmentDamage = 7.0
 
 			[munitions.fix.bigCannon.heavyHe]
 				#Direct hit damage in health points, before armor and other native damage rules.
@@ -953,6 +845,135 @@
 				# Default: 1.2
 				# Range: 0.0 ~ 100.0
 				addedRecoil = 1.2
+
+			[munitions.fix.rockets.cluster]
+				#Maximum emitted submunition lifetime in ticks (20 ticks per second).
+				# Default: 600
+				# Range: 1 ~ 12000
+				submunitionLifetimeTicks = 600
+				#releaseSpeedScale
+				# Default: 0.5
+				# Range: 0.0 ~ 2.0
+				releaseSpeedScale = 0.5
+				#maximumReleaseSpeed
+				# Default: 4.0
+				# Range: 0.1 ~ 20.0
+				maximumReleaseSpeed = 4.0
+
+			[munitions.fix.heavyAutocannon.flak]
+				#Direct hit damage in health points, before armor and other native damage rules.
+				# Default: 27.0
+				# Range: 0.0 ~ 1000.0
+				entityDamage = 27.0
+				#Native projectile knockback strength.
+				# Default: 1.825
+				# Range: 0.0 ~ 1000.0
+				knockback = 1.825
+				#Vertical ballistic acceleration in blocks/tick squared; zero disables gravity.
+				# Default: -0.03
+				# Range: -1.0 ~ 0.0
+				gravity = -0.03
+				#Native linear or quadratic drag coefficient.
+				# Default: 0.013
+				# Range: 0.0 ~ 1.0
+				drag = 0.013
+				quadraticDrag = true
+				#CBC penetrator mass consumed by impacts; distinct from rocket hull health.
+				# Default: 1.6
+				# Range: 0.0 ~ 100.0
+				durabilityMass = 1.6
+				#CBC armor penetration coefficient; not a fixed number of blocks.
+				# Default: 2.3
+				# Range: 0.0 ~ 100.0
+				penetration = 2.3
+				#CBC resistance to projectile shatter.
+				# Default: 0.8
+				# Range: 0.0 ~ 100.0
+				toughness = 0.8
+				#CBC angle coefficient used by the native ricochet calculation.
+				# Default: 0.66
+				# Range: 0.0 ~ 1.0
+				deflection = 0.66
+				#Fragments per charge. One burst supports up to 1024 fragments.
+				# Default: 80
+				# Range: 0 ~ 256
+				fragmentCount = 80
+				#Explosion strength against entities.
+				# Default: 1.0
+				# Range: 0.0 ~ 32.0
+				entityExplosionPower = 1.0
+				#Maximum damage per fragment at the burst center, before armor and the datapack multiplier.
+				# Default: 5.0
+				# Range: 0.0 ~ 1000.0
+				fragmentDamage = 5.0
+
+		[munitions.fix.flakAirburst]
+			#smallBlockExplosionPower
+			# Default: 0.5
+			# Range: 0.0 ~ 8.0
+			smallBlockExplosionPower = 0.5
+			#mediumBlockExplosionPower
+			# Default: 1.0
+			# Range: 0.0 ~ 8.0
+			mediumBlockExplosionPower = 1.0
+			#largeBlockExplosionPower
+			# Default: 1.5
+			# Range: 0.0 ~ 8.0
+			largeBlockExplosionPower = 1.5
+			#Half-angle of the forward 60% of a FLAK burst.
+			# Default: 22.0
+			# Range: 0.0 ~ 85.0
+			coneHalfAngleDegrees = 22.0
+			#fragmentSpeed
+			# Default: 18.0
+			# Range: 0.1 ~ 20.0
+			fragmentSpeed = 18.0
+			#smallMaximumTravelDistance
+			# Default: 7.0
+			# Range: 1.0 ~ 512.0
+			smallMaximumTravelDistance = 7.0
+			#mediumMaximumTravelDistance
+			# Default: 14.0
+			# Range: 1.0 ~ 512.0
+			mediumMaximumTravelDistance = 14.0
+			#largeMaximumTravelDistance
+			# Default: 26.0
+			# Range: 1.0 ~ 512.0
+			largeMaximumTravelDistance = 26.0
+			#penetrationEnergyLossMultiplier
+			# Default: 3.0
+			# Range: 1.0 ~ 16.0
+			penetrationEnergyLossMultiplier = 3.0
+			#minimumEnergyFraction
+			# Default: 0.1
+			# Range: 0.001 ~ 1.0
+			minimumEnergyFraction = 0.1
+			#stoppingArmorToughness
+			# Default: 8.0
+			# Range: 0.1 ~ 1000.0
+			stoppingArmorToughness = 8.0
+			#strongArmorDamageTransfer
+			# Default: 0.1
+			# Range: 0.0 ~ 1.0
+			strongArmorDamageTransfer = 0.1
+			#Version of the applied FLAK defaults. Set to 1 to keep a manually selected legacy preset.
+			# Default: 0
+			# Range: 0 ~ 1
+			balanceRevision = 1
+
+		[munitions.fix.smallFlak]
+			#Fragments per charge. One burst supports up to 1024 fragments.
+			# Default: 32
+			# Range: 0 ~ 256
+			fragmentCount = 32
+			#Explosion strength against entities.
+			# Default: 0.5
+			# Range: 0.0 ~ 32.0
+			entityExplosionPower = 0.5
+			#Maximum damage per fragment at the burst center, before armor and the datapack multiplier.
+			# Default: 3.0
+			# Range: 0.0 ~ 1000.0
+			fragmentDamage = 3.0
 
 [launchers]
 	#Multiplier after native CBCAT material/barrel-length spread. Native RNG is preserved.

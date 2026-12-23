@@ -14,3 +14,20 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - Rubberworks 1.1.6 and newer also need Titam Library. `pakku update` does not add new dependencies.
 - Nature's Spirit is pinned to 2.3.2. Its 2.4 betas moved classes that Nature's Delight 1.13.2 uses, which stops the server and the client.
 - Controlify is client-only. Version 3.0.1 loads a client class on a dedicated server and stops it.
+
+## Configs
+
+- Create: Pillagers Arise has a factor of 1 in `sparsestructures.json5`. It already spaces its structures 130 to 600 chunks apart, and the global factor of 3 made them almost impossible to find.
+- New players start in a window at 60 FPS with GUI scale 3 and shaders off. F6 turns shaders on. These defaults are in `config/defaultoptions` and `config/iris.properties`.
+- `config/defaultoptions/keybindings.txt` keeps one general action on each busy key and moves the others. Actions for a held tool or a vehicle still share keys. Voice group and icon keys, lantern debug keys and Punchy's sword inspect keys are unbound.
+- Horse actions that shared a key with a menu need Ctrl, like the mod's own rider panel (Ctrl+E). Effortless Building uses Ctrl+Z and Ctrl+Y.
+
+## Memory and Java options
+
+Exports cannot carry these to players, who set them in their launcher: 10 GB of memory (`-Xmx10G`) and
+
+```
+-XX:ReservedCodeCacheSize=512m -XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=60
+```
+
+Measurements in the `polymerium` project showed less garbage collector work, but no better tick times. Do not combine them with ZGC or "Aikar's flags".

@@ -7,9 +7,7 @@
 	sandevistan_distortion = true
 	#Show Sandevistan's green screen filter, scanlines, vignette and activation flash. Requires Time Slow VFX.
 	sandevistan_filter = true
-	#Play Sandevistan activation and deactivation sounds, independently of Time Slow VFX.
-	sandevistan_sounds = true
-	#Volume of Sandevistan activation and deactivation sounds. 0 mutes them; 1 is full volume.
+	#Volume of Sandevistan activation and deactivation sounds, independently of Time Slow VFX. 0 mutes them; 1 is full volume.
 	# Default: 0.5
 	# Range: 0.0 ~ 1.0
 	sandevistan_volume = 0.5
@@ -20,6 +18,8 @@
 	#When Capri wears her Christmas hat. CHRISTMAS is December 1 to January 12, by this computer's date.
 	#Allowed Values: CHRISTMAS, ALWAYS, NEVER
 	capri_christmas_hat = "CHRISTMAS"
+	#Show the previous implant and cyber limb models instead of the current ones, on players, in menus and on held hardware.
+	use_legacy_models = false
 
 [interface]
 	#Put a * after the name of implants and augments whose server settings differ from the defaults.
