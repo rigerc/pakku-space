@@ -24,7 +24,7 @@ import slug file *options:
 fetch slug:
     @python3 -m packtools fetch "$@"
 
-# Download, export and verify a pack (test level 1)
+# Download, export and verify a pack
 check slug:
     @python3 -m packtools check "$@"
 
@@ -40,15 +40,15 @@ server slug *options: (export slug)
 client slug: (export slug)
     @python3 -m packtools client "$@"
 
-# Test a pack: static checks, server, client, join [--levels 1,2,3,4]
-test slug *options:
+# Launch a pack's server, then its client in a normal window [--only server]
+test slug *options: (export slug)
     @python3 -m packtools test "$@"
 
-# Test every pack
+# Check and test every pack
 test-all:
     @python3 -m packtools test-all
 
-# Profile a pack (test level 5) [--save-baseline] [--seconds 60] [--load 1]
+# Profile a pack [--save-baseline] [--seconds 60] [--load 1]
 profile slug *options:
     @python3 -m packtools profile "$@"
 

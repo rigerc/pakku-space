@@ -1,4 +1,4 @@
-"""new, fetch, export and the static checks (test level 1)."""
+"""new, fetch, export and the static checks."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def create(slug: str, mc: str, loader: tuple[str, str], target: str, *, name: st
 
 
 def static(pack: Pack) -> None:
-    """Test level 1."""
+    """Downloads, exports and verifies the pack."""
     notes = verify_lock(pack)
     fetch(pack)
     export(pack)

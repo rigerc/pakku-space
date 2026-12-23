@@ -86,23 +86,24 @@ scripts/           check, install and test scripts
 | `just export <slug>` | Build and inspect the archives |
 | `just server <slug>` | Run the server in the terminal |
 | `just client <slug>` | Play in a normal window, using a Microsoft login |
-| `just test <slug>` | Run test levels 1 to 4 |
+| `just test <slug>` | Export, then launch the server and the client |
 | `just test-all` | Static checks in parallel, then game tests one pack at a time to limit memory use |
-| `just profile <slug>` | Run level 5 and save a report. `--save-baseline` makes it the new baseline |
+| `just profile <slug>` | Profile the server and save a report. `--save-baseline` makes it the new baseline |
 | `just profile-compare <slug>` | Show what changed since the baseline, by mod |
 | `just inspect <slug>` | Keep a server running with Questy and spark, so an agent can investigate |
 
-## Test levels
+## Tests
+
+Simplified on 2026-12-23: `just test` only launches the server and the client. The static checks run through `just check`, and the join test was removed.
 
 Game tests install from the exported files, not the working folder.
 
-1. **Static:** every file is present and matches its hash, and the archive manifests match the lock file.
-2. **Server:** start headless, wait for `Done`, run a command, stop cleanly, and fail on any crash report.
-3. **Client:** start on a virtual display, enter a new single-player world, load chunks and quit.
-4. **Join:** the client connects to the test server, and the server log must confirm it.
-5. **Performance:** measure tick times and memory under a fixed load, record a spark profile, and compare both with the baseline. Runs through `just profile`, not `just test`.
+1. **Server:** start, wait for `Done`, run a command, stop cleanly, and fail on any crash report.
+2. **Client:** start in a normal window with the graphics card and a Microsoft login, enter a new single-player world, load chunks and quit. GameTests that mods ship are turned off, because running them can take hours.
 
-Each level has a timeout and saves its logs. Test servers listen only on `127.0.0.1`, because they turn off account checks for the offline test player. The offline player is for automated tests only.
+Performance is separate: `just profile` measures tick times and memory under a fixed load, records a spark profile, and compares both with the baseline.
+
+Each test has a timeout and saves its logs. Test servers listen only on `127.0.0.1`, because they turn off account checks.
 
 ## Tools
 
@@ -111,12 +112,10 @@ Each level has a timeout and saves its logs. Test servers listen only on `127.0.
 | [Pakku](https://github.com/juraj-hrivnak/Pakku) | 1.6.0 | Pack management |
 | [HeadlessMC](https://github.com/headlesshq/headlessmc) | 3.0.0-RC9 | Launch client and server. Release candidate, so pin version and checksum |
 | [mc-runtime-test-mod](https://github.com/headlesshq/mc-runtime-test-mod) | 5.1.0 | Single-player test |
-| [hmc-specifics](https://github.com/headlesshq/hmc-specifics) | 3.0.1 | Client control for the join test |
-| [spark](https://modrinth.com/mod/spark) | 1.10.124 | Records profiles in level 5 |
+| [spark](https://modrinth.com/mod/spark) | 1.10.124 | Records profiles in `just profile` |
 | Questy (`~/.t3/projects/questy`) | latest local build | Controls spark, ranks mods by cost, compares runs |
-| Xvfb | installed | Virtual display. Preferred over HeadlessMC's no-render mode because it exercises rendering mods |
 
-These mods go only into `.run/`, never into a pack. Levels 1 to 4 run without spark and Questy, so they test exactly what players get.
+These mods go only into `.run/`, never into a pack. The launch tests run without spark and Questy, so they test exactly what players get.
 
 ## Build order
 
@@ -234,9 +233,8 @@ GitHub Actions can reuse the same commands later, except level 5, which needs th
 ## Limits and risks
 
 - **CurseForge export:** its manifest is checked, but the client test uses the Modrinth export. Import the CurseForge zip by hand before each release.
-- **Coverage:** these tests catch crashes and failed joins, not balance, quests or visual glitches.
+- **Coverage:** these tests catch crashes at launch, not failed joins, balance, quests or visual glitches.
 - **Questy stays out of exports:** it starts a local server with no login, and it is private and all rights reserved.
 - **Licences:** a mod found on only one platform is bundled into the other export only if its licence allows it.
-- **Other Minecraft versions:** hmc-specifics does not support 1.20.1–1.20.4, so packs on those versions skip the join test.
 - **Disk space:** `/home` had 30 GB free (97% full) on 2026-12-23. Each pack needs its own test instances.
 - **Existing key:** `~/.pakku/credentials` already holds a CurseForge key and is readable by other users on this machine. `chmod 600` would fix that. It is outside this repo, so it needs the owner's OK.

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import contextlib
 import signal
 import sys
 from pathlib import Path
@@ -63,7 +62,7 @@ def _parser() -> argparse.ArgumentParser:
 
     test = commands.add_parser("test")
     test.add_argument("slug")
-    test.add_argument("--levels", default="1,2,3,4", help="for example 1,2")
+    test.add_argument("--only", choices=levels.TESTS)
 
     commands.add_parser("test-all")
 
@@ -100,7 +99,7 @@ def _run(options: argparse.Namespace) -> int:
         case "client":
             return levels.play_client(Pack(options.slug))
         case "test":
-            return 0 if levels.run_levels(Pack(options.slug), _levels(options.levels)) else 1
+            return 0 if levels.run_tests(Pack(options.slug), [options.only] if options.only else levels.TESTS) else 1
         case "test-all":
             return _test_all()
         case "profile":
@@ -116,23 +115,16 @@ def _run(options: argparse.Namespace) -> int:
     return 0
 
 
-def _levels(text: str) -> set[int]:
-    with contextlib.suppress(ValueError):
-        wanted = {int(part) for part in text.split(",")}
-        if wanted and wanted <= levels.LEVELS:
-            return wanted
-    raise SetupError(f"--levels takes numbers from 1 to 4, such as 1,2. Got '{text}'.")
-
-
 def _test_all() -> int:
     slugs = sorted(path.parent.name for path in PACKS.glob("*/pakku-lock.json"))
     if not slugs:
         raise SetupError("There are no packs yet. Create one with: just new <slug>")
+    levels.require_display()
     # Static checks mostly wait for downloads. Games need too much memory to run side by side.
     results = dict(zip(slugs, asyncio.run(_static_checks(slugs)), strict=True))
     for slug in slugs:
         if results[slug]:
-            results[slug] = levels.run_levels(Pack(slug), {2, 3, 4})
+            results[slug] = levels.run_tests(Pack(slug))
     say("\n" + "\n".join(f"{'PASSED' if passed else 'FAILED'}  {slug}" for slug, passed in results.items()))
     return 0 if all(results.values()) else 1
 

@@ -8,7 +8,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - `just import <slug> <file>`: create a pack from a `.mrpack` or CurseForge `.zip`. It fails if it had to leave anything out, but keeps the new pack and lists what is missing.
 - `bin/pakku <slug> <command>`: change a pack, such as `bin/pakku my-pack add jei`. Never use plain `pakku`: it runs a different, global copy.
 - `just check <slug>`: download, export and verify. Run it after every change to a pack.
-- `just test <slug> [--levels 1,2,3,4]`: 1 static checks, 2 server, 3 client in a new world, 4 client joins the server. `just test-all` covers every pack.
+- `just test <slug> [--only server|client]`: export the pack, start and stop its server, then start its client and load a new world. The client opens a window on the user's desktop for a few minutes. `just test-all` checks and tests every pack.
 - `just profile <slug> [--save-baseline]` and `just profile-compare <slug>`: performance, with spark and the newest local Questy build.
 - `just inspect <slug>`: keeps a server running so that `bin/questy <slug> [tool] [json]` can question it.
 - `just lint`: run it after changing `scripts/` or `tests/`.

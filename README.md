@@ -8,7 +8,7 @@ Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/
 
 ## Setup
 
-Linux x64 only. You need [mise](https://mise.jdx.dev), [just](https://just.systems), Python 3.12 or newer, [uv](https://docs.astral.sh/uv/) and `xvfb-run`.
+Linux x64 only. You need [mise](https://mise.jdx.dev), [just](https://just.systems), Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 1. Run `just setup` to install the pinned Pakku, HeadlessMC and Java.
 2. Get a key from the [CurseForge developer console](https://console.curseforge.com), copy it, and pipe it in so it stays out of your shell history: `wl-paste | scripts/set-curseforge-key.sh`
@@ -51,22 +51,22 @@ New packs allow the server and the client 10 GB each. Change that, or add other 
 | `.pakku/server-overrides/user_jvm_args.txt` | Every server run here, and people who install your server pack |
 | `client_jvm_args.txt` | `just client` and the client tests. Exports cannot contain it, so players set their own memory |
 
-To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just test my-pack`. The join test runs a server and a client at the same time. Tests refuse to start when the allowed memory is not free.
+To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just test my-pack`. Tests refuse to start when the allowed memory is not free.
 
 ## Test and play
 
 | Command | What it does |
 |---|---|
 | `just check <slug>` | Download, export and verify the archives |
-| `just test <slug>` | The same, then server, client and join tests without a window. `--levels 1,2` picks some |
-| `just test-all` | Test every pack |
+| `just test <slug>` | Export, start and stop the server, then start the client and load a new world. `--only server` or `--only client` picks one |
+| `just test-all` | Check and test every pack |
 | `just server <slug>` | Run the server in this terminal |
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
 | `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
 
-Without a Microsoft login, HeadlessMC turns rendering off in the client tests. They then catch crashes and failed joins, but not problems with shaders or rendering mods. Log in once with `bin/hmc account login` to test with rendering.
+The client test opens a normal game window on your desktop, uses your graphics card and closes by itself. Log in once with `bin/hmc account login`: without a login, HeadlessMC turns rendering off and the test fails. No client joins the server, so check that by hand if the server and client get different mod versions.
 
 These commands accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 

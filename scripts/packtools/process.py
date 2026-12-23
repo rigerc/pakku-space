@@ -74,7 +74,7 @@ class Game:
         if self.process.poll() is None:
             self.ask_to_stop()
             self._end(20)
-        # The group can outlive its first process, for example Xvfb after a client.
+        # The group can outlive its first process, for example the game after its launcher.
         _signal(self.process, signal.SIGKILL)
         _running.discard(self.process)
 

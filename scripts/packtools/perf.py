@@ -1,4 +1,4 @@
-"""Test level 5: tick times, memory and a spark profile under a fixed load. Also `inspect`."""
+"""Tick times, memory and a spark profile under a fixed load. Also `inspect`."""
 
 from __future__ import annotations
 
@@ -100,13 +100,13 @@ def busy_cpus(seconds: float = 2.0) -> float:
 
 
 def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
-    """Runs level 5. A slowdown is reported but does not fail the command."""
+    """Profiles the server. A slowdown is reported but does not fail the command."""
     spark = pinned_mod(pack, "spark")
     if spark is None:
         raise SetupError(f"testing/mods.json has no spark for {pack.mc_version} {pack.loader[0]}.")
     if not questy.supports(pack):
         raise SetupError(
-            f"Questy only supports Minecraft {' '.join(questy.SUPPORTED)}, so this pack has no level 5 yet."
+            f"Questy only supports Minecraft {' '.join(questy.SUPPORTED)}, so this pack cannot be profiled yet."
         )
     jar = questy.latest_jar()
     export(pack)
