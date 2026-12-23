@@ -36,6 +36,8 @@ Pakku v1.0.0 changed CurseForge API access to require the user's own API key. Co
 pakku credentials set --cf-api-key '<key>'
 ```
 
+Pakku 1.6.0 also reads the key from the `CURSEFORGE_API_KEY` environment variable. This is in its source (`Main.kt`) but not in its docs, so verify it on other versions. `pakku init` looks only at the stored credentials and can still prompt when the variable is set.
+
 Use the official CurseForge for Studios developer console to obtain a key. Never store it in the public pack repository, manifest, config override, or CI log. If a key has leaked, revoke/rotate it with the provider.
 
 ## GitHub projects and access

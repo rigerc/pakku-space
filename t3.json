@@ -2,6 +2,21 @@
   "$schema": "https://t3.codes/schema/t3.json",
   "scripts": [
     {
+      "name": "Test all packs",
+      "icon": "test",
+      "command": "just test-all"
+    },
+    {
+      "name": "Lint scripts",
+      "icon": "lint",
+      "command": "just lint"
+    },
+    {
+      "name": "Install tools",
+      "icon": "configure",
+      "command": "just setup"
+    },
+    {
       "name": "Open dashboard",
       "icon": "configure",
       "command": "agnostic-ai view --dir ."

@@ -1,5 +1,30 @@
 # Project instructions
 
-Add instructions for this project here. The shared working agreement (tone, toolchain, verification, security, confidence levels) comes from the `core-instructions` rule in the `agent-pack` pack.
+This repo holds several independent Minecraft modpacks, managed with Pakku, in `packs/<slug>/`. New packs default to Minecraft 1.21.1, NeoForge 21.1.268, Java 21, CurseForge and Modrinth, client and server.
+
+## Commands
+
+- `just new <slug>`: create a pack.
+- `bin/pakku <slug> <command>`: change a pack, such as `bin/pakku my-pack add jei`. Never use plain `pakku`: it runs a different, global copy.
+- `just check <slug>`: download, export and verify. Run it after every change to a pack.
+- `just test <slug> [--levels 1,2,3,4]`: 1 static checks, 2 server, 3 client in a new world, 4 client joins the server. `just test-all` covers every pack.
+- `just profile <slug> [--save-baseline]` and `just profile-compare <slug>`: performance, with spark and the newest local Questy build.
+- `just inspect <slug>`: keeps a server running so that `bin/questy <slug> [tool] [json]` can question it.
+- `just lint`: run it after changing `scripts/` or `tests/`.
+
+## Rules
+
+- Read the Minecraft and loader versions from `pakku-lock.json`. Do not repeat them elsewhere.
+- Change mods through `bin/pakku`, and never edit `pakku-lock.json` by hand. Commit it together with `pakku.json`.
+- Pakku can exit with code 0 after a failure. Trust `just check`, not Pakku's exit code.
+- `just check` notes mods found on only one platform. Their jar is bundled into the other platform's export, so check that the licence allows it.
+- Start servers and clients only through these commands, never with `nohup` or `&`. The scripts accept the Minecraft EULA and stop what they start.
+- Questy and the test mods belong only in `.run/`, never in a pack. Questy is private and must not be published.
+- Never print, copy or commit `.env`: it holds the CurseForge key.
+- Release tags are per pack: `<slug>-v1.2.0`.
+
+## Agent configuration
+
+The shared working agreement (tone, toolchain, verification, security, confidence levels) comes from the `core-instructions` rule in the `agent-pack` pack.
 
 CLAUDE.md, AGENTS.md, and the other AI tool files are generated from `.agnostic-ai/` and the installed packs. Edit `.agnostic-ai/AGNOSTIC_AI.md` and the project specs, then run `agnostic-ai sync`.

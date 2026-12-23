@@ -91,7 +91,7 @@ Change one logical group at a time. Avoid recommending arbitrary RAM allocation 
 
 ## Export and distribution failure
 
-- Inspect Pakku export output and exit status.
+- Inspect Pakku export output. Exit status 0 does not prove success: Pakku 1.6.0 returns it even without a lock file.
 - Check required metadata and project references.
 - Inspect archive contents.
 - Confirm platform-specific export format and current policies.

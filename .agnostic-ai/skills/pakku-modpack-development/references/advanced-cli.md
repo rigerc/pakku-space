@@ -130,7 +130,7 @@ Current docs describe:
 - `pakku credentials set --gh-access-token '<token>'`
 - `pakku credentials --delete` for deleting all stored credentials (verify help before use).
 
-CurseForge API access requires the user's own API key. GitHub token configuration can extend GitHub API rate limits; the changelog also documents `GITHUB_ACCESS_TOKEN` as an environment variable.
+CurseForge API access requires the user's own API key. GitHub token configuration can extend GitHub API rate limits; the changelog also documents `GITHUB_ACCESS_TOKEN` as an environment variable. Pakku 1.6.0 reads `CURSEFORGE_API_KEY` too, although its docs do not say so.
 
 Never:
 - Commit credentials to `pakku.json`, Git, CI YAML, or a public issue.
@@ -143,7 +143,8 @@ Never:
 Before scripting:
 - Use the exact installed version.
 - Confirm whether the command prompts.
-- Confirm exit-code behavior.
+- Do not rely on the exit code alone: in Pakku 1.6.0, `fetch` and `export` return 0 even when the lock file is missing. Check that the expected files exist and match their hashes.
+- With `-y`, `add` accepts a project found on only one platform without stopping. Check the lock file for missing platforms.
 - Use a non-interactive flag only when documented for that command.
 - Avoid relying on terminal formatting or parsing human-readable output if a stable file or exit code is available.
 - Save logs without secrets.

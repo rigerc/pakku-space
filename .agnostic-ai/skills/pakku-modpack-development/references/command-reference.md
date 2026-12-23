@@ -76,7 +76,7 @@ pakku credentials set --cf-api-key '<key>'
 pakku credentials set --gh-access-token '<token>'
 ```
 
-CurseForge requires a user-provided API key. GitHub token may also be supplied via `GITHUB_ACCESS_TOKEN`. Never commit credentials or echo them in CI logs.
+CurseForge requires a user-provided API key. In Pakku 1.6.0 it may also be supplied via `CURSEFORGE_API_KEY` (undocumented). GitHub token may also be supplied via `GITHUB_ACCESS_TOKEN`. Never commit credentials or echo them in CI logs.
 
 ## Remote installation
 
