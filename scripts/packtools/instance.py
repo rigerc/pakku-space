@@ -14,7 +14,21 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from .build import archive_path
-from .core import CACHE, ROOT, RUN, USER_AGENT, Pack, SetupError, check, download, extract, inside, place, say
+from .core import (
+    CACHE,
+    ROOT,
+    RUN,
+    USER_AGENT,
+    Pack,
+    SetupError,
+    check,
+    download,
+    extract,
+    file_hash,
+    inside,
+    place,
+    say,
+)
 from .jvm import SERVER_FILE
 
 # Marks a folder as made by these scripts. No other folder is ever deleted.
@@ -185,4 +199,31 @@ def install_client(pack: Pack, folder: Path, *, fresh: bool, mods: Iterable[Path
 
 
 def add_client_profile(pack: Pack, name: str, folder: Path) -> None:
-    hmc("profile", "add", "-f", "-n", name, "-d", str(folder), pack.loader[0], pack.mc_version, pack.loader_build)
+    """Installs the game if needed, and registers this folder as a profile that HeadlessMC can launch."""
+    versions = CACHE / "headlessmc" / "minecraft" / "versions"
+    versions.mkdir(parents=True, exist_ok=True)
+    with (CACHE / ".client.lock").open("w") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        remove_broken_version(versions, pack.mc_version)
+        hmc("profile", "add", "-f", "-n", name, "-d", str(folder), pack.loader[0], pack.mc_version, pack.loader_build)
+
+
+def remove_broken_version(versions: Path, mc_version: str) -> None:
+    """Removes a game jar that an interrupted download left incomplete, so that it is installed again.
+
+    HeadlessMC accepts any jar that exists, and hides that NeoForge then cannot install on top of it.
+    """
+    folder = versions / mc_version
+    jar = folder / f"{mc_version}.jar"
+    if not jar.is_file():
+        return
+    with contextlib.suppress(OSError, ValueError, KeyError):
+        manifest = json.loads((folder / f"{mc_version}.json").read_text())
+        if file_hash(jar, "sha1") == manifest["downloads"]["client"]["sha1"]:
+            return
+    say(f"The Minecraft {mc_version} download is incomplete. Installing it again...")
+    for path in versions.glob("*/*.json"):
+        with contextlib.suppress(OSError, ValueError):
+            if json.loads(path.read_text()).get("inheritsFrom") == mc_version:
+                shutil.rmtree(path.parent)
+    shutil.rmtree(folder)
