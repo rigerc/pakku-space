@@ -1,0 +1,36 @@
+{
+  "title": "Harnessed Hydraulics",
+  "icon": "create:water_wheel",
+  "description": [
+    "Machines here run on rotation, not electricity. Set a water wheel in flowing water and lead its turning to your workshop with shafts."
+  ],
+  "x": 2,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/andesite_alloy"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:water_wheel"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 150
+    },
+    {
+      "type": "item",
+      "item": "create:shaft",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:cogwheel",
+      "count": 16
+    }
+  ]
+}

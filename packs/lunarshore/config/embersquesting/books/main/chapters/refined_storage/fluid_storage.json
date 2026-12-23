@@ -1,0 +1,42 @@
+{
+  "title": "Liquid Assets",
+  "icon": "refinedstorage:64b_fluid_storage_disk",
+  "description": [
+    "Water, lava and oil fit on disks too. Fluid disks go in the same drive, and your grid can show fluids as well as items."
+  ],
+  "x": 8,
+  "y": -4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/disk_drive"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:storing_fluids"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:64b_fluid_storage_disk",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:64b_fluid_storage_disk",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:bucket",
+      "count": 4
+    }
+  ]
+}

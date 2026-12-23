@@ -1,0 +1,42 @@
+{
+  "title": "Written Down",
+  "icon": "refinedstorage:pattern_grid",
+  "description": [
+    "A pattern teaches your network one recipe. Lay the recipe out in the pattern grid and write it to a blank pattern."
+  ],
+  "x": 16,
+  "y": 0,
+  "deps": {
+    "all": [
+      "refined_storage/crafting_grid"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "tag": "refinedstorage:pattern_grids",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:pattern",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:pattern",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:advanced_processor",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Taking Control",
+  "icon": "refinedstorage:controller",
+  "description": [
+    "One controller runs the whole network and shares out its energy. It needs power from outside, so connect any generator that makes FE."
+  ],
+  "x": 6,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "refined_storage/advanced_processor",
+      "refined_storage/machine_casing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:root"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:quartz_enriched_copper",
+      "count": 24
+    },
+    {
+      "type": "item",
+      "item": "minecraft:glass",
+      "count": 16
+    }
+  ]
+}

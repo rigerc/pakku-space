@@ -1,0 +1,39 @@
+{
+  "title": "The Flesh Is Weak",
+  "icon": "oritech:augment_application_block",
+  "description": [
+    "Why upgrade only your machines? Walk into the finished augmentation center to research permanent upgrades such as more health, longer reach and faster mining."
+  ],
+  "x": 20,
+  "y": 3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/enderic_lens",
+      "oritech/plastic"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:augment_application_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "oritech:simple_augment_station",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "oritech:machine_core_2",
+      "count": 8
+    }
+  ]
+}

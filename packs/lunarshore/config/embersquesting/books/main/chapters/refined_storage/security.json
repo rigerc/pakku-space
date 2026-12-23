@@ -1,0 +1,48 @@
+{
+  "title": "Staff Only",
+  "icon": "refinedstorage:security_manager",
+  "description": [
+    "Playing with friends? Security cards decide who may take items, add them or change the network."
+  ],
+  "x": 6,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/controller"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "tag": "refinedstorage:security_managers",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:security_card",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:security_card",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:security_card",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:quartz_enriched_iron",
+      "count": 8
+    }
+  ]
+}

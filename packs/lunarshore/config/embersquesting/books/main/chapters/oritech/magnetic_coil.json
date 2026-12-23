@@ -1,0 +1,37 @@
+{
+  "title": "Attraction",
+  "icon": "oritech:magnetic_coil",
+  "description": [
+    "Coils turn motion into power, and motors and generators are built around them. The steel for them comes from iron and coal on a crafting table; a foundry will do it cheaper later."
+  ],
+  "x": 2,
+  "y": 0,
+  "deps": {
+    "all": [
+      "oritech/nickel"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:magnetic_coil",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 150
+    },
+    {
+      "type": "item",
+      "item": "oritech:nickel_ingot",
+      "count": 24
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_ingot",
+      "count": 16
+    }
+  ]
+}

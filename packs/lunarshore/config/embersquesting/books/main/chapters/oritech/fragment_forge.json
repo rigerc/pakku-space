@@ -1,0 +1,43 @@
+{
+  "title": "Fragments of Fortune",
+  "icon": "oritech:fragment_forge_block",
+  "description": [
+    "The fragment forge breaks raw ore into clumps, with bits of other metals on the side. Spin the clumps in the centrifuge to get much more out of every ore."
+  ],
+  "x": 26,
+  "y": 3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/flux_gate"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:fragment_forge_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_iron",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_copper",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_gold",
+      "count": 32
+    }
+  ]
+}

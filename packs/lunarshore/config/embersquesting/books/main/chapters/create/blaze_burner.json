@@ -1,0 +1,36 @@
+{
+  "title": "Sentient Fireplace",
+  "icon": "create:blaze_burner",
+  "description": [
+    "Some recipes need heat, and a blaze is happy to provide it. Take an empty burner to the Nether, right-click a blaze with it and keep it fed with fuel."
+  ],
+  "x": 12,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/mechanical_mixer"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:burner"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "create:empty_blaze_burner",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "minecraft:coal",
+      "count": 64
+    }
+  ]
+}

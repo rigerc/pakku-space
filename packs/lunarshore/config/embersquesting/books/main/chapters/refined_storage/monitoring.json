@@ -1,0 +1,46 @@
+{
+  "title": "Project Management",
+  "icon": "refinedstorage:autocrafting_monitor",
+  "description": [
+    "Big orders take time. The monitor shows what is being made or missing, and the manager puts all your patterns on one screen."
+  ],
+  "x": 20,
+  "y": -1,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/autocrafter"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:monitoring"
+    },
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:managing_patterns"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:pattern",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:improved_processor",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:advanced_processor",
+      "count": 2
+    }
+  ]
+}

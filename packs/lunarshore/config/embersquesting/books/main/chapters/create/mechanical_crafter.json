@@ -1,0 +1,36 @@
+{
+  "title": "Automated Assembly",
+  "icon": "create:mechanical_crafter",
+  "description": [
+    "Crafters join into a grid of any size, for recipes too big for a table. Aim their arrows with a wrench so that everything flows to one exit."
+  ],
+  "x": 18,
+  "y": -2,
+  "deps": {
+    "all": [
+      "create/electron_tube"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:mechanical_crafter"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "create:mechanical_crafter",
+      "count": 9
+    },
+    {
+      "type": "item",
+      "item": "create:brass_ingot",
+      "count": 16
+    }
+  ]
+}

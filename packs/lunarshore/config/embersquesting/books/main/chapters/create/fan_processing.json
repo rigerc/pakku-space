@@ -1,0 +1,36 @@
+{
+  "title": "Processing by Particle",
+  "icon": "create:encased_fan",
+  "description": [
+    "A fan does more than blow. Send its wind through water to wash items, through fire to smoke them or through lava to smelt them by the stack."
+  ],
+  "x": 10,
+  "y": 2,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:fan_processing"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "create:raw_zinc",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_copper",
+      "count": 32
+    }
+  ]
+}

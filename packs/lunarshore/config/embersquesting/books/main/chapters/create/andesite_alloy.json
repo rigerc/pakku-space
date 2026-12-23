@@ -1,0 +1,34 @@
+{
+  "title": "Sturdier Rocks",
+  "icon": "create:andesite_alloy",
+  "description": [
+    "Shafts, cogwheels and casings are all made of andesite alloy. Combine andesite with iron or zinc nuggets, and make plenty."
+  ],
+  "x": 0,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "tasks": [
+    {
+      "type": "item",
+      "item": "create:andesite_alloy",
+      "count": 16
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 100
+    },
+    {
+      "type": "item",
+      "item": "minecraft:andesite",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "count": 16
+    }
+  ]
+}

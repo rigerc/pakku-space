@@ -1,0 +1,37 @@
+{
+  "title": "Hearts of the Machine",
+  "icon": "oritech:machine_core_2",
+  "description": [
+    "Bigger machines only run with cores built into them. Right-click a machine to see where its cores go, or click it with a core in hand to place one. Better cores support longer chains of addons, not faster work."
+  ],
+  "x": 6,
+  "y": 1,
+  "deps": {
+    "all": [
+      "oritech/generator"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:machine_core_2",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_ingot",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:lapis_lazuli",
+      "count": 8
+    }
+  ]
+}

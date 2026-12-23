@@ -1,0 +1,41 @@
+{
+  "title": "Build and Break",
+  "icon": "refinedstorage:constructor",
+  "description": [
+    "Give your network hands. The constructor places blocks out of storage, and the destructor breaks them and puts them away."
+  ],
+  "x": 18,
+  "y": 4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/exporter"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:construction"
+    },
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:destruction"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 600
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:cable",
+      "count": 16
+    }
+  ]
+}

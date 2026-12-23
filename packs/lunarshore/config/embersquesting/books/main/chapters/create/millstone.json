@@ -1,0 +1,37 @@
+{
+  "title": "Embrace the Grind",
+  "icon": "create:millstone",
+  "description": [
+    "Your first crusher: slow, small and cheap. It turns wheat into flour and flowers into dye, and gives extra from some raw materials."
+  ],
+  "x": 6,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/andesite_casing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:millstone"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "create:wheat_flour",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:bone_meal",
+      "count": 32
+    }
+  ]
+}

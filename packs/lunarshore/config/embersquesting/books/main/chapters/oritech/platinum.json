@@ -1,0 +1,37 @@
+{
+  "title": "Deep Silver",
+  "icon": "oritech:platinum_ingot",
+  "description": [
+    "High-end electronics run on platinum. It hides between Y -60 and Y -20, and the End has far more of it."
+  ],
+  "x": 16,
+  "y": 2,
+  "deps": {
+    "all": [
+      "oritech/centrifuge"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:platinum_ingot",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 600
+    },
+    {
+      "type": "item",
+      "item": "oritech:raw_platinum",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "count": 8
+    }
+  ]
+}

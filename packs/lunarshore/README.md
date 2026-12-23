@@ -1,0 +1,16 @@
+# LunarShore
+
+Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` project.
+
+## Decisions
+
+- 22 mods that the archive bundled as jars exist only on CurseForge. They are pinned to the same CurseForge files, checked by SHA-1.
+- `export_server_side_projects_to_client` is on. Pakku marks 39 mods, mostly world generation, as server-only, but the archive also gives them to the client. Singleplayer worlds need them.
+- Mods are updated to the latest version on each platform, so they are newer than in the archive.
+- Forgematica is pinned (`update_strategy: NONE`) to 0.4.2 on Modrinth and 0.4.3 on CurseForge. Its 0.4.3 release on Modrinth lists the sources jar as the main file, and Pakku would ship that.
+- Chunky is marked as redistributable, because its licence is GPLv3.
+- Create Aeronautics: Explosion Physics is in no export, because its licence is All Rights Reserved.
+- BiomeSpy, Construction Wands Revived, CoroUtil, Weightworks, Lift-n-Load, Rubberworks and Disenchant Anvil are pinned to the newest version that both platforms have. Otherwise the server pack takes the CurseForge version, and it refuses Modrinth clients over Construction Wands and Lift-n-Load.
+- Rubberworks 1.1.6 and newer also need Titam Library. `pakku update` does not add new dependencies.
+- Nature's Spirit is pinned to 2.3.2. Its 2.4 betas moved classes that Nature's Delight 1.13.2 uses, which stops the server and the client.
+- Controlify is client-only. Version 3.0.1 loads a client class on a dedicated server and stops it.

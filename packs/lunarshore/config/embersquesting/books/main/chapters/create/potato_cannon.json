@@ -1,0 +1,38 @@
+{
+  "title": "Fwoomp!",
+  "icon": "create:potato_cannon",
+  "description": [
+    "A precision instrument for firing vegetables. Load it with potatoes, fruit or anything else that hurts when it lands on someone."
+  ],
+  "x": 22,
+  "y": -3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/mechanical_crafter",
+      "create/precision_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:potato_cannon"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "minecraft:potato",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:baked_potato",
+      "count": 32
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Shifting Gears",
+  "icon": "create:large_cogwheel",
+  "description": [
+    "A large cogwheel driving a small one doubles the speed; the other way round halves it. Place them diagonally so their teeth meet."
+  ],
+  "x": 4,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/water_wheel"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:shifting_gears"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 150
+    },
+    {
+      "type": "item",
+      "item": "create:large_cogwheel",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_alloy",
+      "count": 16
+    }
+  ]
+}

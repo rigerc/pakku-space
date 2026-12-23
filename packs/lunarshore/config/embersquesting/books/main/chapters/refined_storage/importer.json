@@ -1,0 +1,36 @@
+{
+  "title": "Special Delivery",
+  "icon": "refinedstorage:importer",
+  "description": [
+    "Stop unloading by hand. Place an importer against a chest or machine and it pulls everything into your network."
+  ],
+  "x": 14,
+  "y": 2,
+  "deps": {
+    "all": [
+      "refined_storage/grid"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:importing"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:cable",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:destruction_core",
+      "count": 4
+    }
+  ]
+}

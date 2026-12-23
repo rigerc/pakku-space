@@ -1,0 +1,48 @@
+{
+    "name": "LunarShore",
+    "version": "0.1.0",
+    "overrides": [
+        "config",
+        "defaultconfigs",
+        "kubejs"
+    ],
+    "projects": {
+        "chunky": {
+            "redistributable": true
+        },
+        "create-aeronautics-explosion-physics-simulated": {
+            "export": false
+        },
+        "forgematica": {
+            "update_strategy": "NONE"
+        },
+        "natures-spirit": {
+            "update_strategy": "NONE"
+        },
+        "controlify": {
+            "side": "CLIENT"
+        },
+        "biomespy": {
+            "update_strategy": "NONE"
+        },
+        "construction-wands-revived": {
+            "update_strategy": "NONE"
+        },
+        "coroutil": {
+            "update_strategy": "NONE"
+        },
+        "weightworks": {
+            "update_strategy": "NONE"
+        },
+        "create-lift-n-load": {
+            "update_strategy": "NONE"
+        },
+        "create-rubberworks": {
+            "update_strategy": "NONE"
+        },
+        "disenchant-anvil": {
+            "update_strategy": "NONE"
+        }
+    },
+    "export_server_side_projects_to_client": true
+}

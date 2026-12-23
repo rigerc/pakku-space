@@ -1,0 +1,42 @@
+{
+  "title": "Order Up!",
+  "icon": "create:stock_ticker",
+  "description": [
+    "Order anything from your storage at one counter. Link your vaults to a stock ticker and seat a mob in front of it to take orders."
+  ],
+  "x": 16,
+  "y": 4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/packager"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:stock_ticker"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "create:stock_link",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "create:package_frogport",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "create:chain_conveyor",
+      "count": 4
+    }
+  ]
+}

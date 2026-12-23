@@ -1,0 +1,36 @@
+{
+  "title": "On the Move",
+  "icon": "create:belt_connector",
+  "description": [
+    "Belts carry items between machines, so you no longer have to. In this pack they are made of rubber sheets: compact small flowers with water in a basin under the press, then press the rubber flat."
+  ],
+  "x": 14,
+  "y": 2,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:belt"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "create:belt_connector",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_funnel",
+      "count": 8
+    }
+  ]
+}

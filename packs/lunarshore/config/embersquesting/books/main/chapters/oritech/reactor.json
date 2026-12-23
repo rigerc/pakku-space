@@ -1,0 +1,38 @@
+{
+  "title": "Nuclear Power",
+  "icon": "oritech:reactor_controller",
+  "description": [
+    "Nothing else makes power like a reactor. Build a walled box around fuel rods and vents and put the controller in a wall. Watch the heat, because a reactor left to overheat melts down."
+  ],
+  "x": 30,
+  "y": 3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/atomic_forge"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:reactor_controller",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1500
+    },
+    {
+      "type": "item",
+      "item": "oritech:reactor_wall",
+      "count": 48
+    },
+    {
+      "type": "item",
+      "item": "oritech:uranium_pellet",
+      "count": 4
+    }
+  ]
+}

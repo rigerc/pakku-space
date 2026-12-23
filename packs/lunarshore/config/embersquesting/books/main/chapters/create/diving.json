@@ -1,0 +1,37 @@
+{
+  "title": "Ready for the Depths",
+  "icon": "create:copper_diving_helmet",
+  "description": [
+    "Explore the sea floor without holding your breath. Let a copper backtank fill with air on a turning shaft, put on the helmet and jump in."
+  ],
+  "x": 16,
+  "y": -4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/spout"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:diving_suit"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "create:copper_diving_boots",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "count": 8
+    }
+  ]
+}

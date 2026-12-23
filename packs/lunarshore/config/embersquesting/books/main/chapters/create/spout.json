@@ -1,0 +1,36 @@
+{
+  "title": "Sploosh",
+  "icon": "create:spout",
+  "description": [
+    "The spout fills whatever passes below it, from bottles to buckets. You will need it full of lava for the railway."
+  ],
+  "x": 14,
+  "y": -2,
+  "deps": {
+    "all": [
+      "create/pump"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:spout"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 350
+    },
+    {
+      "type": "item",
+      "item": "minecraft:lava_bucket",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:copper_casing",
+      "count": 8
+    }
+  ]
+}

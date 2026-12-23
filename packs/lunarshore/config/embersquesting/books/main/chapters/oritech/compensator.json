@@ -1,0 +1,37 @@
+{
+  "title": "No Longer Uncertain",
+  "icon": "oritech:heisenberg_compensator",
+  "description": [
+    "To forge the last metal you must know exactly where every particle is. The compensator needs a super AI chip, or an unholy intelligence caught by using a dubious container on a vex or giving one to an allay."
+  ],
+  "x": 34,
+  "y": 1,
+  "deps": {
+    "all": [
+      "oritech/computing_engine"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:heisenberg_compensator",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 2000
+    },
+    {
+      "type": "item",
+      "item": "oritech:advanced_battery",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "oritech:adamant_ingot",
+      "count": 8
+    }
+  ]
+}
