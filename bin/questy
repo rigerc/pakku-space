@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Calls a Questy tool on the server that `just inspect <slug>` keeps running:
+#   bin/questy <slug>                      list the tools
+#   bin/questy <slug> <tool> ['{json}']    call one
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PYTHONPATH="$root/scripts" exec python3 -m packtools questy "$@"

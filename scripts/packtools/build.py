@@ -1,0 +1,180 @@
+"""new, fetch, export and the static checks (test level 1)."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import zipfile
+from pathlib import Path
+from typing import Any, cast
+
+from .core import PACKS, ROOT, TEMPLATE, Pack, Project, SetupError, check, check_slug, file_hash, say
+
+DEFAULT_MC = "1.21.1"
+DEFAULT_LOADER = "neoforge=21.1.268"
+DEFAULT_TARGET = "multiplatform"
+
+
+def new(slug: str, mc: str, loader: str, target: str) -> None:
+    directory = PACKS / check_slug(slug)
+    if directory.exists():
+        raise SetupError(f"packs/{slug} already exists.")
+    if "=" not in loader:
+        raise SetupError(f"Give the loader with its version, such as {DEFAULT_LOADER}, not '{loader}'.")
+    shutil.copytree(TEMPLATE, directory)
+    command = [str(ROOT / "bin" / "pakku"), slug, "init", "--name", slug, "--version", "0.1.0"]
+    command += ["--mc-versions", mc, "--loaders", loader, "--target", target]
+    result = subprocess.run(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    if not (directory / "pakku-lock.json").is_file():
+        shutil.rmtree(directory)
+        raise SetupError(f"pakku init did not create a pack:\n{result.stdout}")
+    pack = Pack(slug)
+    say(f"Created packs/{slug}: Minecraft {pack.mc_version}, {' '.join(pack.loader)}, {target}.")
+    say(f"Add mods with: bin/pakku {slug} add <mod>")
+
+
+def static(pack: Pack) -> None:
+    """Test level 1."""
+    notes = verify_lock(pack)
+    fetch(pack)
+    export(pack)
+    for note in notes:
+        say(f"  note: {note}")
+
+
+def verify_lock(pack: Pack) -> list[str]:
+    """Fails on projects without a file. Returns notes on mods that differ between platforms."""
+    problems, notes = [], []
+    for project in pack.projects:
+        missing = [platform for platform in pack.platforms if not project.file_on(platform)]
+        if not project.files:
+            problems.append(f"{project.name}: no file for {pack.mc_version} {pack.loader[0]}")
+        elif missing and project.exported:
+            where = " or ".join(missing)
+            notes.append(f"{project.name} is not on {where}. Its file is bundled there: check its licence.")
+        elif len({f["file_name"] for f in project.files}) > 1:
+            names = ", ".join(f"{f['type']}: {f['file_name']}" for f in project.files)
+            notes.append(f"{project.name} has a different file on each platform ({names}).")
+    _fail_on(problems, f"{pack.slug}: the lock file has problems")
+    return notes
+
+
+def fetch(pack: Pack) -> None:
+    # --shelve moves unknown files to .pakku/shelf. Without it Pakku deletes them.
+    pack.pakku("fetch", "--shelve")
+    problems = []
+    for project in pack.projects:
+        folder = pack.dir / pack.folder(project.type)
+        paths = [path for f in project.files for path in folder.rglob(f["file_name"]) if path.is_file()]
+        if not paths:
+            problems.append(f"{project.name}: not downloaded")
+        elif not any(file_hash(path, "sha1") in project.sha1s for path in paths):
+            problems.append(f"{project.name}: the file does not match the lock file")
+    _fail_on(problems, f"{pack.slug}: the downloads have problems")
+    say(f"{pack.slug}: {len(pack.projects)} projects downloaded and verified.")
+
+
+def archive_path(pack: Pack, kind: str) -> Path:
+    suffix = "mrpack" if kind == "modrinth" else "zip"
+    return pack.dir / "build" / kind / f"{pack.config['name']}-{pack.version}.{suffix}"
+
+
+def export(pack: Pack) -> None:
+    kinds = [*pack.platforms, "serverpack"]
+    for kind in kinds:
+        archive_path(pack, kind).unlink(missing_ok=True)
+    output = pack.pakku("export")
+    for kind in kinds:
+        check(archive_path(pack, kind).is_file(), f"{pack.slug}: Pakku made no {kind} archive.\n{output}")
+    verify_archives(pack)
+    say(f"{pack.slug}: exported and verified: {', '.join(kinds)}.")
+
+
+def verify_archives(pack: Pack) -> None:
+    """Every archive holds the projects it should, with the locked files, and no other jar."""
+    allowed = {sha1 for project in pack.projects for sha1 in project.sha1s} | _own_files(pack)
+    problems = []
+    for kind in [*pack.platforms, "serverpack"]:
+        with zipfile.ZipFile(archive_path(pack, kind)) as archive:
+            content = ArchiveContent(kind, archive)
+        problems += content.problems
+        problems += [f"{kind}: unexpected file {name}" for name, sha1 in content.jars.items() if sha1 not in allowed]
+        for project in pack.projects:
+            present = content.has(project)
+            if _wanted(pack, project, kind) and not present:
+                problems.append(f"{kind}: {project.name} is missing (may it be redistributed?)")
+            if present and not project.exported:
+                problems.append(f"{kind}: {project.name} is included although its export is off")
+    _fail_on(problems, f"{pack.slug}: the exports have problems")
+
+
+class ArchiveContent:
+    """What an exported archive installs: files it bundles and files it points to."""
+
+    def __init__(self, kind: str, archive: zipfile.ZipFile) -> None:
+        self.kind = kind
+        self.problems: list[str] = []
+        self.sha1s: set[str] = set()
+        self.curseforge_files: set[tuple[str, str]] = set()
+        self.jars: dict[str, str] = {}
+        for item in archive.infolist():
+            if item.is_dir():
+                continue
+            # Reading a member also checks its CRC.
+            with archive.open(item) as stream:
+                digest = hashlib.file_digest(cast(io.BufferedReader, stream), "sha1").hexdigest()
+            self._add(item.filename, digest)
+        if kind == "modrinth":
+            for entry in self._manifest(archive, "modrinth.index.json"):
+                self._add(entry["path"], entry["hashes"]["sha1"])
+        if kind == "curseforge":
+            for entry in self._manifest(archive, "manifest.json"):
+                self.curseforge_files.add((str(entry["projectID"]), str(entry["fileID"])))
+
+    def _add(self, name: str, sha1: str) -> None:
+        self.sha1s.add(sha1)
+        if name.endswith(".jar"):
+            self.jars[name] = sha1
+
+    def _manifest(self, archive: zipfile.ZipFile, name: str) -> list[dict[str, Any]]:
+        if name not in archive.namelist():
+            self.problems.append(f"{self.kind}: {name} is missing")
+            return []
+        return json.loads(archive.read(name)).get("files", [])
+
+    def has(self, project: Project) -> bool:
+        if self.sha1s & project.sha1s:
+            return True
+        file = project.file_on("curseforge")
+        if file is None:
+            return False
+        return (str(project.raw["id"].get("curseforge")), str(file["id"])) in self.curseforge_files
+
+
+def _wanted(pack: Pack, project: Project, kind: str) -> bool:
+    if not project.exported:
+        return False
+    if kind == "serverpack":
+        return project.side != "CLIENT"
+    return project.side != "SERVER" or bool(pack.config.get("export_server_side_projects_to_client"))
+
+
+def _own_files(pack: Pack) -> set[str]:
+    """SHA-1 of the files the pack ships itself, from .pakku/*overrides."""
+    folders = [pack.dir / ".pakku" / name for name in ("overrides", "server-overrides", "client-overrides")]
+    return {file_hash(path, "sha1") for folder in folders for path in folder.rglob("*") if path.is_file()}
+
+
+def _fail_on(problems: list[str], title: str) -> None:
+    check(not problems, f"{title}:\n  " + "\n  ".join(problems))

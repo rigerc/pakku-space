@@ -1,0 +1,143 @@
+"""The command line behind the justfile."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import contextlib
+import signal
+import sys
+from types import FrameType
+
+from . import build, levels, perf, process
+from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
+
+
+def main(arguments: list[str]) -> int:
+    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(number, _on_signal)
+    options = _parser().parse_args(arguments)
+    try:
+        return _run(options)
+    except CheckFailed as error:
+        print(f"FAILED: {error}", file=sys.stderr)
+        return 1
+    except SetupError as error:
+        print(f"Cannot run: {error}", file=sys.stderr)
+        return 2
+    except Cancelled:
+        print("Interrupted.", file=sys.stderr)
+        return 130
+    finally:
+        process.kill_all()
+
+
+def _on_signal(number: int, frame: FrameType | None) -> None:
+    raise Cancelled
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="just", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    new = commands.add_parser("new", help="create a pack")
+    new.add_argument("slug")
+    new.add_argument("--mc", default=build.DEFAULT_MC)
+    new.add_argument("--loader", default=build.DEFAULT_LOADER, metavar="NAME=VERSION")
+    new.add_argument("--target", default=build.DEFAULT_TARGET, choices=["multiplatform", "modrinth", "curseforge"])
+
+    for name in ("fetch", "check", "export", "client"):
+        commands.add_parser(name).add_argument("slug")
+
+    server = commands.add_parser("server")
+    server.add_argument("slug")
+    server.add_argument("--port", type=int, default=25565)
+
+    test = commands.add_parser("test")
+    test.add_argument("slug")
+    test.add_argument("--levels", default="1,2,3,4", help="for example 1,2")
+
+    commands.add_parser("test-all")
+
+    profile = commands.add_parser("profile")
+    profile.add_argument("slug")
+    profile.add_argument("--seconds", type=int, default=60, help="length of each measurement, 5 to 300")
+    profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
+    profile.add_argument("--save-baseline", action="store_true")
+
+    for name in ("profile-compare", "inspect"):
+        commands.add_parser(name).add_argument("slug")
+
+    questy = commands.add_parser("questy")
+    questy.add_argument("slug")
+    questy.add_argument("tool", nargs="?")
+    questy.add_argument("arguments", nargs="?", default="{}")
+    return parser
+
+
+def _run(options: argparse.Namespace) -> int:
+    match options.command:
+        case "new":
+            build.new(options.slug, options.mc, options.loader, options.target)
+        case "fetch":
+            build.fetch(Pack(options.slug))
+        case "check":
+            build.static(Pack(options.slug))
+        case "export":
+            build.export(Pack(options.slug))
+        case "server":
+            return levels.play_server(Pack(options.slug), options.port)
+        case "client":
+            return levels.play_client(Pack(options.slug))
+        case "test":
+            return 0 if levels.run_levels(Pack(options.slug), _levels(options.levels)) else 1
+        case "test-all":
+            return _test_all()
+        case "profile":
+            if not 5 <= options.seconds <= 300 or options.load < 1:
+                raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
+            perf.profile(Pack(options.slug), options.seconds, options.load, options.save_baseline)
+        case "profile-compare":
+            perf.compare(Pack(options.slug))
+        case "inspect":
+            return perf.inspect(Pack(options.slug))
+        case "questy":
+            perf.call_tool(Pack(options.slug), options.tool, options.arguments)
+    return 0
+
+
+def _levels(text: str) -> set[int]:
+    with contextlib.suppress(ValueError):
+        wanted = {int(part) for part in text.split(",")}
+        if wanted and wanted <= levels.LEVELS:
+            return wanted
+    raise SetupError(f"--levels takes numbers from 1 to 4, such as 1,2. Got '{text}'.")
+
+
+def _test_all() -> int:
+    slugs = sorted(path.parent.name for path in PACKS.glob("*/pakku-lock.json"))
+    if not slugs:
+        raise SetupError("There are no packs yet. Create one with: just new <slug>")
+    # Static checks mostly wait for downloads. Games need too much memory to run side by side.
+    results = dict(zip(slugs, asyncio.run(_static_checks(slugs)), strict=True))
+    for slug in slugs:
+        if results[slug]:
+            results[slug] = levels.run_levels(Pack(slug), {2, 3, 4})
+    say("\n" + "\n".join(f"{'PASSED' if passed else 'FAILED'}  {slug}" for slug, passed in results.items()))
+    return 0 if all(results.values()) else 1
+
+
+async def _static_checks(slugs: list[str]) -> list[bool]:
+    limit = asyncio.Semaphore(4)
+
+    async def one(slug: str) -> bool:
+        async with limit:
+            child = await asyncio.create_subprocess_exec(
+                sys.executable, "-m", "packtools", "check", slug,
+                cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+            )  # fmt: skip
+            output, _ = await child.communicate()
+        say(output.decode(errors="replace").rstrip())
+        return child.returncode == 0
+
+    return await asyncio.gather(*(one(slug) for slug in slugs))

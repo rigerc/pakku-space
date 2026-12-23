@@ -1,0 +1,185 @@
+"""Installs servers and clients into .run/ from a pack's exported files."""
+
+from __future__ import annotations
+
+import contextlib
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import urllib.request
+import zipfile
+from collections.abc import Iterable, Iterator
+from pathlib import Path
+
+from .build import archive_path
+from .core import CACHE, ROOT, RUN, USER_AGENT, Pack, SetupError, check, download, extract, inside, place, say
+
+# Marks a folder as made by these scripts. No other folder is ever deleted.
+MARKER = ".packtools"
+VERSION_MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
+
+
+@contextlib.contextmanager
+def locked(path: Path) -> Iterator[None]:
+    """Keeps two commands from using one folder at the same time."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SetupError(f"Another command is using {path.parent.relative_to(ROOT)}.") from None
+        yield
+
+
+def prepare(folder: Path, fresh: bool) -> None:
+    """Empties a folder these scripts made, or only its mods when the world has to stay."""
+    check(folder.is_relative_to(RUN) and not folder.is_symlink(), f"Not a run folder: {folder}")
+    if folder.exists():
+        if any(folder.iterdir()) and not (folder / MARKER).is_file():
+            raise SetupError(f"{folder} was not made by these scripts; not changing it.")
+        shutil.rmtree(folder if fresh else folder / "mods", ignore_errors=not fresh)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / MARKER).write_text("Made by scripts/packtools. Safe to delete.\n")
+
+
+# --- Java ----------------------------------------------------------------------------------------
+
+
+def java_home(pack: Pack) -> Path:
+    """The Java this Minecraft version asks for, from mise."""
+    major = _java_major(pack.mc_version)
+    for tool in ("java", f"java@temurin-{major}"):
+        result = subprocess.run(
+            ["mise", "-C", str(ROOT), "where", tool],
+            env={**os.environ, "MISE_TRUSTED_CONFIG_PATHS": str(ROOT)},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        home = Path(result.stdout.strip())
+        release = home / "release"
+        if result.returncode == 0 and release.is_file() and f'JAVA_VERSION="{major}.' in release.read_text():
+            return home
+    raise SetupError(f"Minecraft {pack.mc_version} needs Java {major}. Run: mise install java@temurin-{major}")
+
+
+def _java_major(mc_version: str) -> int:
+    cached = CACHE / "java-versions.json"
+    known: dict[str, int] = json.loads(cached.read_text()) if cached.is_file() else {}
+    if mc_version not in known:
+        versions = {v["id"]: v["url"] for v in _get_json(VERSION_MANIFEST)["versions"]}
+        check(mc_version in versions, f"Mojang lists no Minecraft version {mc_version}.")
+        known[mc_version] = _get_json(versions[mc_version])["javaVersion"]["majorVersion"]
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(known))
+    return known[mc_version]
+
+
+def _get_json(url: str) -> dict:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+# --- HeadlessMC ----------------------------------------------------------------------------------
+
+
+def hmc(*arguments: str, timeout: int = 600) -> str:
+    result = subprocess.run(
+        [str(ROOT / "bin" / "hmc"), *arguments],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    check(result.returncode == 0, f"HeadlessMC failed: {' '.join(arguments)}\n{result.stdout[-3000:]}")
+    return result.stdout
+
+
+def _loader_files(pack: Pack) -> Path:
+    """A server with only the loader installed, shared by all packs on the same versions."""
+    name, version = pack.loader
+    key = f"{name}-{pack.mc_version}-{version}"
+    folder = CACHE / "servers" / key
+    done = folder.with_name(f"{key}.done")
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with (folder.parent / ".lock").open("w") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        if not done.is_file():
+            say(f"Installing the {name} {version} server (once, about a minute)...")
+            shutil.rmtree(folder, ignore_errors=True)
+            hmc("server", "add", "-f", "-n", key, "-d", str(folder), name, pack.mc_version, pack.loader_build)
+            check(any(folder.iterdir()), f"HeadlessMC installed no files in {folder}.")
+            done.touch()
+    return folder
+
+
+# --- server and client files ---------------------------------------------------------------------
+
+
+def install_server(
+    pack: Pack, folder: Path, port: int, settings: dict[str, str], *, fresh: bool, mods: Iterable[Path] = ()
+) -> None:
+    archive = archive_path(pack, "serverpack")
+    check(archive.is_file(), f"{pack.slug} has no server pack yet. Run: just export {pack.slug}")
+    prepare(folder, fresh)
+    for item in _loader_files(pack).iterdir():
+        if item.is_dir():
+            # Libraries are only read, so links save about 180 MB per server.
+            shutil.copytree(item, folder / item.name, copy_function=_link, dirs_exist_ok=True)
+        else:
+            shutil.copyfile(item, folder / item.name)
+    with zipfile.ZipFile(archive) as content:
+        extract(content, "", folder)
+    for mod in mods:
+        place(mod, folder / "mods" / f"packtools-{mod.name.removesuffix('.jar')[:40]}.jar")
+    # The repo owner accepted https://aka.ms/MinecraftEULA for every server these scripts start.
+    (folder / "eula.txt").write_text("eula=true\n")
+    _write_properties(folder / "server.properties", {"server-port": str(port), "server-ip": "127.0.0.1", **settings})
+
+
+def _link(source: str, target: str) -> None:
+    Path(target).unlink(missing_ok=True)
+    os.link(source, target)
+
+
+def _write_properties(path: Path, values: dict[str, str]) -> None:
+    """Sets these properties and keeps the others, which may come from the pack."""
+    lines = path.read_text().splitlines() if path.is_file() else []
+    kept = [line for line in lines if line.partition("=")[0].strip() not in values]
+    path.write_text("\n".join([*kept, *(f"{key}={value}" for key, value in values.items())]) + "\n")
+
+
+def install_client(pack: Pack, folder: Path, *, fresh: bool, mods: Iterable[Path] = ()) -> None:
+    prepare(folder, fresh)
+    if "modrinth" in pack.platforms:
+        archive = archive_path(pack, "modrinth")
+        check(archive.is_file(), f"{pack.slug} has no export yet. Run: just export {pack.slug}")
+        with zipfile.ZipFile(archive) as content:
+            for entry in json.loads(content.read("modrinth.index.json"))["files"]:
+                if (entry.get("env") or {}).get("client") != "unsupported":
+                    file = download(entry["downloads"][0], "sha512", entry["hashes"]["sha512"])
+                    place(file, inside(folder, entry["path"]))
+            extract(content, "overrides/", folder)
+            extract(content, "client-overrides/", folder)
+    else:
+        # A CurseForge zip only names files by id. Their contents are the ones Pakku fetched.
+        archive = archive_path(pack, "curseforge")
+        check(archive.is_file(), f"{pack.slug} has no export yet. Run: just export {pack.slug}")
+        for project in pack.projects:
+            file_info = project.file_on("curseforge")
+            if project.exported and project.side != "SERVER" and file_info:
+                path = Path(pack.folder(project.type)) / file_info["file_name"]
+                place(pack.dir / path, folder / path)
+        with zipfile.ZipFile(archive) as content:
+            extract(content, "overrides/", folder)
+    for mod in mods:
+        place(mod, folder / "mods" / f"packtools-{mod.name.removesuffix('.jar')[:40]}.jar")
+
+
+def add_client_profile(pack: Pack, name: str, folder: Path) -> None:
+    hmc("profile", "add", "-f", "-n", name, "-d", str(folder), pack.loader[0], pack.mc_version, pack.loader_build)
