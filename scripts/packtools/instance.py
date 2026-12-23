@@ -37,14 +37,14 @@ VERSION_MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.j
 
 
 @contextlib.contextmanager
-def locked(path: Path) -> Iterator[None]:
+def locked(path: Path, busy: str = "") -> Iterator[None]:
     """Keeps two commands from using one folder at the same time."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as stream:
         try:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise SetupError(f"Another command is using {path.parent.relative_to(ROOT)}.") from None
+            raise SetupError(busy or f"Another command is using {path.parent.relative_to(ROOT)}.") from None
         yield
 
 

@@ -18,4 +18,8 @@ hmc.updater.enabled=false
 hmc.launcher.crash-report-watcher=true
 EOF
 fi
+# Two games at once can run out of memory, and disturb the user's own game.
+if [ "${1:-}" = launch ]; then
+    PYTHONPATH="$root/scripts" python3 -m packtools.clients
+fi
 exec "$launcher" "$@"

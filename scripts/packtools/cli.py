@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, importer, levels, perf, process, site
+from . import build, clients, importer, levels, perf, prism, process, site
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -53,7 +53,7 @@ def _parser() -> argparse.ArgumentParser:
     source.add_argument("file", type=Path)
     source.add_argument("--target", default=build.DEFAULT_TARGET, choices=TARGETS)
 
-    for name in ("fetch", "check", "export", "client"):
+    for name in ("fetch", "check", "export", "client", "prism", "prism-launch"):
         commands.add_parser(name).add_argument("slug")
 
     server = commands.add_parser("server")
@@ -103,8 +103,13 @@ def _run(options: argparse.Namespace) -> int:
             return levels.play_server(Pack(options.slug), options.port)
         case "client":
             return levels.play_client(Pack(options.slug))
+        case "prism":
+            prism.import_pack(Pack(options.slug))
+        case "prism-launch":
+            prism.launch(Pack(options.slug))
         case "test":
-            return 0 if levels.run_tests(Pack(options.slug), [options.only] if options.only else levels.TESTS) else 1
+            wanted = [options.only] if options.only else levels.TESTS
+            return 0 if levels.run_tests(Pack(options.slug), wanted, export=True) else 1
         case "test-all":
             return _test_all()
         case "profile":
@@ -127,6 +132,7 @@ def _test_all() -> int:
     if not slugs:
         raise SetupError("There are no packs yet. Create one with: just new <slug>")
     levels.require_display()
+    clients.require_no_client()
     # Static checks mostly wait for downloads. Games need too much memory to run side by side.
     results = dict(zip(slugs, asyncio.run(_static_checks(slugs)), strict=True))
     for slug in slugs:

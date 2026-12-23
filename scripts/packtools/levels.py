@@ -5,12 +5,15 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import time
 from collections.abc import Collection
 from pathlib import Path
 
+from . import build
+from .clients import only_client, running_clients
 from .core import ROOT, CheckFailed, Pack, SetupError, check, pinned_mod, say, tail
 from .instance import add_client_profile, install_client, install_server, locked
 from .jvm import CLIENT_FILE, CLIENT_MEMORY, read_options, require_free_memory
@@ -18,12 +21,17 @@ from .process import Game, Server, free_port
 
 TESTS = ("server", "client")
 CLOSING_SECONDS = 30.0
+CHAT_LINES = 50
 
-# First-run screens and focus rules that would stop an unattended client.
+# Where the Default Options mod keeps what new players start with.
+DEFAULT_OPTIONS = "config/defaultoptions/options.txt"
+
+# First-run screens and focus rules that would stop an unattended client, and a window that leaves the desktop usable.
 CLIENT_OPTIONS = """\
 onboardAccessibility:false
 pauseOnLostFocus:false
 narrator:0
+fullscreen:false
 tutorialStep:none
 renderDistance:6
 simulationDistance:5
@@ -61,14 +69,17 @@ class Client(Game):
         super().__init__([str(ROOT / "bin" / "hmc"), "launch", "--offline", "--jvm", jvm, profile], folder, log, {})
 
 
-def run_tests(pack: Pack, wanted: Collection[str] = TESTS) -> bool:
+def run_tests(pack: Pack, wanted: Collection[str] = TESTS, *, export: bool = False) -> bool:
     """Runs these tests on the exported pack and prints a summary. True if none failed."""
     if "client" in wanted:
         require_display()
     results: dict[str, dict[str, object]] = {}
     logs = pack.run_dir("test", "logs")
 
-    with locked(pack.run_dir("test", ".lock")):
+    # Taken before the export, so that a second command stops at once and leaves the archives in use alone.
+    with only_client() if "client" in wanted else contextlib.nullcontext(), locked(pack.run_dir("test", ".lock")):
+        if export:
+            build.export(pack)
         # One after the other: both at once would need twice the memory.
         for name, action in (("server", launch_server), ("client", launch_client)):
             if name not in wanted:
@@ -84,6 +95,8 @@ def run_tests(pack: Pack, wanted: Collection[str] = TESTS) -> bool:
             seconds = round(time.monotonic() - started, 1)
             results[name] = {"result": outcome, "seconds": seconds, "detail": detail}
             say(f"[{pack.slug}] {name}: {outcome} ({seconds} s){': ' + detail if detail else ''}")
+            if name == "client":
+                results[name]["chat"] = report_chat(logs / "client.log")
 
     passed = all(result["result"] != "failed" for result in results.values())
     report = {"pack": pack.slug, "version": pack.version, "passed": passed, "tests": results}
@@ -110,15 +123,18 @@ def launch_server(pack: Pack, logs: Path) -> None:
 
 def launch_client(pack: Pack, logs: Path) -> None:
     """The client starts, and the test mod creates a world, waits for chunks and quits."""
+    (logs / "client.log").unlink(missing_ok=True)
     mod = pinned_mod(pack, "mc-runtime-test")
     if mod is None:
         raise Skipped(f"testing/mods.json has no mc-runtime-test for {pack.mc_version} {pack.loader[0]}")
     folder = pack.run_dir("test", "client")
     install_client(pack, folder, fresh=True, mods=[mod])
-    with (folder / "options.txt").open("a") as options:
-        options.write(CLIENT_OPTIONS)
+    write_client_options(folder)
     profile = f"{pack.slug}-test-client"
     add_client_profile(pack, profile, folder)
+    # The user may have started a game during the server test.
+    others = running_clients()
+    check(not others, f"Another Minecraft client was started meanwhile: {', '.join(others)}.")
     with Client(pack, profile, folder, logs / "client.log") as client:
         try:
             client.wait_for("Successfully finished", 420, "Client test")
@@ -134,6 +150,36 @@ def launch_client(pack: Pack, logs: Path) -> None:
         if client.process.poll() is None:
             say(f"  note: the client did not close within {CLOSING_SECONDS:.0f} s, so the test stopped it.")
         client.require_no_crash()
+
+
+def write_client_options(folder: Path) -> None:
+    """Starts from the pack's default options, as for a new player. NeoForge stops on an option that is there twice.
+
+    The Default Options mod cannot do this here: it leaves an existing options.txt alone.
+    """
+    file, defaults = folder / "options.txt", folder / DEFAULT_OPTIONS
+    source = file if file.is_file() else defaults
+    lines = source.read_text(encoding="utf-8").splitlines() if source.is_file() else []
+    ours = {line.partition(":")[0] for line in CLIENT_OPTIONS.splitlines()}
+    kept = [f"{line}\n" for line in lines if line.partition(":")[0] not in ours]
+    file.write_text("".join(kept) + CLIENT_OPTIONS, encoding="utf-8")
+
+
+def chat_messages(log: str) -> list[str]:
+    """What the player saw in the chat, which is where mods report problems. Without colour codes and empty lines."""
+    # The logger can stand in [] or (), or be missing. Other lines can also contain "[CHAT]".
+    lines = re.findall(r"^(?:\[[^\]\n]*\] ?)*(?:\([^)\n]*\) ?)?:? ?\[CHAT\] (.*)$", log, re.MULTILINE)
+    return [message for line in lines if (message := re.sub("§.", "", line).strip())]
+
+
+def report_chat(log: Path) -> list[str]:
+    messages = chat_messages(log.read_text(errors="replace")) if log.is_file() else []
+    if messages:
+        hidden = len(messages) - CHAT_LINES
+        say("  chat:" + (f" (last {CHAT_LINES} of {len(messages)}, all in results.json)" if hidden > 0 else ""))
+        for message in messages[-CHAT_LINES:]:
+            say(f"    {message}")
+    return messages
 
 
 def _require_rendering(client: Client) -> None:
@@ -160,7 +206,8 @@ def play_server(pack: Pack, port: int) -> int:
 def play_client(pack: Pack) -> int:
     """The client in a normal window, with the Microsoft account from 'bin/hmc account login'."""
     folder = pack.run_dir("client")
-    with locked(pack.run_dir(".client.lock")):
+    with only_client():
+        build.export(pack)
         install_client(pack, folder, fresh=False)
         add_client_profile(pack, f"{pack.slug}-play", folder)
         jvm = shlex.join(read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY))

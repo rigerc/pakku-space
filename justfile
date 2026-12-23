@@ -37,11 +37,19 @@ server slug *options: (export slug)
     @python3 -m packtools server "$@"
 
 # Play a pack in a normal window
-client slug: (export slug)
+client slug:
     @python3 -m packtools client "$@"
 
+# Check a pack and import it into Prism Launcher, or update it there
+prism slug:
+    @python3 -m packtools prism "$@"
+
+# Play a pack in Prism Launcher, as last imported
+prism-launch slug:
+    @python3 -m packtools prism-launch "$@"
+
 # Launch a pack's server, then its client in a normal window [--only server]
-test slug *options: (export slug)
+test slug *options:
     @python3 -m packtools test "$@"
 
 # Check and test every pack

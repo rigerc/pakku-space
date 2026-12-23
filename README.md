@@ -62,6 +62,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just test-all` | Check and test every pack |
 | `just server <slug>` | Run the server in this terminal |
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
+| `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
+| `just prism-launch <slug>` | Play it in Prism, as last imported |
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
 | `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
@@ -69,11 +71,30 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 
 The client test opens a normal game window on your desktop, uses your graphics card and closes by itself. Log in once with `bin/hmc account login`: without a login, HeadlessMC turns rendering off and the test fails. No client joins the server, so check that by hand if the server and client get different mod versions.
 
-These commands accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
+The client starts with the pack's default options, if it has the Default Options mod, but with a short view distance and no sound. The output lists the chat messages of that run, and `results.json` keeps them.
+
+Only one client runs at a time: `just test`, `just client`, `just prism-launch` and `bin/hmc launch` refuse while any Minecraft client is open, also one from another launcher.
+
+These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 
 Profiling uses the newest Questy jar found in `~/.t3/projects/questy`. Set `QUESTY_DIR` if it is elsewhere.
 
 Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
+
+### Prism Launcher
+
+`just client` is quickest while you edit a pack. Use Prism to get what players get, with your own account and worlds:
+
+```bash
+just prism my-pack
+just prism-launch my-pack
+```
+
+`just prism` runs `just check` and opens the `.mrpack` in Prism. Click OK there, and the next time also "Update existing instance". Keep the name it suggests: Prism uses it to find the instance to update. You can rename the instance afterwards.
+
+An update keeps your worlds and the mods you added yourself. It replaces the pack's mods and every other file the pack ships, so copy config changes you made in Prism into the pack first. If a pack ships `options.txt` or `servers.dat`, each update resets your settings or server list.
+
+Prism is found on the `PATH` or as `~/Applications/PrismLauncher*.AppImage`. Set `PRISM_BIN` to use another command, and `PRISM_DIR` if its data is not in `~/.local/share/PrismLauncher`. Memory and Java options come from Prism's own settings.
 
 ## Agent setup
 
