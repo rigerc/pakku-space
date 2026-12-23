@@ -1,0 +1,10 @@
+{
+  "after": "env",
+  "events": [
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "PermissionRequest"
+  ]
+}

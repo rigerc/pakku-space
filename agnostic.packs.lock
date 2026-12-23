@@ -1,0 +1,6 @@
+version: 1
+packs:
+    - name: agent-pack
+      source: github.com/rigerc/agent-pack
+      ref: main
+      sha: 6899f085bac21ea08b89560c9efb566c24630ffe

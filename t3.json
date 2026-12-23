@@ -1,0 +1,32 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Open dashboard",
+      "icon": "configure",
+      "command": "agnostic-ai view --dir ."
+    },
+    {
+      "name": "Validate configuration",
+      "icon": "test",
+      "command": "agnostic-ai validate"
+    },
+    {
+      "name": "Check generated files",
+      "icon": "lint",
+      "command": "agnostic-ai sync --check"
+    },
+    {
+      "name": "Sync generated files",
+      "icon": "configure",
+      "command": "agnostic-ai packs update --quiet && agnostic-ai sync --keep-edits --quiet",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Update agent pack",
+      "icon": "build",
+      "command": "agnostic-ai packs update --latest && agnostic-ai sync"
+    }
+  ]
+}
