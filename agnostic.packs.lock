@@ -3,4 +3,4 @@ packs:
     - name: agent-pack
       source: github.com/rigerc/agent-pack
       ref: main
-      sha: 6899f085bac21ea08b89560c9efb566c24630ffe
+      sha: db73404357b7bb5852e6297203cdf30161722c89
