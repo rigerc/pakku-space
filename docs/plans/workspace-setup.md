@@ -1,6 +1,20 @@
 # Plan: Pakku monorepo with headless testing and profiling
 
-Status: planned, not started. Last updated 2026-12-23.
+Status: in progress. Last updated 2026-12-23.
+
+| Step | State |
+|---|---|
+| 1. Permissions | Rules in place. A real server and client run is still to prove them |
+| 2. Toolchain | Done |
+| 3. CurseForge key | Done |
+| 4. Template and build commands | Done, tried on a throwaway multiplatform pack |
+| 5. Server | Written, no server started yet |
+| 6. Client | Written, no client started yet |
+| 7. Performance | Written, not run yet |
+| 8. Agent instructions | Done |
+| 9. Acceptance | Not started |
+
+The first server start is on hold at the owner's request.
 
 ## Goal
 
@@ -17,9 +31,9 @@ Defaults for new packs, which each pack can override:
 | Sides | Client and server |
 | Minecraft EULA | Always accepted by the scripts (decided by the repo owner) |
 
-## Evidence so far
+## Evidence before building
 
-All trials ran in a scratch folder, not in this repo.
+These trials ran in a scratch folder, before the scripts existed.
 
 | Trial | Result |
 |---|---|

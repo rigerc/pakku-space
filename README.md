@@ -2,9 +2,49 @@
 
 # pakku-space
 
-Created in [T3 Code](https://t3.codes).
+Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/juraj-hrivnak/Pakku), with commands to build, test and profile each of them. New packs start on Minecraft 1.21.1 with NeoForge, for CurseForge and Modrinth, client and server.
 
-Default agentic workspace configured with [agnostic-ai](https://agnostic-ai.org/):
+> Building and checking packs works. The commands that start a server or client have not been run yet. See the [plan](docs/plans/workspace-setup.md).
+
+## Setup
+
+Linux x64 only. You need [mise](https://mise.jdx.dev), [just](https://just.systems), Python 3.12 or newer, [uv](https://docs.astral.sh/uv/) and `xvfb-run`.
+
+1. Run `just setup` to install the pinned Pakku, HeadlessMC and Java.
+2. Get a key from the [CurseForge developer console](https://console.curseforge.com), copy it, and pipe it in so it stays out of your shell history: `wl-paste | scripts/set-curseforge-key.sh`
+
+## Make a pack
+
+```bash
+just new my-pack
+bin/pakku my-pack add jei
+just check my-pack
+```
+
+The archives end up in `packs/my-pack/build/`.
+
+## Test and play
+
+| Command | What it does |
+|---|---|
+| `just check <slug>` | Download, export and verify the archives |
+| `just test <slug>` | The same, then server, client and join tests without a window. `--levels 1,2` picks some |
+| `just test-all` | Test every pack |
+| `just server <slug>` | Run the server in this terminal |
+| `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
+| `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
+| `just profile-compare <slug>` | Show what changed since the baseline |
+| `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
+
+These commands accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
+
+Profiling uses the newest Questy jar found in `~/.t3/projects/questy`. Set `QUESTY_DIR` if it is elsewhere.
+
+Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
+
+## Agent setup
+
+Agentic workspace configured with [agnostic-ai](https://agnostic-ai.org/):
 
 - Targets: Codex, OpenCode, Pi, Claude Code
 - Shared instructions: edit `.agnostic-ai/AGNOSTIC_AI.md` and `.agnostic-ai/`, then run `agnostic-ai sync`
