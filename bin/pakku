@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Runs the pinned Pakku on one pack: bin/pakku <slug> <pakku arguments>
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ $# -lt 1 ] || [[ "$1" == -* ]]; then
+    echo "Usage: bin/pakku <slug> <pakku arguments>, for example: bin/pakku my-pack add jei" >&2
+    exit 2
+fi
+slug="$1"
+shift
+if [[ ! "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || [ ! -d "$root/packs/$slug" ]; then
+    echo "No pack at packs/$slug. Create one with: just new $slug" >&2
+    exit 2
+fi
+
+# The key goes to Pakku through its environment, never on a command line.
+if [ -f "$root/.env" ]; then
+    set -a
+    # shellcheck source=/dev/null
+    . "$root/.env"
+    set +a
+fi
+
+export MISE_TRUSTED_CONFIG_PATHS="$root"
+jar="$(mise -C "$root" where github:juraj-hrivnak/Pakku)/pakku.jar"
+java="$(mise -C "$root" where java)/bin/java"
+exec "$java" -jar "$jar" --working-path="$root/packs/$slug" "$@"

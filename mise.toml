@@ -1,0 +1,9 @@
+# Tools used by bin/ and scripts/. Checksums are in mise.lock.
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64"]
+
+[tools]
+java = "temurin-21.0.13.1+2.0.LTS"
+"github:juraj-hrivnak/Pakku" = { version = "1.6.0", asset_pattern = "pakku.jar" }
+"github:headlesshq/headlessmc" = { version = "3.0.0-RC9", asset_pattern = "headlessmc-launcher-linux-x64" }
