@@ -60,6 +60,10 @@ profile-compare slug:
 inspect slug:
     @python3 -m packtools inspect "$@"
 
+# Write a public player page for a pack [--output PATH] [--refresh-meta]
+site slug *options:
+    @python3 -m packtools site "$@"
+
 # Check the scripts themselves
 lint:
     uv run ruff format --check .

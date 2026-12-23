@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, importer, levels, perf, process
+from . import build, importer, levels, perf, process, site
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -79,6 +79,11 @@ def _parser() -> argparse.ArgumentParser:
     questy.add_argument("slug")
     questy.add_argument("tool", nargs="?")
     questy.add_argument("arguments", nargs="?", default="{}")
+
+    page = commands.add_parser("site", help="write a public page for players")
+    page.add_argument("slug")
+    page.add_argument("--output", type=Path)
+    page.add_argument("--refresh-meta", action="store_true")
     return parser
 
 
@@ -112,6 +117,8 @@ def _run(options: argparse.Namespace) -> int:
             return perf.inspect(Pack(options.slug))
         case "questy":
             perf.call_tool(Pack(options.slug), options.tool, options.arguments)
+        case "site":
+            site.write_page(options.slug, options.output, refresh_meta=options.refresh_meta)
     return 0
 
 

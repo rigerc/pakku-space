@@ -65,6 +65,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
 | `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
+| `just site <slug>` | Write a public player page to `site/<slug>/index.html`. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata |
 
 The client test opens a normal game window on your desktop, uses your graphics card and closes by itself. Log in once with `bin/hmc account login`: without a login, HeadlessMC turns rendering off and the test fails. No client joins the server, so check that by hand if the server and client get different mod versions.
 
