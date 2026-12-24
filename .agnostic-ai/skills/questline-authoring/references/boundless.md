@@ -21,7 +21,7 @@ the ones in SKILL.md.
 
 Quests are in questpacks: `packs/<slug>/config/boundless/questpacks/<id>/`. Packops edits one at a time.
 
-- **One questpack in the pack:** `just inspect <slug>` picks it.
+- **One questpack in the pack:** `just prepare <slug> --server` picks it.
 - **None or several:** add `--questpack <id>`. A new ID starts an empty questpack. Ask the user which one,
   or what to call the new one. The choice is remembered for later starts.
 
@@ -58,7 +58,7 @@ Run all of these: `validate_pack`, `lint_pack`, `check_dependencies`, `check_ite
   reports them, as `missing`.
 - No tool reports two quests on the same position. Compare `tree_x` and `tree_y` yourself, or run
   `auto_layout`.
-- To see what the game loads, run `just inspect-stop <slug>` and `just inspect <slug>` again. Edits are
+- To see what the game loads, stop the server and start it again. Edits are
   kept, and `boundless_get_loaded` must then answer `ok: true`.
 
 ## Player progress

@@ -9,7 +9,21 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, clients, importer, levels, perf, prism, process, quests, site_pages
+from . import (
+    build,
+    client_perf,
+    clients,
+    importer,
+    levels,
+    perf,
+    prepare,
+    prism,
+    process,
+    quests,
+    site_pages,
+    spark,
+    spark_perf,
+)
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -71,14 +85,29 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--seconds", type=int, default=60, help="length of each measurement, 5 to 300")
     profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
     profile.add_argument("--save-baseline", action="store_true")
+    profile.add_argument("--client", action="store_true", help="the game client instead of the server")
+    profile.add_argument("--world", type=Path, metavar="FOLDER", help="a copy of this played world, as it is")
+    profile.add_argument("--spark", action="store_true", help="the time per mod, in a run of its own")
 
-    for name in ("profile-compare", "inspect-stop", "quests-pull"):
-        commands.add_parser(name).add_argument("slug")
+    comparison = commands.add_parser("profile-compare")
+    comparison.add_argument("slug")
+    comparison.add_argument("--client", action="store_true", help="the client's results")
+    comparison.add_argument("--world", type=Path, metavar="FOLDER", help="the results of this played world")
 
-    inspect = commands.add_parser("inspect")
-    inspect.add_argument("slug")
-    inspect.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
-    inspect.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
+    times = commands.add_parser("spark-report", help="show the time per mod from a profile that spark saved")
+    times.add_argument("slug")
+    times.add_argument("file", type=Path, nargs="?", help="default: the newest of the prepared server or client")
+    times.add_argument("--client", action="store_true", help="the client's render thread")
+
+    commands.add_parser("quests-pull").add_argument("slug")
+
+    install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
+    install.add_argument("slug")
+    install.add_argument("--server", action="store_true", help="the server, with Packops")
+    install.add_argument("--packops", action="store_true", help="add Packops to the client")
+    install.add_argument("--spark", action="store_true", help="add spark, to record the time per mod")
+    install.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
+    install.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 
     packops = commands.add_parser("packops")
     packops.add_argument("slug")
@@ -127,13 +156,27 @@ def _run(options: argparse.Namespace) -> int:
         case "profile":
             if not 5 <= options.seconds <= 300 or options.load < 1:
                 raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
-            perf.profile(Pack(options.slug), options.seconds, options.load, options.save_baseline)
+            if options.world and options.load != 1:
+                raise SetupError("--load does not go with --world: nothing is added to a played world.")
+            if options.spark and (options.save_baseline or options.seconds < 30):
+                raise SetupError("--spark takes 30 seconds or more, and has no baseline.")
+            pack, seconds, load, world = Pack(options.slug), options.seconds, options.load, options.world
+            if options.client:
+                client_perf.profile(pack, seconds, load, options.save_baseline, world, options.spark)
+            elif options.spark:
+                spark_perf.profile(pack, seconds, load, world)
+            else:
+                perf.profile(pack, seconds, load, options.save_baseline, world)
         case "profile-compare":
-            perf.compare(Pack(options.slug))
-        case "inspect":
-            return perf.inspect(Pack(options.slug), options.questpack, options.fresh_quests)
-        case "inspect-stop":
-            perf.stop_inspect(Pack(options.slug))
+            (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
+        case "spark-report":
+            spark.report(Pack(options.slug), options.file, options.client)
+        case "prepare" if options.server:
+            prepare.server(Pack(options.slug), options.questpack, options.fresh_quests, options.spark)
+        case "prepare":
+            if options.questpack or options.fresh_quests:
+                raise SetupError("--questpack and --fresh-quests go with --server.")
+            prepare.client(Pack(options.slug), options.packops, options.spark)
         case "quests-pull":
             quests.pull(Pack(options.slug))
         case "packops" if options.schema:

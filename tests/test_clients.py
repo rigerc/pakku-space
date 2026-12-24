@@ -42,3 +42,11 @@ def test_only_one_command_can_hold_the_client(monkeypatch: pytest.MonkeyPatch, t
         pass
     with clients.only_client():
         pass
+
+
+def test_finds_the_game_in_a_folder(tmp_path: Path) -> None:
+    process(tmp_path, 1, "/jdk/bin/java", "@user_jvm_args.txt")
+    process(tmp_path, 2, "bash")
+    assert clients.game_in(Path("/games/1"), tmp_path)
+    assert not clients.game_in(Path("/games/2"), tmp_path)
+    assert not clients.game_in(Path("/games/3"), tmp_path)

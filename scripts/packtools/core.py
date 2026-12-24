@@ -246,9 +246,19 @@ def check_slug(slug: str) -> str:
     return slug
 
 
+def _pinned(pack: Pack, name: str) -> dict[str, str] | None:
+    return json.loads(PINNED_MODS.read_text()).get(f"{pack.mc_version}-{pack.loader[0]}", {}).get(name)
+
+
+def pinned_file_name(pack: Pack, name: str) -> str:
+    entry = _pinned(pack, name)
+    assert entry is not None
+    return PurePosixPath(entry["url"]).name
+
+
 def pinned_mod(pack: Pack, name: str) -> Path | None:
     """A pinned test mod for this pack's Minecraft version and loader, or None if there is none."""
-    entry = json.loads(PINNED_MODS.read_text()).get(f"{pack.mc_version}-{pack.loader[0]}", {}).get(name)
+    entry = _pinned(pack, name)
     if entry is None:
         return None
     algorithm = "sha512" if "sha512" in entry else "sha256"

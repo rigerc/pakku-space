@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import socket
 from collections.abc import Callable
@@ -10,32 +9,30 @@ from typing import Any
 import pytest
 
 from packtools import packops, perf
-from packtools.core import ROOT, Pack, SetupError
+from packtools.core import ROOT, CheckFailed, Pack, SetupError
 from packtools.perf import (
     CHUNKS_KEPT,
     Load,
     busy_cpus,
-    changed_mods,
     differences,
     is_slower,
+    memory_use,
     pack_changes,
     show,
     show_comparison,
-    slowest_mods,
+    tick_times,
 )
 
 
 def report(average: float, **changes: Any) -> dict[str, Any]:
     base = {
-        "packops": {"sha256": "a"},
-        "spark": "s",
         "loader": "n",
         "load": 1,
         "seconds": 60,
         "busy_cpus_before": 0.1,
         "jvm": ["-Xmx10G"],
     }
-    return {**base, "measured": {"ticks": {"mspt_avg": average}}, **changes}
+    return {**base, "ticks": {"average": average}, **changes}
 
 
 @pytest.mark.parametrize(
@@ -46,17 +43,8 @@ def test_is_slower(before: float, after: float, slower: bool) -> None:
     assert is_slower(report(before), report(after)) is slower
 
 
-def test_a_new_packops_build_is_pointed_out() -> None:
+def test_equal_runs_have_no_warnings() -> None:
     assert differences(report(1), report(1)) == []
-    (warning,) = differences(report(1), report(1, packops={"sha256": "b"}))
-    assert "Packops build changed" in warning
-
-
-def test_a_baseline_from_before_the_rename_can_still_be_compared() -> None:
-    old = report(1, questy={"sha256": "b"})
-    del old["packops"]
-    (warning,) = differences(old, report(1))
-    assert "Packops build changed" in warning
 
 
 def test_changed_java_options_are_pointed_out() -> None:
@@ -69,34 +57,88 @@ def test_a_busy_computer_is_pointed_out() -> None:
     assert "busy before the latest run" in warning
 
 
-def test_mods_are_ranked_by_their_time_per_tick() -> None:
-    def row(name: str, per_tick: float | None, **more: Any) -> dict[str, Any]:
-        return {"mod": name, "server_thread_inclusive_per_tick": per_tick, **more}
+def test_a_world_that_was_played_in_between_is_pointed_out() -> None:
+    before = report(1, world={"folder": "/w", "played": 1})
+    assert differences(before, before) == []
+    (warning,) = differences(before, report(1, world={"folder": "/w", "played": 2}))
+    assert "played or replaced since the baseline" in warning
+    # Reports from before --world.
+    assert differences(report(1), report(1, world=None)) == []
 
-    rows = [row("minecraft", 7.5, platform=True), row("a", 0.2), row("b", 4.0), row("idle", 0.0), row("unknown", None)]
-    assert [mod["mod"] for mod in slowest_mods({"mods": rows})] == ["b", "a"]
+
+def test_tick_times() -> None:
+    """The answers of a real 1.21.1 server, once with a decimal comma."""
+    answers = """\
+[23:12:55] [Server thread/INFO]: Target tick rate: 20.0 per second.
+Average time per tick: 8.6ms (Target: 50.0ms)
+[23:12:55] [Server thread/INFO]: Percentiles: P50: 7.4ms P95: 17.3ms P99: 26.3ms, sample: 100
+Average time per tick: 10,6ms (Target: 50,0ms)
+Percentiles: P50: 8,4ms P95: 19,3ms P99: 20,3ms, sample: 100
+"""
+    assert tick_times(answers) == {"average": 9.6, "median": 7.9, "p95": 18.3, "worst": 26.3}
+    with pytest.raises(CheckFailed, match="tick times"):
+        tick_times("Unknown or incomplete command")
 
 
-def test_show_separates_a_mods_own_time_from_its_total(capsys: pytest.CaptureFixture[str]) -> None:
-    measured = {
-        "ticks": {"mspt_avg": 5.0, "mspt_p95": 9.0, "mspt_max": 60.0, "ticks_over_50ms": 1, "ticks": 1200},
-        "gc": {"pauses": 2, "pause_total_ms": 50, "longest_pause_ms": 11},
-        "allocation": {"mb_per_s": 176.3},
-        "heap": {"peak_mb": 851},
+def test_memory_use_with_g1() -> None:
+    log = """\
+[24651ms] GC(56) Pause Remark 319M->319M(744M) 5,197ms
+[24697ms] GC(56) Concurrent Mark Cycle 132,319ms
+[26742ms] GC(57)   Evacuate Collection Set: 7,07ms
+[26742ms] GC(57) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 691M->311M(744M) 7,914ms
+"""
+    expected = {
+        "pauses": 2,
+        "pause_total_ms": 13.1,
+        "longest_pause_ms": 7.9,
+        "allocated_mb_per_s": 37.2,
+        "peak_mb": 691,
     }
-    wrapper = {"mod": "wrapper", "server_thread_self": 12.0, "server_thread_inclusive_per_tick": 4.78}
-    analysis = {"meta": {"ticks": 1200}, "mods": [wrapper]}
-    show(report(5, pack="a", measured=measured, start_seconds=14.0, server_analysis=analysis))
-    assert "    4.78    0.01  wrapper\n" in capsys.readouterr().out
+    assert memory_use(log, 10) == expected
 
 
-def test_changed_mods_leaves_out_the_game_and_noise() -> None:
-    deltas = {"minecraft": 6.6, "a": 0.3, "b": -2.0, "noise": 0.01, "unknown": None}
-    result = {
-        "analysis": {"mods": [{"mod": "minecraft", "platform": True}]},
-        "comparison": {"mods": [{"mod": m, "server_thread_per_tick_delta": d} for m, d in deltas.items()]},
-    }
-    assert [mod["mod"] for mod in changed_mods(result)] == ["b", "a"]
+def test_memory_use_with_zgc() -> None:
+    log = """\
+[100ms] GC(0) Y: Pause Mark Start 0.012ms
+[110ms] GC(0) Y: Concurrent Mark 9.500ms
+[120ms] GC(0) Y: Pause Mark End 0.020ms
+[130ms] GC(0) Minor Collection (Allocation Rate) 1024M(10%)->300M(3%) 0.030s
+[930ms] GC(1) Minor Collection (Allocation Rate) 1300M(13%)->310M(3%) 0.031s
+"""
+    use = memory_use(log, 1)
+    assert (use["pauses"], use["allocated_mb_per_s"], use["peak_mb"]) == (2, 1000.0, 1300)
+    assert memory_use("", 10)["pauses"] == 0
+
+
+def test_an_older_baseline_is_not_compared(
+    make_pack: Callable[..., Pack], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(perf, "ROOT", tmp_path)
+    perf.write_report(tmp_path / "baseline.json", {"time": "old"})
+    new = {"time": "new", "format": perf.FORMAT}
+
+    def never(before: dict[str, Any], after: dict[str, Any]) -> None:
+        raise AssertionError
+
+    perf.save(make_pack(), tmp_path, new, False, lambda report: None, never)
+    assert "--save-baseline" in capsys.readouterr().out
+    assert perf.read_report(tmp_path / "baseline.json") == {"time": "old"}
+    with pytest.raises(SetupError, match="--save-baseline"):
+        perf.compared(tmp_path, "just profile a")
+    perf.save(make_pack(), tmp_path, new, True, lambda report: None, never)
+    assert perf.read_report(tmp_path / "baseline.json") == new
+
+
+def test_show(capsys: pytest.CaptureFixture[str]) -> None:
+    ticks = {"average": 5.0, "median": 4.0, "p95": 9.0, "worst": 60.0}
+    memory = memory_use("[1ms] GC(1) Pause Young 691M->311M(744M) 7.9ms", 10)
+    run = report(5, pack="a", version="1", time="1", mods=[], mod_files={}, ticks=ticks, memory=memory, start_seconds=9)
+    show(run)
+    show_comparison(run, {**run, "ticks": {**ticks, "average": 15.0}})
+    output = capsys.readouterr().out
+    assert "tick time: 5.0 ms average" in output
+    assert "average tick          5 ->        15 ms  (+200 %)" in output
+    assert "SLOWER than the baseline" in output
 
 
 def test_pack_changes() -> None:
@@ -109,21 +151,6 @@ def test_pack_changes() -> None:
         "Updated since the baseline (1):",
         "  b: b-1.jar -> b-2.jar",
     ]
-
-
-def test_an_older_baseline_can_still_be_compared(capsys: pytest.CaptureFixture[str]) -> None:
-    measured = {
-        "ticks": {"mspt_avg": 5.0, "mspt_p95": 9.0, "mspt_max": 60.0, "ticks_over_50ms": 0},
-        "gc": {"pause_total_ms": 50, "longest_pause_ms": 11},
-        "allocation": {"mb_per_s": 176.3},
-        "heap": {"peak_mb": 851},
-    }
-    old = report(5, time="1", version="0.1.0", mods=["a"], measured=measured, start_seconds=14.0)
-    show_comparison(old, {**old, "time": "2", "mods": ["a", "b"], "mod_files": {"a": "a-1.jar", "b": "b-1.jar"}})
-    output = capsys.readouterr().out
-    assert "Added since the baseline (1): b" in output
-    assert "Updated mods are unknown" in output
-    assert "no clear slowdown" in output
 
 
 def test_latest_jar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
@@ -194,12 +221,6 @@ def test_busy_cpus() -> None:
     assert 0 <= busy_cpus(0.1) <= (os.cpu_count() or 1)
 
 
-def test_a_killed_inspect_command_leaves_no_server_to_ask(make_pack: Callable[..., Pack]) -> None:
-    pack = make_pack()
-    perf._endpoint(pack).parent.mkdir(parents=True)
-    # This process exists, but it is not `just inspect`.
-    perf._endpoint(pack).write_text(json.dumps({"mcp_port": 1, "game_port": 2, "pid": os.getpid()}))
-    with pytest.raises(SetupError, match="No server to ask"):
-        perf.call_tool(pack, None, "{}")
-    with pytest.raises(SetupError, match="No inspect server"):
-        perf.stop_inspect(pack)
+def test_without_a_running_game_there_is_no_packops_to_ask(make_pack: Callable[..., Pack]) -> None:
+    with pytest.raises(SetupError, match="No game with Packops"):
+        perf.call_tool(make_pack(), None, "{}")

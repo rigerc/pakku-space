@@ -152,7 +152,7 @@ def launch_client(pack: Pack, logs: Path) -> None:
         client.require_no_crash()
 
 
-def write_client_options(folder: Path) -> None:
+def write_client_options(folder: Path, changes: dict[str, str] | None = None) -> None:
     """Starts from the pack's default options, as for a new player. NeoForge stops on an option that is there twice.
 
     The Default Options mod cannot do this here: it leaves an existing options.txt alone.
@@ -160,9 +160,11 @@ def write_client_options(folder: Path) -> None:
     file, defaults = folder / "options.txt", folder / DEFAULT_OPTIONS
     source = file if file.is_file() else defaults
     lines = source.read_text(encoding="utf-8").splitlines() if source.is_file() else []
-    ours = {line.partition(":")[0] for line in CLIENT_OPTIONS.splitlines()}
-    kept = [f"{line}\n" for line in lines if line.partition(":")[0] not in ours]
-    file.write_text("".join(kept) + CLIENT_OPTIONS, encoding="utf-8")
+    ours = dict(line.split(":", 1) for line in CLIENT_OPTIONS.splitlines()) | (changes or {})
+    kept = [line for line in lines if line.partition(":")[0] not in ours]
+    file.write_text(
+        "".join(f"{line}\n" for line in [*kept, *(f"{key}:{value}" for key, value in ours.items())]), encoding="utf-8"
+    )
 
 
 def chat_messages(log: str) -> list[str]:

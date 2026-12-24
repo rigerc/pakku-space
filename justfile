@@ -56,23 +56,26 @@ test slug *options:
 test-all:
     @python3 -m packtools test-all
 
-# Profile a pack [--save-baseline] [--seconds 60] [--load 1]
+# Profile a pack's server, or its client in a window [--client] [--save-baseline] [--spark] [--seconds 60] [--load 1 | --world FOLDER]
+[no-cd]
 profile slug *options:
     @python3 -m packtools profile "$@"
 
-# Show what changed since the baseline
-profile-compare slug:
+# Show what changed since the baseline [--client] [--world FOLDER]
+[no-cd]
+profile-compare slug *options:
     @python3 -m packtools profile-compare "$@"
 
-# Keep a server with Packops and spark running for bin/packops [--questpack ID] [--fresh-quests]
-inspect slug *options:
-    @python3 -m packtools inspect "$@"
+# Show the time per mod from a profile that spark saved: just spark-report my-pack [file] [--client]
+[no-cd]
+spark-report slug *options:
+    @python3 -m packtools spark-report "$@"
 
-# Stop the inspect server from another terminal
-inspect-stop slug:
-    @python3 -m packtools inspect-stop "$@"
+# Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--spark] [--server [--questpack ID] [--fresh-quests]]
+prepare slug *options:
+    @python3 -m packtools prepare "$@"
 
-# Save the quests edited on the inspect server as a patch for the pack
+# Save the quests edited on the server of `just prepare --server` as a patch for the pack
 quests-pull slug:
     @python3 -m packtools quests-pull "$@"
 
@@ -90,4 +93,4 @@ lint:
     uv run ruff check .
     uv run mypy
     uv run pytest -q
-    shellcheck bin/* scripts/*.sh
+    shellcheck bin/hmc* bin/packops bin/pakku bin/guard/bin/java scripts/*.sh

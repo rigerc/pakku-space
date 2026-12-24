@@ -4,7 +4,7 @@
 
 Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/juraj-hrivnak/Pakku), with commands to build, test and profile each of them. New packs start on Minecraft 1.21.1 with NeoForge, for CurseForge and Modrinth, client and server.
 
-> Building, testing and profiling work on a small trial pack with three mods. `just server`, `just client` and `just inspect` have not been run yet. See the [plan](docs/plans/workspace-setup.md).
+> Building, testing and profiling work on a small trial pack with three mods. `just server` and `just client` have not been run yet. See the [plan](docs/plans/workspace-setup.md).
 
 ## Setup
 
@@ -64,10 +64,14 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
 | `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
-| `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
-| `just profile-compare <slug>` | Show what changed since the baseline |
-| `just inspect <slug>` | Keep a server running to question with `bin/packops <slug>`, or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
-| `just inspect-stop <slug>` | Stop that server |
+| `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
+| `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window |
+| `just profile <slug> --world <folder>` | Measure a copy of a world you played, around the place where you left it. Also with `--client` |
+| `just profile <slug> --spark` | Show which mods cost the server the most time, in a run of its own. With `--client`, which cost the most time per frame. Also with `--world` |
+| `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's, `--world <folder>` for a played world's |
+| `just spark-report <slug> [file]` | Show the time per mod from a `.sparkprofile` that spark saved. `--client` for the client's render thread |
+| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops, `--spark` adds spark |
+| `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
 | `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
@@ -76,13 +80,29 @@ The client test opens a normal game window on your desktop, uses your graphics c
 
 The client starts with the pack's default options, if it has the Default Options mod, but with a short view distance and no sound. The output lists the chat messages of that run, and `results.json` keeps them.
 
-Only one client runs at a time: `just test`, `just client`, `just prism-launch` and `bin/hmc launch` refuse while any Minecraft client is open, also one from another launcher.
+Only one client runs at a time: `just test`, `just client`, `just prism-launch`, `bin/hmc launch` and the launches of agents are refused while any Minecraft client is open, also one from another launcher.
 
 These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 
-Profiling uses the newest Packops jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
+The client profile builds the same world with the same mobs each time, and stands still in it with V-Sync and the FPS limit off. Keep its window visible and leave the computer alone while it runs. The window's size changes the FPS, so runs in different sizes are not compared. A screenshot next to the report shows what was measured.
 
-Agents get the server of `just inspect` as the MCP server `packops`, at `http://127.0.0.1:8766/mcp`. It only answers while that server runs, so an agent that was started earlier may have to reconnect. If the port is taken, `just inspect` uses another one and says so; `bin/packops <slug>` always finds the right server. `PACKOPS_PORT` changes the port of the server, but not the address agents use, which is in `.agnostic-ai/mcps/packops.yaml`.
+Without `--world`, the terrain is Minecraft's normal one, always from the same seed. With it, nothing is added: the server only keeps the 15 by 15 chunks around your place running, and the client stands where you left. Close the world first; the original is never changed. Without a player on it, the server grows no crops and spawns no mobs. Each world has its own baseline, and the comparison warns if you played it since.
+
+`just profile` adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. For the times per mod, add `--spark`. That run does add spark, which costs time itself, so it has no baseline, and the FPS it shows is lower than without spark. For a situation that only a player can cause, let an agent record a profile, see below.
+
+Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
+
+### Let an agent play
+
+Ask an agent, for example: "Launch my-pack and show me the title screen." It runs `just prepare my-pack` and then uses [headlessmc-mcp](https://github.com/headlesshq/headlessmc-mcp), which launches the game, reads its screens, clicks, types and takes screenshots. The commands here only do what headlessmc-mcp is bad at, such as exporting, testing and comparing.
+
+- The game opens in a normal window. It needs the login of `bin/hmc account login` to be drawn, but plays in offline mode.
+- It ends when the agent's session ends.
+- To find out which mod is slow, ask for example: "Profile my-pack's client with spark in this village." It adds `--spark` to `just prepare`, records a profile while the game runs, and shows the time per mod with `just spark-report my-pack`. The profile stays on your computer: `--spark` also blocks spark's uploads.
+- Agents may not install versions or change profiles, and have to ask before they join a server.
+- This works in Claude Code and OpenCode. The settings for Codex and Pi are included but not tested.
+
+The server of `just prepare --server` is also the MCP server `packops`, at `http://127.0.0.1:8766/mcp`. It only answers while that server runs, so an agent that was started earlier may have to reconnect. If the port is taken, `just prepare` uses another one and says so; `bin/packops <slug>` always finds the right server. `PACKOPS_PORT` changes the port of the server, but not the address agents use, which is in `.agnostic-ai/mcps/packops.yaml`.
 
 Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
 

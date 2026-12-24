@@ -6,6 +6,7 @@ import contextlib
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import IO
 
 from .core import RUN, SetupError
 from .instance import locked
@@ -26,6 +27,21 @@ def running_clients(processes: Path = Path("/proc")) -> list[str]:
     return sorted(found)
 
 
+def game_in(folder: Path, processes: Path = Path("/proc")) -> bool:
+    """True if a client or server runs in this folder."""
+    for process in processes.glob("[0-9]*"):
+        with contextlib.suppress(OSError):
+            name = Path((process / "cmdline").read_bytes().decode(errors="replace").split("\0")[0]).name
+            if name in ("java", "javaw") and (process / "cwd").readlink() == folder:
+                return True
+    return False
+
+
+def require_unused(folder: Path) -> None:
+    if game_in(folder):
+        raise SetupError(f"A game is running in {folder}. Stop it first, or wait until it has saved.")
+
+
 def require_no_client() -> None:
     clients = running_clients()
     if clients:
@@ -36,11 +52,11 @@ def require_no_client() -> None:
 
 
 @contextlib.contextmanager
-def only_client() -> Iterator[None]:
+def only_client() -> Iterator[IO[str]]:
     """Holds the one place for a client, also while it is still being installed."""
-    with locked(RUN / ".client.lock", "Another command is testing or running a client. Wait until it is done."):
+    with locked(RUN / ".client.lock", "Another command is testing or running a client. Wait until it is done.") as lock:
         require_no_client()
-        yield
+        yield lock
 
 
 if __name__ == "__main__":

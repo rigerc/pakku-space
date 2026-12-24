@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ SOURCES = ("src/main", "build.gradle", "gradle.properties")
 # Also in .agnostic-ai/mcps/packops.yaml. Not Packops's default of 8765, which a game being played may use:
 # agents would then edit quests there.
 INSPECT_PORT = 8766
+CONFIG = Path("config/packops-common.toml")
 
 
 def supports(pack: Pack) -> bool:
@@ -36,6 +38,12 @@ def latest_jar() -> Path:
     return jar
 
 
+def jar_for(pack: Pack) -> Path:
+    if not supports(pack):
+        raise SetupError(f"Packops only supports Minecraft {' '.join(SUPPORTED)}.")
+    return latest_jar()
+
+
 def _newest_source(project: Path) -> float:
     roots = [project / name for name in SOURCES]
     files = [p for root in roots for p in ([root] if root.is_file() else root.rglob("*")) if p.is_file()]
@@ -46,14 +54,23 @@ def describe(jar: Path) -> dict[str, str]:
     return {"file": jar.name, "sha256": file_hash(jar, "sha256")}
 
 
-def configure(folder: Path, port: int, questpack: str = "") -> str:
-    """Writes Packops's config for this server. Returns the log line that says it is ready."""
-    path = folder / "config" / "packops-common.toml"
+def configure(folder: Path, port: int, questpack: str = "") -> None:
+    """Writes Packops's config for this game."""
+    path = folder / CONFIG
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f'[mcp]\nenabled = true\nbind = "127.0.0.1"\nport = {port}\n\n[boundless]\npackId = "{questpack}"\n'
     )
-    return f"Packops MCP server listening at http://127.0.0.1:{port}/mcp"
+
+
+def configured_port(folder: Path) -> int | None:
+    path = folder / CONFIG
+    return tomllib.loads(path.read_text())["mcp"]["port"] if path.is_file() else None
+
+
+def remove_config(folder: Path) -> None:
+    """For a game without Packops, so that nothing looks for it there."""
+    (folder / CONFIG).unlink(missing_ok=True)
 
 
 def inspect_port() -> int:
@@ -100,15 +117,9 @@ class Client:
         result = self.finish(self.start("resources/read", {"uri": f"skill://{name}/SKILL.md"}, 30), "resources/read")
         return "\n".join(part["text"] for part in result["contents"])
 
-    def begin(self, tool: str, timeout: float = 120, **arguments: Any) -> http.client.HTTPConnection:
-        return self.start("tools/call", {"name": tool, "arguments": arguments}, timeout)
-
-    def end(self, connection: http.client.HTTPConnection, tool: str) -> dict[str, Any]:
-        result = self.finish(connection, tool)
+    def call(self, tool: str, timeout: float = 120, **arguments: Any) -> dict[str, Any]:
+        result = self.finish(self.start("tools/call", {"name": tool, "arguments": arguments}, timeout), tool)
         content = result.get("structuredContent") or {}
         failed = result.get("isError") or content.get("success") is False
         check(not failed, f"{tool} failed: {json.dumps(content or result, indent=2, ensure_ascii=False)}")
         return content.get("data", content)
-
-    def call(self, tool: str, timeout: float = 120, **arguments: Any) -> dict[str, Any]:
-        return self.end(self.begin(tool, timeout, **arguments), tool)

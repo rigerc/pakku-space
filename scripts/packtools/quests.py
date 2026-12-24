@@ -1,4 +1,4 @@
-"""Keeps the quests edited on the inspect server, and turns those edits into a patch for the pack."""
+"""Keeps the quests edited on the server of `just prepare --server`, and turns those edits into a patch for the pack."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ Quests = dict[Path, bytes]
 
 
 class Session:
-    """The quests on a pack's inspect server, next to those in the pack.
+    """The quests on a pack's prepared server, next to those in the pack.
 
     The baseline is what the session started from. A file that differs from it was edited in the session.
     """
@@ -178,7 +178,7 @@ def start(pack: Pack, questpack: str | None, fresh: bool) -> tuple[Session, dict
 def pull(pack: Pack) -> None:
     session = Session(pack)
     if not session.baseline.is_dir():
-        raise SetupError(f"{pack.slug} has no quest session. Start one with: just inspect {pack.slug}")
+        raise SetupError(f"{pack.slug} has no quest session. Start one with: just prepare {pack.slug} --server")
     out = session.pull()
     if out is None:
         say("No quest edits that the pack does not have already.")

@@ -132,7 +132,7 @@ class Game:
 
 
 class Server(Game):
-    def __init__(self, pack: Pack, folder: Path, log: Path, env: dict[str, str] | None = None) -> None:
+    def __init__(self, pack: Pack, folder: Path, log: Path) -> None:
         java = java_home(pack)
         self.jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
         require_free_memory(self.jvm)
@@ -144,7 +144,7 @@ class Server(Game):
             check(len(jars) == 1, f"Cannot tell which jar starts the server: {[jar.name for jar in jars]}")
             command = [str(java / "bin" / "java"), *self.jvm, "-jar", jars[0].name, "nogui"]
         path = f"{java / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
-        super().__init__(command, folder, log, {"JAVA_HOME": str(java), "PATH": path, "TERM": "dumb", **(env or {})})
+        super().__init__(command, folder, log, {"JAVA_HOME": str(java), "PATH": path, "TERM": "dumb"})
 
     def ask_to_stop(self) -> None:
         try:

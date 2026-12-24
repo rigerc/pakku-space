@@ -845,6 +845,7 @@
         {
             "pakku_id": "aY8ji6XYXLruSTAo",
             "type": "MOD",
+            "side": "CLIENT",
             "slug": {
                 "curseforge": "axonos-core"
             },
@@ -884,6 +885,7 @@
                 "aY8ji6XYXLruSTAo"
             ],
             "type": "MOD",
+            "side": "CLIENT",
             "slug": {
                 "curseforge": "axonos-keybinds"
             },
@@ -22812,67 +22814,6 @@
                     "required_dependencies": [],
                     "size": 21473,
                     "date_published": "2026-11-20T16:54:14.490Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "FDuUxh1xvCzjO7kc",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "spark",
-                "curseforge": "spark"
-            },
-            "name": {
-                "modrinth": "spark",
-                "curseforge": "spark"
-            },
-            "id": {
-                "modrinth": "l6YH9Als",
-                "curseforge": "361579"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "spark-1.10.124-neoforge.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/v5qtqRQi/spark-1.10.124-neoforge.jar",
-                    "id": "v5qtqRQi",
-                    "parent_id": "l6YH9Als",
-                    "hashes": {
-                        "sha512": "f86ce34f2759c69df82578c397ff55b666c84626229a98f598458b960c21b38c95d6bfef4772af7f963c4f4868e5e2d9aef6b99c1d51bab55bf45e0e6e6b5ed4",
-                        "sha1": "9430cc2ab64ff89d698be593769fb9f9ee4efae6"
-                    },
-                    "required_dependencies": [],
-                    "size": 3642581,
-                    "date_published": "2025-02-23T11:40:14.945513Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "spark-1.10.124-neoforge.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/6225/208/spark-1.10.124-neoforge.jar",
-                    "id": "6225208",
-                    "parent_id": "361579",
-                    "hashes": {
-                        "sha1": "9430cc2ab64ff89d698be593769fb9f9ee4efae6",
-                        "md5": "a61dd250e618f8fd62fc6b0943831c50"
-                    },
-                    "required_dependencies": [],
-                    "size": 3642581,
-                    "date_published": "2025-02-23T11:38:31.027Z"
                 }
             ]
         }

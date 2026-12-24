@@ -14,6 +14,31 @@ permissions:
     - shell(just test-all:*)
     - shell(just profile:*)
     - shell(just profile-compare:*)
-    - shell(just inspect:*)
-    - shell(just inspect-stop:*)
+    - shell(just spark-report:*)
+    - shell(just prepare:*)
     - shell(just quests-pull:*)
+    - mcp:headlessmc/launch_client
+    - mcp:headlessmc/start_server
+    - mcp:headlessmc/stop_instance
+    - mcp:headlessmc/list_instances
+    - mcp:headlessmc/list_profiles
+    - mcp:headlessmc/server_command
+    - mcp:headlessmc/instance_log
+    - mcp:headlessmc/hmc_job
+    - mcp:headlessmc/get_screen
+    - mcp:headlessmc/get_state
+    - mcp:headlessmc/click
+    - mcp:headlessmc/set_text
+    - mcp:headlessmc/press_key
+    - mcp:headlessmc/chat
+    - mcp:headlessmc/disconnect
+    - mcp:headlessmc/wait_for
+    - mcp:headlessmc/game_command
+  ask:
+    # It can also join public servers, with the user's account.
+    - mcp:headlessmc/connect
+  deny:
+    # `just prepare` does this work, with the checks that belong to it.
+    - mcp:headlessmc/hmc
+    - mcp:headlessmc/create_profile
+    - mcp:headlessmc/delete_profile

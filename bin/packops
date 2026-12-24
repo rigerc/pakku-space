@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Calls a Packops tool on the server that `just inspect <slug>` keeps running:
+# Calls a Packops tool in the running game of a pack, installed with `just prepare <slug> --server`:
 #   bin/packops <slug>                      list the tools
 #   bin/packops <slug> <tool> ['{json}']    call one; @file.json reads the arguments from a file
 #   bin/packops <slug> --schema <tool>      show a tool's arguments

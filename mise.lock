@@ -16,6 +16,19 @@ checksum_source = "mise-versions"
 url = "https://github.com/headlesshq/headlessmc/releases/download/3.0.0-RC9/headlessmc-launcher-linux-x64"
 url_api = "https://api.github.com/repos/headlesshq/headlessmc/releases/assets/754947392"
 
+[[tools."github:headlesshq/headlessmc-mcp"]]
+version = "0.1.0"
+backend = "github:headlesshq/headlessmc-mcp"
+specifiers = ["0.1.0"]
+
+[tools."github:headlesshq/headlessmc-mcp".options]
+asset_pattern = "headlessmc-mcp-linux-x64"
+
+[tools."github:headlesshq/headlessmc-mcp"."platforms.linux-x64"]
+checksum = "sha256:d219ea8f097fd69b2776d2ec758f5b9cc2d06529cf04eeaccc850c226834f142"
+url = "https://github.com/headlesshq/headlessmc-mcp/releases/download/0.1.0/headlessmc-mcp-linux-x64"
+url_api = "https://api.github.com/repos/headlesshq/headlessmc-mcp/releases/assets/656327891"
+
 [[tools."github:juraj-hrivnak/Pakku"]]
 version = "1.6.0"
 backend = "github:juraj-hrivnak/Pakku"
