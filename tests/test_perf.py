@@ -199,7 +199,7 @@ def test_a_killed_inspect_command_leaves_no_server_to_ask(make_pack: Callable[..
     perf._endpoint(pack).parent.mkdir(parents=True)
     # This process exists, but it is not `just inspect`.
     perf._endpoint(pack).write_text(json.dumps({"mcp_port": 1, "game_port": 2, "pid": os.getpid()}))
-    with pytest.raises(SetupError, match="No server to ask"):
+    with pytest.raises(SetupError, match="No game with Packops"):
         perf.call_tool(pack, None, "{}")
     with pytest.raises(SetupError, match="No inspect server"):
         perf.stop_inspect(pack)

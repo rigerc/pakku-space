@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# The Java that headlessmc-mcp uses, see bin/hmc-mcp. Games go through scripts/packtools/guard.py, which can refuse
+# them. Anything else, such as the NeoForge installer, goes straight to the real Java.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+java="${PACKTOOLS_JAVA:-$(MISE_TRUSTED_CONFIG_PATHS="$root" mise -C "$root" where java)}/bin/java"
+for argument in "$@"; do
+    case "$argument" in
+        --assetIndex | @user_jvm_args.txt)
+            PYTHONPATH="$root/scripts" exec python3 -m packtools.guard "$java" "$@"
+            ;;
+    esac
+done
+exec "$java" "$@"

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs the pinned headlessmc-mcp, an MCP server that launches and controls the packs from `just prepare <slug>`.
+# Its files are apart from those of bin/hmc, because it contains an older HeadlessMC that cannot read them.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export MISE_TRUSTED_CONFIG_PATHS="$root"
+server="$(mise -C "$root" where github:headlesshq/headlessmc-mcp)/headlessmc-mcp"
+PACKTOOLS_JAVA="$(mise -C "$root" where java)"
+export PACKTOOLS_JAVA
+
+files="$root/.cache/headlessmc-mcp"
+shared="$root/.cache/headlessmc"
+mkdir -p "$files/minecraft" "$shared/.auth" "$shared/minecraft/assets"
+# The same login and the same sounds and textures as bin/hmc.
+ln -sfn "$shared/.auth" "$files/.auth"
+ln -sfn "$shared/minecraft/assets" "$files/minecraft/assets"
+# bin/guard checks every game before it starts.
+config="$(mktemp "$files/config.XXXXXX")"
+cat > "$config" <<EOF
+hmc.java.versions=$root/bin/guard
+hmc.files.mc=$files/minecraft
+hmc.jline.enabled=false
+hmc.updater.enabled=false
+hmc.account.refresh.enabled=false
+EOF
+mv "$config" "$files/config.properties"
+
+exec "$server" "-Dhmc.files.location=$files" "-Dhmc.mcp.registry=$files/registry" "$@"

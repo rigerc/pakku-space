@@ -14,6 +14,7 @@ from typing import Any
 
 from . import packops, quests
 from .build import export
+from .clients import game_in, require_unused
 from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, file_hash, pinned_mod, say
 from .instance import install_server, locked
 from .process import Server, free_port
@@ -382,19 +383,32 @@ def stop_inspect(pack: Pack) -> None:
     say("Stopped. Quest edits are kept for the next start.")
 
 
-def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False) -> int:
-    """Keeps a server with Packops and spark running until it is interrupted."""
+def inspect_mods(pack: Pack) -> list[Path]:
+    """Packops, and spark if the pack does not have it itself."""
     if not packops.supports(pack):
         raise SetupError(f"Packops only supports Minecraft {' '.join(packops.SUPPORTED)}.")
-    spark, jar = pinned_mod(pack, "spark"), packops.latest_jar()
+    return _without_included(pack, [mod for mod in (pinned_mod(pack, "spark"), packops.latest_jar()) if mod])
+
+
+def install_inspect_server(
+    pack: Pack, port: int, mcp_port: int, mods: list[Path], questpack: str | None, fresh_quests: bool
+) -> str:
+    """The server with the pack's quests and the edits of the last session. Returns the log line of Packops."""
+    folder = pack.run_dir("inspect")
+    session, edits = quests.start(pack, questpack, fresh_quests)
+    install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
+    session.sync(edits)
+    return packops.configure(folder, mcp_port, session.questpack)
+
+
+def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False) -> int:
+    """Keeps a server with Packops and spark running until it is interrupted."""
+    mods = inspect_mods(pack)
     export(pack)
     folder, port, mcp_port = pack.run_dir("inspect"), free_port(), packops.inspect_port()
     with locked(pack.run_dir(".inspect.lock")):
-        mods = _without_included(pack, [mod for mod in (spark, jar) if mod])
-        session, edits = quests.start(pack, questpack, fresh_quests)
-        install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
-        session.sync(edits)
-        listening = packops.configure(folder, mcp_port, session.questpack)
+        require_unused(folder)
+        listening = install_inspect_server(pack, port, mcp_port, mods, questpack, fresh_quests)
         with Server(pack, folder, folder / "logs" / "inspect.log") as server:
             server.wait_for(listening, 300, "Packops start")
             server.wait_until_ready()
@@ -410,10 +424,12 @@ def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False
 
 
 def _client(pack: Pack) -> packops.Client:
-    endpoint = _running(pack)
-    if endpoint is None:
-        raise SetupError(f"No server to ask. Start one with: just inspect {pack.slug}")
-    return packops.Client(endpoint["mcp_port"])
+    """Finds the running game of this pack that has Packops, however it was started."""
+    for folder in (pack.run_dir("inspect"), pack.run_dir("mcp-client")):
+        port = packops.configured_port(folder)
+        if port and game_in(folder):
+            return packops.Client(port)
+    raise SetupError(f"No game with Packops to ask. Install its server with: just prepare {pack.slug} --server")
 
 
 def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:

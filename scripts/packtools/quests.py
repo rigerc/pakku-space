@@ -178,7 +178,7 @@ def start(pack: Pack, questpack: str | None, fresh: bool) -> tuple[Session, dict
 def pull(pack: Pack) -> None:
     session = Session(pack)
     if not session.baseline.is_dir():
-        raise SetupError(f"{pack.slug} has no quest session. Start one with: just inspect {pack.slug}")
+        raise SetupError(f"{pack.slug} has no quest session. Start one with: just prepare {pack.slug} --server")
     out = session.pull()
     if out is None:
         say("No quest edits that the pack does not have already.")

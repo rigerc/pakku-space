@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, clients, importer, levels, perf, prism, process, quests, site_pages
+from . import build, clients, importer, levels, perf, prepare, prism, process, quests, site_pages
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -80,6 +80,13 @@ def _parser() -> argparse.ArgumentParser:
     inspect.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
     inspect.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 
+    install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
+    install.add_argument("slug")
+    install.add_argument("--server", action="store_true", help="the server, with Packops and spark")
+    install.add_argument("--packops", action="store_true", help="add Packops and spark to the client")
+    install.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
+    install.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
+
     packops = commands.add_parser("packops")
     packops.add_argument("slug")
     packops.add_argument("tool", nargs="?")
@@ -134,6 +141,12 @@ def _run(options: argparse.Namespace) -> int:
             return perf.inspect(Pack(options.slug), options.questpack, options.fresh_quests)
         case "inspect-stop":
             perf.stop_inspect(Pack(options.slug))
+        case "prepare" if options.server:
+            prepare.server(Pack(options.slug), options.questpack, options.fresh_quests)
+        case "prepare":
+            if options.questpack or options.fresh_quests:
+                raise SetupError("--questpack and --fresh-quests go with --server.")
+            prepare.client(Pack(options.slug), options.packops)
         case "quests-pull":
             quests.pull(Pack(options.slug))
         case "packops" if options.schema:

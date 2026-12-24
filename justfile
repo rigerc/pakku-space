@@ -64,6 +64,10 @@ profile slug *options:
 profile-compare slug:
     @python3 -m packtools profile-compare "$@"
 
+# Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--server [--questpack ID] [--fresh-quests]]
+prepare slug *options:
+    @python3 -m packtools prepare "$@"
+
 # Keep a server with Packops and spark running for bin/packops [--questpack ID] [--fresh-quests]
 inspect slug *options:
     @python3 -m packtools inspect "$@"
@@ -90,4 +94,4 @@ lint:
     uv run ruff check .
     uv run mypy
     uv run pytest -q
-    shellcheck bin/* scripts/*.sh
+    shellcheck bin/hmc* bin/packops bin/pakku bin/guard/bin/java scripts/*.sh
