@@ -15,3 +15,5 @@ permissions:
     - shell(just profile:*)
     - shell(just profile-compare:*)
     - shell(just inspect:*)
+    - shell(just inspect-stop:*)
+    - shell(just quests-pull:*)

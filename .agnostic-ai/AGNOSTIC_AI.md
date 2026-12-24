@@ -10,7 +10,8 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - `just check <slug>`: download, export and verify. Run it after every change to a pack.
 - `just test <slug> [--only server|client]`: export the pack, start and stop its server, then start its client and load a new world. The client opens a window on the user's desktop for a few minutes. The output ends with the chat messages the player saw: read them, because mods report problems there. `just test-all` checks and tests every pack.
 - `just profile <slug> [--save-baseline]` and `just profile-compare <slug>`: performance, with spark and the newest local Questy build.
-- `just inspect <slug>`: keeps a server running so that `bin/questy <slug> [tool] [json]` can question it.
+- `just inspect <slug>`: keeps a server running so that `bin/questy <slug> [tool] [json]` can question it. End it with `just inspect-stop <slug>`. It keeps quests edited there; `--fresh-quests` drops them after saving a patch.
+- `just quests-pull <slug>`: saves the quests edited on that server as a patch, and never changes the pack. For any work on quests, use the `questline-authoring` skill.
 - `just prism <slug>`: check a pack and import it into the user's Prism Launcher, or update it there. The user has to confirm in Prism. `just prism-launch <slug>` plays it. Both open windows on the user's desktop, so run them only when asked.
 - `just lint`: run it after changing `scripts/` or `tests/`.
 
