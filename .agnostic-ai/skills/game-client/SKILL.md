@@ -25,7 +25,7 @@ game you started has exited.
 ## Client
 
 1. `just prepare <slug>`. Again after every change to the pack: it exports, so it takes from seconds to
-   minutes. Worlds stay. `--packops` adds Packops, for the `packops` tools.
+   minutes. Worlds stay. `--packops` adds Packops, for the `packops` tools. For a pack's keys, use the `pack-keybinds` skill.
 2. `launch_client {"profile": "<slug>", "headless": false, "offline": true}`. A large pack needs about
    two minutes. Note the instance id.
 3. **Look:** `get_screen` lists buttons and fields with their ids. `game_command` with `screenshot` saves

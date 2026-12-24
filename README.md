@@ -70,9 +70,10 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just profile <slug> --spark` | Show which mods cost the server the most time, in a run of its own. With `--client`, which cost the most time per frame. Also with `--world` |
 | `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's, `--world <folder>` for a played world's |
 | `just spark-report <slug> [file]` | Show the time per mod from a `.sparkprofile` that spark saved. `--client` for the client's render thread |
-| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops, `--spark` adds spark |
+| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops, `--spark` adds spark. `--fresh-keys` starts with the pack's own keys instead of those of the last session |
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
+| `just keymap <slug>` | Draw the keys of the client of `just prepare --packops`, next to the pack's own, as an HTML page |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
 | `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
 
@@ -99,10 +100,11 @@ Ask an agent, for example: "Launch my-pack and show me the title screen." It run
 - The game opens in a normal window. It needs the login of `bin/hmc account login` to be drawn, but plays in offline mode.
 - It ends when the agent's session ends.
 - To find out which mod is slow, ask for example: "Profile my-pack's client with spark in this village." It adds `--spark` to `just prepare`, records a profile while the game runs, and shows the time per mod with `just spark-report my-pack`. The profile stays on your computer: `--spark` also blocks spark's uploads.
+- To fix clashing keys, ask for example: "Fix the keybinds of my-pack." It asks you to approve the design and the final changes, and draws the planned keys with `just keymap my-pack`. The pack needs the Default Options mod.
 - Agents may not install versions or change profiles, and have to ask before they join a server.
 - This works in Claude Code and OpenCode. The settings for Codex and Pi are included but not tested.
 
-The server of `just prepare --server` is also the MCP server `packops`, at `http://127.0.0.1:8766/mcp`. It only answers while that server runs, so an agent that was started earlier may have to reconnect. If the port is taken, `just prepare` uses another one and says so; `bin/packops <slug>` always finds the right server. `PACKOPS_PORT` changes the port of the server, but not the address agents use, which is in `.agnostic-ai/mcps/packops.yaml`.
+The server of `just prepare --server`, or the client of `just prepare --packops`, is also the MCP server `packops`, at `http://127.0.0.1:8766/mcp`. It only answers while that game runs, so an agent that was started earlier may have to reconnect. If the port is taken, `just prepare` uses another one and says so; `bin/packops <slug>` always finds the right server. `PACKOPS_PORT` changes the port of the server, but not the address agents use, which is in `.agnostic-ai/mcps/packops.yaml`.
 
 Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
 
