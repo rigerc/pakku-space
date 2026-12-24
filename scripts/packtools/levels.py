@@ -12,7 +12,7 @@ import time
 from collections.abc import Collection
 from pathlib import Path
 
-from . import build
+from . import build, keybinds
 from .clients import only_client, running_clients
 from .core import ROOT, CheckFailed, Pack, SetupError, check, pinned_mod, say, tail
 from .instance import add_client_profile, install_client, install_server, locked
@@ -97,6 +97,8 @@ def run_tests(pack: Pack, wanted: Collection[str] = TESTS, *, export: bool = Fal
             say(f"[{pack.slug}] {name}: {outcome} ({seconds} s){': ' + detail if detail else ''}")
             if name == "client":
                 results[name]["chat"] = report_chat(logs / "client.log")
+                if outcome == "passed":
+                    results[name]["keys"] = keybinds.report_arrival(pack.run_dir("test", "client"))
 
     passed = all(result["result"] != "failed" for result in results.values())
     report = {"pack": pack.slug, "version": pack.version, "passed": passed, "tests": results}

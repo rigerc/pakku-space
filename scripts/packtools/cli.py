@@ -14,6 +14,7 @@ from . import (
     client_perf,
     clients,
     importer,
+    keybinds,
     levels,
     perf,
     prepare,
@@ -100,6 +101,7 @@ def _parser() -> argparse.ArgumentParser:
     times.add_argument("--client", action="store_true", help="the client's render thread")
 
     commands.add_parser("quests-pull").add_argument("slug")
+    commands.add_parser("keymap", help="draw the keys of the running client").add_argument("slug")
 
     install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
     install.add_argument("slug")
@@ -108,6 +110,7 @@ def _parser() -> argparse.ArgumentParser:
     install.add_argument("--spark", action="store_true", help="add spark, to record the time per mod")
     install.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
     install.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
+    install.add_argument("--fresh-keys", action="store_true", help="start the client with the pack's own keys")
 
     packops = commands.add_parser("packops")
     packops.add_argument("slug")
@@ -172,13 +175,18 @@ def _run(options: argparse.Namespace) -> int:
         case "spark-report":
             spark.report(Pack(options.slug), options.file, options.client)
         case "prepare" if options.server:
+            if options.fresh_keys:
+                raise SetupError("--fresh-keys goes with the client: a server has no keys.")
             prepare.server(Pack(options.slug), options.questpack, options.fresh_quests, options.spark)
         case "prepare":
             if options.questpack or options.fresh_quests:
                 raise SetupError("--questpack and --fresh-quests go with --server.")
-            prepare.client(Pack(options.slug), options.packops, options.spark)
+            prepare.client(Pack(options.slug), options.packops, options.spark, options.fresh_keys)
         case "quests-pull":
             quests.pull(Pack(options.slug))
+        case "keymap":
+            pack = Pack(options.slug)
+            keybinds.write_keymap(pack, perf.running_client(pack))
         case "packops" if options.schema:
             perf.show_schema(Pack(options.slug), options.schema)
         case "packops" if options.skill:

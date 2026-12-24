@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import packops, perf, spark
+from . import keybinds, packops, perf, spark
 from .build import export
 from .clients import require_unused
 from .core import CACHE, Pack, SetupError, check, pinned_file_name, pinned_mod, place, say
@@ -20,9 +20,11 @@ from .process import free_port, is_free
 CONTROL_MOD = "hmc-specifics"
 
 
-def client(pack: Pack, with_packops: bool, with_spark: bool) -> None:
-    """The exported pack as a profile for launch_client. Its worlds stay."""
+def client(pack: Pack, with_packops: bool, with_spark: bool, fresh_keys: bool = False) -> None:
+    """The exported pack as a profile for launch_client. Its worlds stay, and its keys unless fresh_keys."""
     require_login()
+    if fresh_keys:
+        keybinds.require_default_options(pack)
     folder = pack.run_dir("mcp-client")
     mods = spark.mods(pack) if with_spark else []
     port = packops.INSPECT_PORT
@@ -38,10 +40,13 @@ def client(pack: Pack, with_packops: bool, with_spark: bool) -> None:
         export(pack)
         install_client(pack, folder, fresh=False, mods=mods)
         write_client_options(folder)
+        if fresh_keys:
+            keybinds.forget_keys(pack, folder)
         options = read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY)
         write_options(folder / CLIENT_FILE, [*options, *(spark.OPTIONS if with_spark else ())])
         if with_packops:
             packops.configure(folder, port)
+            keybinds.link_shares(pack, folder)
         else:
             packops.remove_config(folder)
         remove_broken_version(FILES / "minecraft" / "versions", pack.mc_version)
