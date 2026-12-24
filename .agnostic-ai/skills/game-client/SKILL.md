@@ -45,6 +45,9 @@ game you started has exited.
 
 ## Which mod is slow
 
+For the server under a fixed load, or in a copy of a played world, `just profile <slug> --spark` does all of
+this by itself. Use the steps below for a client, or for a situation you have to make yourself.
+
 1. `just prepare <slug> --spark`, with `--server` for the server. It adds spark, blocks its uploads and
    prints the calls below. Launch as above.
 2. Bring the game to the slow situation. On a client, close every menu: a paused game measures nothing.

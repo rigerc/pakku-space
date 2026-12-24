@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import json
 import queue
+import re
 import subprocess
 import threading
 import time
@@ -58,6 +59,21 @@ class Session:
         text = "\n".join(part.get("text", "") for part in result.get("content", []))
         check(not result.get("isError"), f"{tool} failed: {text}")
         return text
+
+    def start(self, tool: str, timeoutSeconds: int, **arguments: Any) -> str:
+        """Starts a game with launch_client or start_server. Returns its instance id once it is ready."""
+        try:
+            answer = self.call(tool, timeoutSeconds + 60, timeoutSeconds=timeoutSeconds, **arguments)
+        except CheckFailed as error:
+            # The reason of a refusal is only in the log of the instance.
+            number = re.search(r"instance (\d+)", str(error))
+            if number is None:
+                raise
+            raise CheckFailed(f"{error}\n{self.call('instance_log', instance=number[1], lines=30)}") from error
+        number = re.search(r"instance (\d+)", answer)
+        check(number is not None, f"{tool} gave no instance: {answer}")
+        assert number is not None
+        return number[1]
 
     def hmc(self, command: str, timeout: int = 600) -> str:
         """Runs a HeadlessMC command, which reports a failure only in its text."""

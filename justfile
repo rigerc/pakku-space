@@ -56,7 +56,7 @@ test slug *options:
 test-all:
     @python3 -m packtools test-all
 
-# Profile a pack's server, or its client in a window [--client] [--save-baseline] [--seconds 60] [--load 1 | --world FOLDER]
+# Profile a pack's server, or its client in a window [--client] [--save-baseline] [--spark] [--seconds 60] [--load 1 | --world FOLDER]
 [no-cd]
 profile slug *options:
     @python3 -m packtools profile "$@"

@@ -90,7 +90,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
         with Session() as session:
             say(f"[{pack.slug}] starting the client. Keep its window visible: a covered window can run slower.")
             started = time.monotonic()
-            game = launch(session, name)
+            game = session.start("launch_client", profile=name, headless=False, offline=True, timeoutSeconds=600)
             report["start_seconds"] = round(time.monotonic() - started, 1)
             client = packops.Client(port)
             started = time.monotonic()
@@ -166,22 +166,6 @@ def view_areas() -> list[str]:
 
 
 # --- the game ------------------------------------------------------------------------------------
-
-
-def launch(session: Session, name: str) -> str:
-    """Returns the instance id, once the title screen shows."""
-    try:
-        answer = session.call("launch_client", 660, profile=name, headless=False, offline=True, timeoutSeconds=600)
-    except CheckFailed as error:
-        # The reason of a refusal is only in the log of the instance.
-        number = re.search(r"instance (\d+)", str(error))
-        if number is None:
-            raise
-        raise CheckFailed(f"{error}\n{session.call('instance_log', instance=number[1], lines=30)}") from error
-    number = re.search(r"instance (\d+)", answer)
-    check(number is not None, f"launch_client gave no instance: {answer}")
-    assert number is not None
-    return number[1]
 
 
 def open_world(client: packops.Client) -> None:

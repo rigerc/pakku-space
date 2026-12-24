@@ -23,7 +23,11 @@ for line in sys.stdin:
     if arguments.get("command") == "hang":
         continue
     text = f"ran {arguments.get('command')}\\n[exit code {1 if arguments.get('command') == 'wrong' else 0}]"
-    result = {"content": [{"type": "text", "text": text}], "isError": arguments.get("command") == "refused"}
+    if message["params"].get("name") == "instance_log":
+        text = f"log of {arguments['instance']}: no memory"
+    elif message["params"].get("name") == "start_server":
+        text = f"instance 12: mc-server-{arguments['name']}"
+    result = {"content": [{"type": "text", "text": text}], "isError": "refused" in arguments.values()}
     print(json.dumps({"id": message["id"], "result": {**result, "tools": [{"name": "hmc"}]}}), flush=True)
 """
 
@@ -49,3 +53,10 @@ def test_failures_are_reported(tmp_path: Path) -> None:
         assert running.hmc("still works")
         with pytest.raises(CheckFailed, match=r"(?s)stopped.*out of memory"):
             running.hmc("crash")
+
+
+def test_start_returns_the_instance_or_its_log(tmp_path: Path) -> None:
+    with session(tmp_path) as running:
+        assert running.start("start_server", 5, name="a") == "12"
+        with pytest.raises(CheckFailed, match=r"(?s)start_server failed.*log of 12: no memory"):
+            running.start("start_server", 5, name="refused")

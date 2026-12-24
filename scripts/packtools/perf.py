@@ -12,7 +12,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from . import packops, quests, worlds
 from .build import export
@@ -57,10 +57,19 @@ GC_OPTION = f"-Xlog:gc,gc+phases:file={GC_LOG}:uptimemillis"
 FORMAT = 2
 
 
+class Console(Protocol):
+    """A running server that takes commands."""
+
+    def send(self, command: str) -> None: ...
+
+    def run(self, command: str, reply: str, timeout: float = 20) -> None:
+        """Waits for the reply."""
+
+
 class Load:
     """The same work in every run: a crowd of mobs, and new terrain at a steady pace."""
 
-    def __init__(self, server: Server, factor: int) -> None:
+    def __init__(self, server: Console, factor: int) -> None:
         self.server = server
         self.factor = factor
         self.chunks = 0
@@ -97,7 +106,7 @@ class Load:
 class PlayedLoad:
     """Only what the player left behind in this world: its chunks tick, and nothing is added."""
 
-    def __init__(self, server: Server, world: worlds.PlayedWorld) -> None:
+    def __init__(self, server: Console, world: worlds.PlayedWorld) -> None:
         self.server = server
         self.world = world
 
@@ -148,7 +157,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
         install_server(pack, folder, free_port(), {**WORLD, "level-name": "world"}, fresh=True)
         if played:
             worlds.copy(played, folder / "world")
-            say(f"[{pack.slug}] measuring around {played.x} {played.z} in {played.dimension}, where the player left.")
+            say_place(pack, played)
         jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
         write_options(folder / SERVER_FILE, [*jvm, GC_OPTION])
         report: dict[str, Any] = {**describe(pack, seconds, factor, played), "time": stamp, "jvm": jvm}
@@ -176,6 +185,10 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
     save(pack, results, report, save_baseline, show, show_comparison)
     if stop_failure:
         raise stop_failure
+
+
+def say_place(pack: Pack, world: worlds.PlayedWorld) -> None:
+    say(f"[{pack.slug}] measuring around {world.x} {world.z} in {world.dimension}, where the player left.")
 
 
 def tick_times(log: str) -> dict[str, float]:

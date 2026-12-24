@@ -9,7 +9,21 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, client_perf, clients, importer, levels, perf, prepare, prism, process, quests, site_pages, spark
+from . import (
+    build,
+    client_perf,
+    clients,
+    importer,
+    levels,
+    perf,
+    prepare,
+    prism,
+    process,
+    quests,
+    site_pages,
+    spark,
+    spark_perf,
+)
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -73,6 +87,7 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--save-baseline", action="store_true")
     profile.add_argument("--client", action="store_true", help="the game client instead of the server")
     profile.add_argument("--world", type=Path, metavar="FOLDER", help="a copy of this played world, as it is")
+    profile.add_argument("--spark", action="store_true", help="the time per mod, in a run of its own")
 
     comparison = commands.add_parser("profile-compare")
     comparison.add_argument("slug")
@@ -143,6 +158,11 @@ def _run(options: argparse.Namespace) -> int:
                 raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
             if options.world and options.load != 1:
                 raise SetupError("--load does not go with --world: nothing is added to a played world.")
+            if options.spark:
+                if options.client or options.save_baseline or options.seconds < 30:
+                    raise SetupError("--spark takes 30 seconds or more, and not --client or --save-baseline.")
+                spark_perf.profile(Pack(options.slug), options.seconds, options.load, options.world)
+                return 0
             run = client_perf.profile if options.client else perf.profile
             run(Pack(options.slug), options.seconds, options.load, options.save_baseline, options.world)
         case "profile-compare":
