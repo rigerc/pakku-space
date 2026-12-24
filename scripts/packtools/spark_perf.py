@@ -1,10 +1,11 @@
-"""Times per mod on the server under the load of `just profile`, recorded by spark.
+"""Times per mod under the load of `just profile`, recorded by spark. client_perf.py uses the client's half.
 
-headlessmc-mcp runs the server and passes every command on, as it does for an agent. See spark.py for the results.
+headlessmc-mcp runs the game and passes every command on, as it does for an agent. See spark.py for the results.
 """
 
 from __future__ import annotations
 
+import re
 import shutil
 import time
 from dataclasses import asdict
@@ -44,9 +45,18 @@ class Console:
         self.send(command)
         deadline = time.monotonic() + timeout
         while reply not in self._text()[start:]:
-            check(game_in(self.folder), f"Command '{command}': the server stopped.\n{tail(self.log)}")
+            check(game_in(self.folder), f"Command '{command}': the game stopped.\n{tail(self.log)}")
             check(time.monotonic() < deadline, f"Command '{command}': nothing after {timeout:.0f} s.\n{tail(self.log)}")
             time.sleep(0.25)
+
+    def start_spark(self) -> None:
+        self.run(f"spark {spark.START}", "Profiler is now running", 30)
+
+    def save_spark(self, target: Path) -> None:
+        """The game's folder has to be new, so that it holds only this profile."""
+        self.run(f"spark {spark.STOP}", "Data has been written to", 120)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(next((self.folder / spark.SAVED).glob("*.sparkprofile")), target)
 
     def stop(self) -> None:
         """Requires a clean exit, like `just test`."""
@@ -59,6 +69,14 @@ class Console:
 
     def _text(self) -> str:
         return self.log.read_text(errors="replace") if self.log.is_file() else ""
+
+
+class ClientConsole(Console):
+    """The commands of a client. spark answers in the chat, which the log keeps too."""
+
+    def send(self, command: str) -> None:
+        # In the client's own world, `spark` would profile the server inside the game.
+        self.session.call("game_command", instance=self.game, command="/" + re.sub(r"^spark ", "sparkc ", command))
 
 
 def profile(pack: Pack, seconds: int, factor: int, world: Path | None = None) -> None:
@@ -90,13 +108,10 @@ def profile(pack: Pack, seconds: int, factor: int, world: Path | None = None) ->
             load.prepare()
             say(f"[{pack.slug}] warming up for {perf.WARM_UP} s, then profiling for {seconds} s...")
             load.run(perf.WARM_UP)
-            server.run(f"spark {spark.START}", "Profiler is now running", 30)
+            server.start_spark()
             load.run(seconds)
-            server.run(f"spark {spark.STOP}", "Data has been written to", 120)
-            results.mkdir(parents=True, exist_ok=True)
             saved = results / f"{stamp}.sparkprofile"
-            # The folder is new, so there is only this one.
-            shutil.copyfile(next((folder / spark.SAVED).glob("*.sparkprofile")), saved)
+            server.save_spark(saved)
             # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
             stop_failure = None
             try:

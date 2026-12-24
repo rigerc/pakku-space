@@ -14,11 +14,12 @@ import struct
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import packops, perf, prepare, worlds
+from . import packops, perf, prepare, spark, spark_perf, worlds
 from .build import export
 from .clients import require_no_client, require_unused
 from .core import ROOT, CheckFailed, Pack, check, say
@@ -46,10 +47,16 @@ SLOWER_BY_PERCENT = 15.0
 LIMITED_WITHIN = 2
 
 
-def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None) -> None:
-    """Profiles the client. A slowdown is reported but does not fail the command."""
+def profile(
+    pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None, with_spark: bool = False
+) -> None:
+    """Profiles the client. A slowdown is reported but does not fail the command.
+
+    With spark, it shows the time per mod instead of a comparison, because spark lowers the FPS itself.
+    """
     played = worlds.read(world) if world else None
     jar = packops.jar_for(pack)
+    mods = [jar, *(spark.mods(pack) if with_spark else [])]
     require_display()
     prepare.require_login()
     prepare.place_control_mod(pack)
@@ -58,6 +65,8 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
     require_free_memory(jvm)
 
     results = perf.results_folder(pack, True, world)
+    if with_spark:
+        results /= "spark"
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder, name = pack.run_dir("profile-client"), f"{pack.slug}-profile"
     log = folder / "logs" / "latest.log"
@@ -66,15 +75,15 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
         require_unused(folder)
         export(pack)
         if played:
-            install_client(pack, folder, fresh=True, mods=[jar])
+            install_client(pack, folder, fresh=True, mods=mods)
             worlds.copy(played, folder / "saves" / SAVE)
         else:
             say(f"[{pack.slug}] building the world...")
             built = build_world(pack, factor)
-            install_client(pack, folder, fresh=True, mods=[jar])
+            install_client(pack, folder, fresh=True, mods=mods)
             shutil.move(built, folder / "saves" / SAVE)
         write_client_options(folder, OPTIONS)
-        write_options(folder / CLIENT_FILE, [*jvm, perf.GC_OPTION])
+        write_options(folder / CLIENT_FILE, [*jvm, perf.GC_OPTION, *(spark.OPTIONS if with_spark else ())])
         port = free_port()
         packops.configure(folder, port)
         remove_broken_version(FILES / "minecraft" / "versions", pack.mc_version)
@@ -104,9 +113,15 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
             shutil.copyfile(screenshot(session, game), picture)
             report["window"] = list(png_size(picture))
 
+            console = spark_perf.ClientConsole(session, game, folder)
+            if with_spark:
+                console.start_spark()
             memory_log = perf.MemoryLog(folder)
             samples = [read_state(session, game) for _ in every_second(seconds)]
             report["memory"] = memory_log.summary()
+            saved = results / f"{stamp}.sparkprofile"
+            if with_spark:
+                console.save_spark(saved)
             require_no_screen(samples)
             report["fps"] = [state["metrics"]["client.fps"] for state in samples]
             ticks = [state["metrics"]["server.integrated"]["mspt"] for state in samples]
@@ -118,7 +133,13 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
         report["shaders"] = shaders(folder)
         shutil.copyfile(log, results / f"{stamp}.log")
 
-    perf.save(pack, results, report, save_baseline, show, show_comparison)
+    if with_spark:
+        times = spark.read(saved, spark.CLIENT_THREAD)
+        perf.write_report(results / f"{stamp}.json", {**report, "profile": asdict(times)})
+        show(report)
+        spark.show(saved.relative_to(ROOT), times, client=True, fps=statistics.mean(report["fps"]))
+    else:
+        perf.save(pack, results, report, save_baseline, show, show_comparison)
     say(f"The scene: {picture.relative_to(ROOT)}")
 
 

@@ -1,6 +1,6 @@
 # Plan: time per mod, with spark through headlessmc-mcp
 
-Status: proposed on 2026-12-24. Steps 1 and 2 are done and tried on `trial-a`. Extends [`headlessmc-mcp.md`](headlessmc-mcp.md) and reverses its "No spark" decision of the same day.
+Status: proposed on 2026-12-24, built by 2026-12-25. All steps are done. Step 4 was only tried on `trial-a`, not yet on a big pack. Extends [`headlessmc-mcp.md`](headlessmc-mcp.md) and reverses its "No spark" decision of the same day.
 
 ## Goal
 
@@ -128,32 +128,32 @@ just spark-report <slug> --client
 
 **Passed:** these calls gave a report of the server and of the client of `trial-a`. A `profiler stop` without `--save-to-file` had left a local file and no link in the first client test, with the same two options.
 
-### 3. The fixed load: `just profile <slug> --spark`
+### 3. The fixed load: `just profile <slug> --spark` (done)
 
 - `Load` in `perf.py` only needs `send` and `run`. Add a class with those two on top of `Session`: `send` is `server_command` with `waitSeconds: 0`. `run` remembers the end of `logs/latest.log`, sends, and reads from there, so that it cannot miss a fast reply.
 - Install in a fresh `.run/<slug>/profile-spark/` and register it as `<slug>-spark`. The order matters: register first, because that runs the NeoForge installer, then install the pack, then `become_java`.
 - Start the server, prepare the load, warm up for 20 s, start spark, run the load for `--seconds`, stop and save.
 - Stop the server and require exit code 0, but only after the results are saved, as `just profile` does.
-- Keep the profile, the log and a JSON report in `.perf/<slug>/spark/`. Show the ten most expensive mods.
+- Keep the profile, the log and a JSON report in the folder `spark` next to the normal reports. Show the ten most expensive mods.
 - `--world` works here too: `PlayedLoad` in `perf.py` needs the same `send` and `run`.
 - Refuse `--spark` together with `--save-baseline`, and `--seconds` below 30.
-- `client_perf.launch` already shows why a launch was refused. Share that part.
+- Show why a start was refused, for both sides: `Session.start` in `mcp.py`.
 
-**Done when** two runs of unchanged LunarShore name mostly the same mods at the top, and the server thread's time matches the number of ticks.
+**Passed:** two runs of unchanged LunarShore had the same three mods at the top, and shared 8 of the top 10. The server thread's time was within 0.3% of the ticks. The times themselves differed by 23% and 39% (chromeware 7.20 and 5.54 ms, sable 2.83 and 1.72 ms), so compare the order of the mods and not small differences.
 
-### 4. The fixed scene: `just profile <slug> --client --spark`
+### 4. The fixed scene: `just profile <slug> --client --spark` (done, not yet tried on a big pack)
 
 This opens a window for several minutes, so it needs the owner's go-ahead.
 
 - Reuse the world, launch and warm-up of `client_perf.profile`, plus spark and its two options.
-- After the warm-up: start spark with `game_command`, read the FPS every second for `--seconds`, stop and save. Wait for spark's reply in `logs/latest.log`, and remove the colour codes before reading the file name. spark's messages stay on the screen for a while, so take the screenshot before starting it.
+- After the warm-up: start spark with `game_command`, read the FPS every second for `--seconds`, stop and save. Wait for spark's reply in `logs/latest.log`. The game's folder is new, so its only profile is the right one. spark's messages stay on the screen for a while, so take the screenshot before starting it.
 - Divide each mod's time by the number of frames. Show the ten most expensive mods, with the FPS during the run.
 - Keep the existing warning about a limited FPS. When the graphics card is the limit, times per mod say little.
-- Keep the profile, screenshot, log and report in `.perf/<slug>/client-spark/`.
+- Keep the profile, screenshot, log and report in the folder `spark` next to the client's normal reports.
 
-**Done when** the render thread's time matches the length of the window, and two runs of unchanged LunarShore name mostly the same mods at the top.
+**Passed on `trial-a`:** the render thread's time was 30.28 s for 606 ticks, which last 30.3 s. **Still open:** whether two runs of unchanged LunarShore name mostly the same mods at the top. The owner skipped that run.
 
-### 5. Instructions (done for steps 1 and 2)
+### 5. Instructions (done)
 
 - `.agnostic-ai/AGNOSTIC_AI.md`: both routes, and one rule: always `--save-to-file`, and never `spark profiler open`, `upload` or `health upload`, which send data to a public site.
 - `game-client` skill: the calls above, and the pitfalls with quotes, uploads, `wait_for`, the client's reply in the chat, and `spark` instead of `sparkc`.

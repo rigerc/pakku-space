@@ -126,6 +126,14 @@ def test_reports_the_newest_profile_of_the_chosen_side(
     assert "   50.00   40.00  a\n" in output
 
 
+def test_time_per_frame(capsys: pytest.CaptureFixture[str]) -> None:
+    # 1000 ms at 50 FPS are 50 frames.
+    spark.show(Path("a"), spark.Profile(20, 1000.0, [spark.ModTime("a", 500.0, 100.0)]), client=True, fps=50.0)
+    output = capsys.readouterr().out
+    assert "ms per frame" in output
+    assert "   10.00    2.00  a\n" in output
+
+
 def test_a_pack_with_spark_does_not_get_it_twice(
     make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch
 ) -> None:

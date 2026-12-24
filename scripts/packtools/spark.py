@@ -85,11 +85,14 @@ def newest(pack: Pack, client: bool) -> Path:
     return files[-1]
 
 
-def show(file: Path, profile: Profile, client: bool) -> None:
+def show(file: Path, profile: Profile, client: bool, fps: float | None = None) -> None:
     say(f"{file}: {profile.ticks} ticks, {CLIENT_THREAD if client else SERVER_THREAD}.")
-    # A client's ticks are not its frames, and the profile does not say how many frames there were.
-    unit = "% of the time" if client else "ms per server tick"
-    divisor = profile.time / 100 if client else profile.ticks
+    unit, divisor = "ms per server tick", float(profile.ticks)
+    if fps:
+        unit, divisor = "ms per frame", fps * profile.time / 1000
+    elif client:
+        # A client's ticks are not its frames, and the profile does not say how many frames there were.
+        unit, divisor = "% of the time", profile.time / 100
     say(f"Most expensive mods, in {unit}. The total includes the game's own work that runs inside a mod's code, so a")
     say("high total with little of its own is a lead, not proof. Totals can overlap.")
     say("   total     own")

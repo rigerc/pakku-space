@@ -158,13 +158,15 @@ def _run(options: argparse.Namespace) -> int:
                 raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
             if options.world and options.load != 1:
                 raise SetupError("--load does not go with --world: nothing is added to a played world.")
-            if options.spark:
-                if options.client or options.save_baseline or options.seconds < 30:
-                    raise SetupError("--spark takes 30 seconds or more, and not --client or --save-baseline.")
-                spark_perf.profile(Pack(options.slug), options.seconds, options.load, options.world)
-                return 0
-            run = client_perf.profile if options.client else perf.profile
-            run(Pack(options.slug), options.seconds, options.load, options.save_baseline, options.world)
+            if options.spark and (options.save_baseline or options.seconds < 30):
+                raise SetupError("--spark takes 30 seconds or more, and has no baseline.")
+            pack, seconds, load, world = Pack(options.slug), options.seconds, options.load, options.world
+            if options.client:
+                client_perf.profile(pack, seconds, load, options.save_baseline, world, options.spark)
+            elif options.spark:
+                spark_perf.profile(pack, seconds, load, world)
+            else:
+                perf.profile(pack, seconds, load, options.save_baseline, world)
         case "profile-compare":
             (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
         case "spark-report":

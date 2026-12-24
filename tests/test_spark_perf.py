@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import pytest
 
-from packtools import cli, spark, spark_perf
+from packtools import cli, client_perf, spark, spark_perf
 from packtools.core import CheckFailed, SetupError
 from packtools.mcp import Session
 
@@ -33,7 +33,7 @@ class Game:
         self.calls.append({"tool": tool, **arguments})
         if tool == "wait_for":
             return self.exit_text
-        if arguments["command"].startswith("spark"):
+        if "spark" in arguments["command"]:
             with self.log.open("a") as log:
                 log.write("Data has been written to: new\n")
         return ""
@@ -56,13 +56,24 @@ def test_run_finds_a_reply_that_came_at_once(console: Callable[..., spark_perf.C
     ]
 
 
+def test_a_client_gets_its_own_spark_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(spark_perf, "game_in", lambda folder: True)
+    game = Game(tmp_path)
+    (tmp_path / spark.SAVED).mkdir(parents=True)
+    (tmp_path / spark.SAVED / "profile-1.sparkprofile").write_text("content")
+    target = tmp_path / "results" / "a.sparkprofile"
+    spark_perf.ClientConsole(cast(Session, game), "3", tmp_path).save_spark(target)
+    assert game.calls == [{"tool": "game_command", "instance": "3", "command": "/sparkc profiler stop --save-to-file"}]
+    assert target.read_text() == "content"
+
+
 def test_run_ignores_older_replies(console: Callable[..., spark_perf.Console]) -> None:
     with pytest.raises(CheckFailed, match="nothing after 20 s"):
         console().run("seed", "Data has been written to")
 
 
 def test_run_fails_when_the_server_stopped(console: Callable[..., spark_perf.Console]) -> None:
-    with pytest.raises(CheckFailed, match="the server stopped"):
+    with pytest.raises(CheckFailed, match="the game stopped"):
         console(running=False).run("seed", "Seed")
 
 
@@ -85,8 +96,9 @@ def test_profiles_are_never_uploaded() -> None:
     assert "--timeout" not in spark.START
 
 
-@pytest.mark.parametrize("extra", [["--client"], ["--save-baseline"], ["--seconds", "29"]])
+@pytest.mark.parametrize("extra", [["--save-baseline"], ["--seconds", "29"], ["--client", "--save-baseline"]])
 def test_options_that_do_not_go_with_spark(extra: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(spark_perf, "profile", lambda *arguments: pytest.fail("ran"))
+    for module in (spark_perf, client_perf):
+        monkeypatch.setattr(module, "profile", lambda *arguments: pytest.fail("ran"))
     with pytest.raises(SetupError, match="--spark takes 30 seconds or more"):
         cli._run(cli._parser().parse_args(["profile", "a", "--spark", *extra]))

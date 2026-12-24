@@ -45,8 +45,9 @@ game you started has exited.
 
 ## Which mod is slow
 
-For the server under a fixed load, or in a copy of a played world, `just profile <slug> --spark` does all of
-this by itself. Use the steps below for a client, or for a situation you have to make yourself.
+In the fixed scene, or in a copy of a played world, `just profile <slug> --spark` does all of this by itself,
+and `--client --spark` does it for the client, in a window. Use the steps below for a situation you have to
+make yourself.
 
 1. `just prepare <slug> --spark`, with `--server` for the server. It adds spark, blocks its uploads and
    prints the calls below. Launch as above.
