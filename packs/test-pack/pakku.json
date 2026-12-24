@@ -1,0 +1,10 @@
+{
+    "name": "Test Pack",
+    "version": "0.1.0",
+    "overrides": [
+        "config",
+        "defaultconfigs",
+        "kubejs"
+    ],
+    "export_server_side_projects_to_client": true
+}
