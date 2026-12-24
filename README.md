@@ -64,8 +64,9 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
 | `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
-| `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
-| `just profile-compare <slug>` | Show what changed since the baseline |
+| `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
+| `just profile <slug> --client` | Measure the FPS, memory and time per mod of the game itself, in a window |
+| `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's |
 | `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops and spark |
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
@@ -79,6 +80,8 @@ The client starts with the pack's default options, if it has the Default Options
 Only one client runs at a time: `just test`, `just client`, `just prism-launch`, `bin/hmc launch` and the launches of agents are refused while any Minecraft client is open, also one from another launcher.
 
 These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
+
+The client profile builds the same world with the same mobs each time, and stands still in it with V-Sync and the FPS limit off. Keep its window visible and leave the computer alone while it runs. The window's size changes the FPS, so runs in different sizes are not compared. A screenshot next to the report shows what was measured.
 
 Profiling uses the newest Packops jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
 

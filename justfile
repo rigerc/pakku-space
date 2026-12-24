@@ -56,12 +56,12 @@ test slug *options:
 test-all:
     @python3 -m packtools test-all
 
-# Profile a pack [--save-baseline] [--seconds 60] [--load 1]
+# Profile a pack's server, or its client in a window [--client] [--save-baseline] [--seconds 60] [--load 1]
 profile slug *options:
     @python3 -m packtools profile "$@"
 
-# Show what changed since the baseline
-profile-compare slug:
+# Show what changed since the baseline [--client]
+profile-compare slug *options:
     @python3 -m packtools profile-compare "$@"
 
 # Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--server [--questpack ID] [--fresh-quests]]

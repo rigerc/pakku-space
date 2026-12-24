@@ -40,6 +40,7 @@ def test_registers_only_what_changed(
             saved = {"version": version, "path": Path(words[words.index("-d") + 1]).as_uri() + "/"}
             file = tmp_path / "profiles" / f"{words[words.index('-n') + 1]}.json"
             file.parent.mkdir(exist_ok=True)
+            assert not file.exists()  # HeadlessMC refuses to replace a profile
             file.write_text(json.dumps(saved))
 
     monkeypatch.setattr(prepare, "FILES", tmp_path)
@@ -47,9 +48,11 @@ def test_registers_only_what_changed(
     folder = tmp_path / "client"
     prepare.register(make_pack(), "profile", "demo", folder)
     prepare.register(make_pack(), "profile", "demo", folder)
-    assert commands == [f'profile add -f -n demo -d "{folder}" neoforge 1.21.1 268']
+    assert commands == [f'profile add -n demo -d "{folder}" neoforge 1.21.1 268']
     prepare.register(make_pack(lock={"loaders": {"neoforge": "21.1.269"}}), "profile", "demo", folder)
     assert len(commands) == 2
+    prepare.register(make_pack(), "server", "demo-server", folder)
+    assert commands[2].startswith("server add -f -n demo-server ")
 
 
 def test_a_client_needs_a_login(

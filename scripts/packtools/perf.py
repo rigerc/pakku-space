@@ -126,23 +126,13 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
         # Packops reads saved profiles from here, so the baseline has to be there too.
         saved = folder / "config" / "spark"
         saved.mkdir(parents=True, exist_ok=True)
-        baseline = _read(results / "baseline.json")
+        baseline = read_report(results / "baseline.json")
         if baseline:
             shutil.copyfile(results / "baseline.sparkprofile", saved / "baseline.sparkprofile")
 
         report: dict[str, Any] = {
-            "pack": pack.slug,
-            "version": pack.version,
+            **describe(pack, jar, spark, seconds, factor),
             "time": stamp,
-            "minecraft": pack.mc_version,
-            "loader": " ".join(pack.loader),
-            "mods": sorted(project.name for project in pack.projects),
-            "mod_files": {project.name: _file_name(project) for project in pack.projects},
-            "packops": packops.describe(jar),
-            "spark": file_hash(spark, "sha256"),
-            "seconds": seconds,
-            "load": factor,
-            "busy_cpus_before": busy_cpus(),
         }
         say(f"[{pack.slug}] starting the server with spark and {jar.name}...")
         started = time.monotonic()
@@ -186,10 +176,10 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
                 stop_failure = error
         shutil.copyfile(saved / stopped["file"], results / f"{stamp}.sparkprofile")
 
-    _write(results / f"{stamp}.json", report)
-    _write(results / "latest.json", report)
+    write_report(results / f"{stamp}.json", report)
+    write_report(results / "latest.json", report)
     if save_baseline or not baseline:
-        _write(results / "baseline.json", report)
+        write_report(results / "baseline.json", report)
         shutil.copyfile(results / f"{stamp}.sparkprofile", results / "baseline.sparkprofile")
         say(f"[{pack.slug}] saved as the baseline.")
     show(report)
@@ -198,6 +188,23 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     say(f"Report: {(results / f'{stamp}.json').relative_to(ROOT)}")
     if stop_failure:
         raise stop_failure
+
+
+def describe(pack: Pack, jar: Path, spark: Path, seconds: int, factor: int) -> dict[str, Any]:
+    """What a run was made with, to compare it with another one."""
+    return {
+        "pack": pack.slug,
+        "version": pack.version,
+        "minecraft": pack.mc_version,
+        "loader": " ".join(pack.loader),
+        "mods": sorted(project.name for project in pack.projects),
+        "mod_files": {project.name: _file_name(project) for project in pack.projects},
+        "packops": packops.describe(jar),
+        "spark": file_hash(spark, "sha256"),
+        "seconds": seconds,
+        "load": factor,
+        "busy_cpus_before": busy_cpus(),
+    }
 
 
 def _file_name(project: Project) -> str:
@@ -213,7 +220,7 @@ def _without_included(pack: Pack, mods: list[Path]) -> list[Path]:
 
 def compare(pack: Pack) -> None:
     results = PERF / pack.slug
-    baseline, latest = _read(results / "baseline.json"), _read(results / "latest.json")
+    baseline, latest = read_report(results / "baseline.json"), read_report(results / "latest.json")
     if not baseline or not latest:
         raise SetupError(f"{pack.slug} has no results yet. Run: just profile {pack.slug}")
     if baseline["time"] == latest["time"]:
@@ -263,8 +270,8 @@ def show_comparison(before: dict[str, Any], after: dict[str, Any]) -> None:
         ("server start", "s", ("start_seconds",)),
     ):
         old, new = _at(before, path), _at(after, path)
-        percent = f"  ({_percent(old, new):+.0f} %)" if old else ""
-        say(f"  {label:13} {old:9.6g} -> {new:9.6g} {unit}{percent}")
+        change = f"  ({percent(old, new):+.0f} %)" if old else ""
+        say(f"  {label:13} {old:9.6g} -> {new:9.6g} {unit}{change}")
     # The comparison by mod was made during the run, against the baseline of that moment.
     if after.get("baseline_time") == before["time"]:
         changed = changed_mods(after)
@@ -325,7 +332,7 @@ def _packops(report: dict[str, Any]) -> dict[str, str]:
 
 def is_slower(before: dict[str, Any], after: dict[str, Any]) -> bool:
     old, new = before["measured"]["ticks"]["mspt_avg"], after["measured"]["ticks"]["mspt_avg"]
-    return new - old > SLOWER_BY_MS and _percent(old, new) > SLOWER_BY_PERCENT
+    return new - old > SLOWER_BY_MS and percent(old, new) > SLOWER_BY_PERCENT
 
 
 def _at(report: dict[str, Any], path: tuple[str, ...]) -> float:
@@ -335,15 +342,15 @@ def _at(report: dict[str, Any], path: tuple[str, ...]) -> float:
     return value
 
 
-def _percent(old: float, new: float) -> float:
+def percent(old: float, new: float) -> float:
     return 100.0 * (new - old) / old if old else 0.0
 
 
-def _read(path: Path) -> dict[str, Any] | None:
+def read_report(path: Path) -> dict[str, Any] | None:
     return json.loads(path.read_text()) if path.is_file() else None
 
 
-def _write(path: Path, report: dict[str, Any]) -> None:
+def write_report(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2) + "\n")
 

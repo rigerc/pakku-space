@@ -22,7 +22,7 @@ CONTROL_MOD = "hmc-specifics"
 
 def client(pack: Pack, with_packops: bool) -> None:
     """The exported pack as a profile for launch_client. Its worlds stay."""
-    _require_login()
+    require_login()
     folder = pack.run_dir("mcp-client")
     mods, port = [], packops.INSPECT_PORT
     if with_packops:
@@ -31,7 +31,7 @@ def client(pack: Pack, with_packops: bool) -> None:
             raise SetupError(
                 f"Port {port} is in use. Stop the game with Packops first, so that its tools reach one game."
             )
-    _place_control_mod(pack)
+    place_control_mod(pack)
     with locked(pack.run_dir(".mcp-client.lock")):
         require_unused(folder)
         export(pack)
@@ -67,12 +67,12 @@ def server(pack: Pack, questpack: str | None, fresh_quests: bool) -> None:
     say(f"Then: Packops at http://127.0.0.1:{mcp_port}/mcp, and players join 127.0.0.1 port {port}.")
 
 
-def _require_login() -> None:
+def require_login() -> None:
     if not any((CACHE / "headlessmc" / ".auth").glob("*/.accounts.json")):
         raise SetupError("Without a login the game is not drawn. Run once: bin/hmc account login")
 
 
-def _place_control_mod(pack: Pack) -> None:
+def place_control_mod(pack: Pack) -> None:
     """headlessmc-mcp would download this mod without checking it, but uses a file that is already here."""
     mod = pinned_mod(pack, CONTROL_MOD)
     if mod is None:
@@ -83,12 +83,16 @@ def _place_control_mod(pack: Pack) -> None:
 def register(pack: Pack, kind: str, name: str, folder: Path) -> None:
     """Tells headlessmc-mcp about this folder. Clients and servers share one list of names."""
     wanted = (pack.loader[0], pack.mc_version, pack.loader_build, folder)
-    if _registered(FILES / "profiles" / f"{name}.json") == wanted:
+    file = FILES / "profiles" / f"{name}.json"
+    if _registered(file) == wanted:
         return
     say(f"Installing Minecraft {pack.mc_version} with {' '.join(pack.loader)} (once, about half a minute)...")
+    # For a client, -f would reinstall the loader that the packs share, and then fail because no new version appeared.
+    force = "-f " if kind == "server" else ""
+    file.unlink(missing_ok=True)
     with Session() as session:
-        session.hmc(f'{kind} add -f -n {name} -d "{folder}" {" ".join(wanted[:3])}')
-    check(_registered(FILES / "profiles" / f"{name}.json") == wanted, f"HeadlessMC did not register {name}.")
+        session.hmc(f'{kind} add {force}-n {name} -d "{folder}" {" ".join(wanted[:3])}')
+    check(_registered(file) == wanted, f"HeadlessMC did not register {name}.")
 
 
 def _registered(file: Path) -> tuple[str, str, str, Path] | None:

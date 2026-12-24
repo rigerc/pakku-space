@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, clients, importer, levels, perf, prepare, prism, process, quests, site_pages
+from . import build, client_perf, clients, importer, levels, perf, prepare, prism, process, quests, site_pages
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -71,9 +71,13 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--seconds", type=int, default=60, help="length of each measurement, 5 to 300")
     profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
     profile.add_argument("--save-baseline", action="store_true")
+    profile.add_argument("--client", action="store_true", help="the game client instead of the server")
 
-    for name in ("profile-compare", "quests-pull"):
-        commands.add_parser(name).add_argument("slug")
+    comparison = commands.add_parser("profile-compare")
+    comparison.add_argument("slug")
+    comparison.add_argument("--client", action="store_true", help="the client's results")
+
+    commands.add_parser("quests-pull").add_argument("slug")
 
     install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
     install.add_argument("slug")
@@ -129,9 +133,10 @@ def _run(options: argparse.Namespace) -> int:
         case "profile":
             if not 5 <= options.seconds <= 300 or options.load < 1:
                 raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
-            perf.profile(Pack(options.slug), options.seconds, options.load, options.save_baseline)
+            run = client_perf.profile if options.client else perf.profile
+            run(Pack(options.slug), options.seconds, options.load, options.save_baseline)
         case "profile-compare":
-            perf.compare(Pack(options.slug))
+            (client_perf if options.client else perf).compare(Pack(options.slug))
         case "prepare" if options.server:
             prepare.server(Pack(options.slug), options.questpack, options.fresh_quests)
         case "prepare":
