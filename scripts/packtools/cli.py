@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, client_perf, clients, importer, levels, perf, prepare, prism, process, quests, site_pages
+from . import build, client_perf, clients, importer, levels, perf, prepare, prism, process, quests, site_pages, spark
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -79,6 +79,11 @@ def _parser() -> argparse.ArgumentParser:
     comparison.add_argument("--client", action="store_true", help="the client's results")
     comparison.add_argument("--world", type=Path, metavar="FOLDER", help="the results of this played world")
 
+    times = commands.add_parser("spark-report", help="show the time per mod from a profile that spark saved")
+    times.add_argument("slug")
+    times.add_argument("file", type=Path, nargs="?", help="default: the newest of the prepared server or client")
+    times.add_argument("--client", action="store_true", help="the client's render thread")
+
     commands.add_parser("quests-pull").add_argument("slug")
 
     install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
@@ -141,6 +146,8 @@ def _run(options: argparse.Namespace) -> int:
             run(Pack(options.slug), options.seconds, options.load, options.save_baseline, options.world)
         case "profile-compare":
             (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
+        case "spark-report":
+            spark.report(Pack(options.slug), options.file, options.client)
         case "prepare" if options.server:
             prepare.server(Pack(options.slug), options.questpack, options.fresh_quests)
         case "prepare":

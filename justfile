@@ -66,6 +66,11 @@ profile slug *options:
 profile-compare slug *options:
     @python3 -m packtools profile-compare "$@"
 
+# Show the time per mod from a profile that spark saved: just spark-report my-pack [file] [--client]
+[no-cd]
+spark-report slug *options:
+    @python3 -m packtools spark-report "$@"
+
 # Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--server [--questpack ID] [--fresh-quests]]
 prepare slug *options:
     @python3 -m packtools prepare "$@"

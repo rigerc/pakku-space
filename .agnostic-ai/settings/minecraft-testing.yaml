@@ -14,6 +14,7 @@ permissions:
     - shell(just test-all:*)
     - shell(just profile:*)
     - shell(just profile-compare:*)
+    - shell(just spark-report:*)
     - shell(just prepare:*)
     - shell(just quests-pull:*)
     - mcp:headlessmc/launch_client
