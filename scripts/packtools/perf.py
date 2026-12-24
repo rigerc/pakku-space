@@ -1,4 +1,4 @@
-"""Tick times, memory and a spark profile under a fixed load. Also `inspect`."""
+"""Tick times, memory and a spark profile under a fixed load. Also the server to question and edit quests on."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import json
 import os
 import shlex
 import shutil
-import signal
 import time
 from datetime import datetime
 from pathlib import Path
@@ -14,7 +13,7 @@ from typing import Any
 
 from . import packops, quests
 from .build import export
-from .clients import game_in, require_unused
+from .clients import game_in
 from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, file_hash, pinned_mod, say
 from .instance import install_server, locked
 from .process import Server, free_port
@@ -349,38 +348,7 @@ def _write(path: Path, report: dict[str, Any]) -> None:
     path.write_text(json.dumps(report, indent=2) + "\n")
 
 
-# --- inspect -------------------------------------------------------------------------------------
-
-
-def _endpoint(pack: Pack) -> Path:
-    return pack.run_dir("inspect.json")
-
-
-def _is_inspect(pack: Pack, pid: int) -> bool:
-    try:
-        command = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-    except OSError:
-        return False
-    return b"inspect" in command and pack.slug.encode() in command
-
-
-def _running(pack: Pack) -> dict[str, Any] | None:
-    """How to reach the inspect server. A killed command leaves its file behind, so its process has to exist too."""
-    endpoint = _read(_endpoint(pack))
-    return endpoint if endpoint and _is_inspect(pack, endpoint.get("pid", 0)) else None
-
-
-def stop_inspect(pack: Pack) -> None:
-    """Ends `just inspect` as Ctrl-C does, so the server saves and stops by itself."""
-    endpoint = _running(pack)
-    if endpoint is None:
-        raise SetupError(f"No inspect server is running for {pack.slug}.")
-    os.kill(endpoint["pid"], signal.SIGTERM)
-    deadline = time.monotonic() + 60
-    while _is_inspect(pack, endpoint["pid"]):
-        check(time.monotonic() < deadline, "The inspect server is still stopping after 60 s.")
-        time.sleep(0.25)
-    say("Stopped. Quest edits are kept for the next start.")
+# --- the inspect server --------------------------------------------------------------------------
 
 
 def inspect_mods(pack: Pack) -> list[Path]:
@@ -399,28 +367,6 @@ def install_inspect_server(
     install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
     session.sync(edits)
     return packops.configure(folder, mcp_port, session.questpack)
-
-
-def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False) -> int:
-    """Keeps a server with Packops and spark running until it is interrupted."""
-    mods = inspect_mods(pack)
-    export(pack)
-    folder, port, mcp_port = pack.run_dir("inspect"), free_port(), packops.inspect_port()
-    with locked(pack.run_dir(".inspect.lock")):
-        require_unused(folder)
-        listening = install_inspect_server(pack, port, mcp_port, mods, questpack, fresh_quests)
-        with Server(pack, folder, folder / "logs" / "inspect.log") as server:
-            server.wait_for(listening, 300, "Packops start")
-            server.wait_until_ready()
-            _endpoint(pack).write_text(json.dumps({"mcp_port": mcp_port, "game_port": port, "pid": os.getpid()}))
-            try:
-                say(f"Server at 127.0.0.1:{port}, Packops at http://127.0.0.1:{mcp_port}/mcp")
-                say(f"Try: bin/packops {pack.slug} packops_status. Stop with Ctrl-C, or: just inspect-stop {pack.slug}")
-                while server.process.poll() is None:
-                    time.sleep(0.5)
-            finally:
-                _endpoint(pack).unlink(missing_ok=True)
-            raise CheckFailed(f"The server stopped by itself. Log: {server.log}")
 
 
 def _client(pack: Pack) -> packops.Client:

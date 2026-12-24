@@ -72,13 +72,8 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
     profile.add_argument("--save-baseline", action="store_true")
 
-    for name in ("profile-compare", "inspect-stop", "quests-pull"):
+    for name in ("profile-compare", "quests-pull"):
         commands.add_parser(name).add_argument("slug")
-
-    inspect = commands.add_parser("inspect")
-    inspect.add_argument("slug")
-    inspect.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
-    inspect.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 
     install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
     install.add_argument("slug")
@@ -137,10 +132,6 @@ def _run(options: argparse.Namespace) -> int:
             perf.profile(Pack(options.slug), options.seconds, options.load, options.save_baseline)
         case "profile-compare":
             perf.compare(Pack(options.slug))
-        case "inspect":
-            return perf.inspect(Pack(options.slug), options.questpack, options.fresh_quests)
-        case "inspect-stop":
-            perf.stop_inspect(Pack(options.slug))
         case "prepare" if options.server:
             prepare.server(Pack(options.slug), options.questpack, options.fresh_quests)
         case "prepare":

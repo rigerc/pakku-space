@@ -30,7 +30,7 @@ grep -oE '"(boundless|embersquesting|ftb-quests)-[^"]*\.jar"' packs/<slug>/pakku
 | `ftb-quests-*` | Packops cannot edit FTB Quests yet. Say so and stop. Do not write its files by hand |
 | None | Say so and stop. Never add a quest mod without permission |
 
-Packops only runs on Minecraft 1.21.1 with NeoForge; `just inspect` refuses other packs. If the user
+Packops only runs on Minecraft 1.21.1 with NeoForge; `just prepare --server` refuses other packs. If the user
 asked for a mod the pack does not have, say so instead of switching.
 
 ## Approval gates
@@ -46,14 +46,12 @@ authorised a step in this conversation, do not ask again.
 
 ## 1. Connect
 
-Run this as a background task of your own tool, with the longest time limit it allows. Never use
-`nohup` or `&`.
-
 ```sh
-just inspect <slug>
+just prepare <slug> --server
 ```
 
-It is ready after about a minute, when this succeeds:
+Then start it with the `headlessmc` MCP tool `start_server {"name": "<slug>-server"}`, which answers when
+the world is loaded. Packops follows a few seconds later, so retry this for up to half a minute:
 
 ```sh
 bin/packops <slug> packops_status
@@ -64,18 +62,18 @@ Check `server_type: dedicated`, and that the quest mod is installed with a path 
 
 - **Memory:** a large pack needs about 12 GB. First check `free -g` and look for another server with
   `pgrep -af packtools`. Wait for it or tell the user; never stop a run you did not start.
-  `PACK_SERVER_MEMORY=6G just inspect <slug>` uses less.
-- **Edits of an earlier session** are kept, and the start says so. Look at them with
+  `PACK_SERVER_MEMORY=6G just prepare <slug> --server` uses less.
+- **Edits of an earlier session** are kept, and `just prepare` says so. Look at them with
   `just quests-pull <slug>` before you add more. `--fresh-quests` starts from the pack's quests and saves
   the old edits as a patch first. Ask the user before using it on work you do not recognise.
-- **Stop** with `just inspect-stop <slug>`, not by killing the task, so that the server saves.
+- **Stop** with `server_command stop`, then `wait_for exit`, so that the server saves.
 - "Packops's source is newer" is a warning. Mention it, and do not build Packops unasked.
 
 **Calling tools:** use the `packops` MCP tools if you have them, otherwise `bin/packops`. MCP calls do not
 name a pack: they reach whichever server has port 8766, which may be another pack's or another
 worktree's. So before your first write through MCP, and again after a restart, call `packops_status` and
 check that the quest path is in this checkout's `.run/<slug>/inspect/`. If it is not, or if
-`just inspect` warned that the port is in use, use `bin/packops`, which always finds the right server.
+`just prepare` warned that the port is in use, use `bin/packops`, which always finds the right server.
 
 ```sh
 bin/packops <slug>                          # list the tools
@@ -154,8 +152,9 @@ report the old ones without fixing them.
 Then compare with the brief: is every quest reachable, does a reward skip a stage, does the text match
 the task, do two quests sit on one spot?
 
-Nothing here shows the quest book. Layout, claiming and rewards stay **untested** until the user has
-looked in game. Say so.
+Nothing here shows the quest book. Offer to open the changed chapter in the game: join this server with a
+client, as in the `game-client` skill, and take a screenshot. That opens a window, so wait for a yes. What
+nobody looked at in game, such as layout, claiming and rewards, stays **untested**. Say so.
 
 ## 7. Deliver (gate B)
 
@@ -170,7 +169,7 @@ never writes to the pack.
 2. If it warns that the pack changed the same files, show the user both versions. Do not force the patch.
 3. Show the change set and get gate B.
 4. Run the `git apply --check ... && git apply ...` line that it printed, from the repository root.
-5. Run `just check <slug>`, then `just inspect-stop <slug>`.
+5. Run `just check <slug>`, then stop the server.
 
 To look at the quests in game, the user can run `just client <slug>`, or `just prism <slug>` for their
 own launcher. Both open windows, so run them only when asked. Never put Packops in a pack.

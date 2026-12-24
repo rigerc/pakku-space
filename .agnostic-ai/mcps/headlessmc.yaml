@@ -1,0 +1,16 @@
+name: headlessmc
+description: >-
+  Launches the packs that `just prepare <slug>` installed, and controls them: screens, clicks, chat,
+  screenshots, logs and the server console. Games end with the agent's session.
+type: stdio
+command: bin/hmc-mcp
+# Big packs take minutes to start, and launch_client waits for that. Codex has a field of its own.
+timeout: 900000
+tool_timeout_sec: 900
+# `just prepare` does the work of these tools, with the checks that belong to it. This covers Codex and Pi;
+# settings/minecraft-testing.yaml covers Claude Code and OpenCode.
+disabled_tools: [hmc, create_profile, delete_profile]
+toolExposure:
+  hmc: hidden
+  create_profile: hidden
+  delete_profile: hidden

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import socket
 from collections.abc import Callable
@@ -194,12 +193,6 @@ def test_busy_cpus() -> None:
     assert 0 <= busy_cpus(0.1) <= (os.cpu_count() or 1)
 
 
-def test_a_killed_inspect_command_leaves_no_server_to_ask(make_pack: Callable[..., Pack]) -> None:
-    pack = make_pack()
-    perf._endpoint(pack).parent.mkdir(parents=True)
-    # This process exists, but it is not `just inspect`.
-    perf._endpoint(pack).write_text(json.dumps({"mcp_port": 1, "game_port": 2, "pid": os.getpid()}))
+def test_without_a_running_game_there_is_no_packops_to_ask(make_pack: Callable[..., Pack]) -> None:
     with pytest.raises(SetupError, match="No game with Packops"):
-        perf.call_tool(pack, None, "{}")
-    with pytest.raises(SetupError, match="No inspect server"):
-        perf.stop_inspect(pack)
+        perf.call_tool(make_pack(), None, "{}")

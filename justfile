@@ -68,15 +68,7 @@ profile-compare slug:
 prepare slug *options:
     @python3 -m packtools prepare "$@"
 
-# Keep a server with Packops and spark running for bin/packops [--questpack ID] [--fresh-quests]
-inspect slug *options:
-    @python3 -m packtools inspect "$@"
-
-# Stop the inspect server from another terminal
-inspect-stop slug:
-    @python3 -m packtools inspect-stop "$@"
-
-# Save the quests edited on the inspect server as a patch for the pack
+# Save the quests edited on the server of `just prepare --server` as a patch for the pack
 quests-pull slug:
     @python3 -m packtools quests-pull "$@"
 
