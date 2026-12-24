@@ -6,14 +6,15 @@ import json
 import os
 import shlex
 import shutil
+import signal
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import questy
+from . import quests, questy
 from .build import export
-from .core import PERF, ROOT, CheckFailed, Pack, SetupError, check, file_hash, pinned_mod, say
+from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, file_hash, pinned_mod, say
 from .instance import install_server, locked
 from .process import Server, free_port
 
@@ -40,6 +41,11 @@ CHUNKS_KEPT = 64
 # A slowdown is reported when both are exceeded. These are first guesses: tune them on real packs.
 SLOWER_BY_PERCENT = 20.0
 SLOWER_BY_MS = 1.0
+
+# Questy leaves out the mods with the least time of their own, and lists 100 at most. Looking at the server thread
+# alone keeps the busy background threads from pushing out mods that slow down the tick.
+SERVER_THREAD = {"thread": "server", "top": 100}
+PER_TICK = "server_thread_inclusive_per_tick"
 
 
 class Load:
@@ -131,6 +137,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
             "minecraft": pack.mc_version,
             "loader": " ".join(pack.loader),
             "mods": sorted(project.name for project in pack.projects),
+            "mod_files": {project.name: _file_name(project) for project in pack.projects},
             "questy": questy.describe(jar),
             "spark": file_hash(spark, "sha256"),
             "seconds": seconds,
@@ -158,13 +165,25 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
             load.run(seconds)
             stopped = client.call("questy_spark_stop", timeout=300)
             report["analysis"] = stopped["analysis"]
+            report["server_analysis"] = client.call(
+                "questy_spark_analyze", timeout=300, file=stopped["file"], **SERVER_THREAD
+            )
             if baseline:
                 report["baseline_time"] = baseline["time"]
                 report["comparison"] = client.call(
-                    "questy_spark_compare", timeout=300, before="baseline.sparkprofile", after=stopped["file"]
+                    "questy_spark_compare",
+                    timeout=300,
+                    before="baseline.sparkprofile",
+                    after=stopped["file"],
+                    **SERVER_THREAD,
                 )
             report["world"] = client.call("questy_world_stats", timeout=60)
-            server.stop()
+            # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
+            stop_failure = None
+            try:
+                server.stop()
+            except CheckFailed as error:
+                stop_failure = error
         shutil.copyfile(saved / stopped["file"], results / f"{stamp}.sparkprofile")
 
     _write(results / f"{stamp}.json", report)
@@ -177,6 +196,13 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     if baseline:
         show_comparison(baseline, report)
     say(f"Report: {(results / f'{stamp}.json').relative_to(ROOT)}")
+    if stop_failure:
+        raise stop_failure
+
+
+def _file_name(project: Project) -> str:
+    """Stands for the version. The platforms can name the same version differently, so always take the same one."""
+    return min(project.files, key=lambda file: file["type"])["file_name"] if project.files else ""
 
 
 def _without_included(pack: Pack, mods: list[Path]) -> list[Path]:
@@ -196,33 +222,83 @@ def compare(pack: Pack) -> None:
 
 
 def show(report: dict[str, Any]) -> None:
-    ticks, measured = report["measured"]["ticks"], report["measured"]
+    measured = report["measured"]
+    ticks, gc = measured["ticks"], measured["gc"]
     say(
         f"[{report['pack']}] tick time: {ticks['mspt_avg']} ms average, {ticks['mspt_p95']} ms p95, "
-        f"{ticks['mspt_max']} ms worst. Peak memory: {measured['heap']['peak_mb']} MB."
+        f"{ticks['mspt_max']} ms worst. {ticks['ticks_over_50ms']} of {ticks['ticks']} ticks took over 50 ms."
     )
-    say("Most expensive mods (share of profiled time):")
-    for mod in report["analysis"]["mods"][:10]:
-        say(f"  {mod['self_pct']:6.2f} %  {mod['mod']}")
+    say(
+        f"Memory: {measured['heap']['peak_mb']} MB peak, {measured['allocation']['mb_per_s']} MB/s allocated. "
+        f"Garbage collection paused the game {gc['pauses']} times, {gc['pause_total_ms']} ms in total and "
+        f"{gc['longest_pause_ms']} ms at most. The server started in {report['start_seconds']} s."
+    )
+    say("Most expensive mods, in ms per server tick. The total includes the game's own work that runs inside a mod's")
+    say("code, so a high total with little of its own is a lead, not proof. Totals can overlap.")
+    say("   total     own")
+    profiled_ticks = report["server_analysis"]["meta"]["ticks"]
+    for mod in slowest_mods(report["server_analysis"])[:10]:
+        say(f"  {mod[PER_TICK]:6.2f}  {mod['server_thread_self'] / profiled_ticks:6.2f}  {mod['mod']}")
+
+
+def slowest_mods(analysis: dict[str, Any]) -> list[dict[str, Any]]:
+    """Without the game, the loader and Java: nearly everything runs inside them."""
+    mods = [mod for mod in analysis["mods"] if not mod.get("platform") and mod.get(PER_TICK)]
+    return sorted(mods, key=lambda mod: -mod[PER_TICK])
 
 
 def show_comparison(before: dict[str, Any], after: dict[str, Any]) -> None:
     say(f"\nCompared with the baseline from {before['time']} (version {before['version']}):")
     for warning in differences(before, after):
         say(f"  Warning: {warning}")
-    for key, label in (("mspt_avg", "average tick"), ("mspt_p95", "p95 tick"), ("mspt_max", "worst tick")):
-        old, new = before["measured"]["ticks"][key], after["measured"]["ticks"][key]
-        say(f"  {label:13} {old:8.2f} ms -> {new:8.2f} ms  ({_percent(old, new):+.0f} %)")
-    old, new = before["measured"]["heap"]["peak_mb"], after["measured"]["heap"]["peak_mb"]
-    say(f"  {'peak memory':13} {old:8} MB -> {new:8} MB  ({_percent(old, new):+.0f} %)")
+    for label, unit, path in (
+        ("average tick", "ms", ("measured", "ticks", "mspt_avg")),
+        ("p95 tick", "ms", ("measured", "ticks", "mspt_p95")),
+        ("worst tick", "ms", ("measured", "ticks", "mspt_max")),
+        ("over 50 ms", "ticks", ("measured", "ticks", "ticks_over_50ms")),
+        ("GC pauses", "ms", ("measured", "gc", "pause_total_ms")),
+        ("longest pause", "ms", ("measured", "gc", "longest_pause_ms")),
+        ("allocation", "MB/s", ("measured", "allocation", "mb_per_s")),
+        ("peak memory", "MB", ("measured", "heap", "peak_mb")),
+        ("server start", "s", ("start_seconds",)),
+    ):
+        old, new = _at(before, path), _at(after, path)
+        percent = f"  ({_percent(old, new):+.0f} %)" if old else ""
+        say(f"  {label:13} {old:9.6g} -> {new:9.6g} {unit}{percent}")
     # The comparison by mod was made during the run, against the baseline of that moment.
-    same_baseline = after.get("baseline_time") == before["time"]
-    changed = after["comparison"]["mods"] if same_baseline else []
-    if changed:
-        say("  Biggest changes by mod (percentage points of profiled time):")
-        for mod in sorted(changed, key=lambda m: -abs(m["self_pct_delta"]))[:8]:
-            say(f"    {mod['self_pct_delta']:+6.2f}  {mod['mod']}")
+    if after.get("baseline_time") == before["time"]:
+        changed = changed_mods(after)
+        if changed:
+            say("  Biggest changes by mod (total ms per server tick):")
+        for mod in changed[:8]:
+            say(f"    {mod['server_thread_per_tick_delta']:+6.2f}  {mod['mod']}")
+    for line in pack_changes(before, after):
+        say(f"  {line}")
     say("  Result: " + ("SLOWER than the baseline." if is_slower(before, after) else "no clear slowdown."))
+
+
+def changed_mods(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """The mods whose time per tick changed, largest change first. Smaller changes than this are noise."""
+    delta = "server_thread_per_tick_delta"
+    analyses = (report["analysis"], report.get("server_analysis", {"mods": []}))
+    platform = {mod["mod"] for analysis in analyses for mod in analysis["mods"] if mod.get("platform")}
+    mods = [m for m in report["comparison"]["mods"] if m["mod"] not in platform and abs(m.get(delta) or 0) >= 0.05]
+    return sorted(mods, key=lambda m: -abs(m[delta]))
+
+
+def pack_changes(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
+    """What was added to the pack, removed from it and updated since the baseline."""
+    old, new = set(before["mods"]), set(after["mods"])
+    lines = [
+        f"{label} since the baseline ({len(names)}): {', '.join(sorted(names))}"
+        for label, names in (("Added", new - old), ("Removed", old - new))
+        if names
+    ]
+    if "mod_files" not in before or "mod_files" not in after:
+        return [*lines, "Updated mods are unknown: one of the reports is from before versions were saved."]
+    was, now = before["mod_files"], after["mod_files"]
+    updated = [f"  {name}: {was[name]} -> {now[name]}" for name in sorted(old & new) if was[name] != now[name]]
+    return [*lines, f"Updated since the baseline ({len(updated)}):", *updated] if updated else lines
 
 
 def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
@@ -247,6 +323,13 @@ def is_slower(before: dict[str, Any], after: dict[str, Any]) -> bool:
     return new - old > SLOWER_BY_MS and _percent(old, new) > SLOWER_BY_PERCENT
 
 
+def _at(report: dict[str, Any], path: tuple[str, ...]) -> float:
+    value: Any = report
+    for key in path:
+        value = value[key]
+    return value
+
+
 def _percent(old: float, new: float) -> float:
     return 100.0 * (new - old) / old if old else 0.0
 
@@ -267,7 +350,34 @@ def _endpoint(pack: Pack) -> Path:
     return pack.run_dir("inspect.json")
 
 
-def inspect(pack: Pack) -> int:
+def _is_inspect(pack: Pack, pid: int) -> bool:
+    try:
+        command = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except OSError:
+        return False
+    return b"inspect" in command and pack.slug.encode() in command
+
+
+def _running(pack: Pack) -> dict[str, Any] | None:
+    """How to reach the inspect server. A killed command leaves its file behind, so its process has to exist too."""
+    endpoint = _read(_endpoint(pack))
+    return endpoint if endpoint and _is_inspect(pack, endpoint.get("pid", 0)) else None
+
+
+def stop_inspect(pack: Pack) -> None:
+    """Ends `just inspect` as Ctrl-C does, so the server saves and stops by itself."""
+    endpoint = _running(pack)
+    if endpoint is None:
+        raise SetupError(f"No inspect server is running for {pack.slug}.")
+    os.kill(endpoint["pid"], signal.SIGTERM)
+    deadline = time.monotonic() + 60
+    while _is_inspect(pack, endpoint["pid"]):
+        check(time.monotonic() < deadline, "The inspect server is still stopping after 60 s.")
+        time.sleep(0.25)
+    say("Stopped. Quest edits are kept for the next start.")
+
+
+def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False) -> int:
     """Keeps a server with Questy and spark running until it is interrupted."""
     if not questy.supports(pack):
         raise SetupError(f"Questy only supports Minecraft {' '.join(questy.SUPPORTED)}.")
@@ -276,15 +386,17 @@ def inspect(pack: Pack) -> int:
     folder, port, mcp_port = pack.run_dir("inspect"), free_port(), free_port()
     with locked(pack.run_dir(".inspect.lock")):
         mods = _without_included(pack, [mod for mod in (spark, jar) if mod])
-        install_server(pack, folder, port, {**WORLD, "max-tick-time": "60000"}, fresh=False, mods=mods)
-        listening = questy.configure(folder, mcp_port)
+        session, edits = quests.start(pack, questpack, fresh_quests)
+        install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
+        session.sync(edits)
+        listening = questy.configure(folder, mcp_port, session.questpack)
         with Server(pack, folder, folder / "logs" / "inspect.log") as server:
             server.wait_for(listening, 300, "Questy start")
             server.wait_until_ready()
-            _endpoint(pack).write_text(json.dumps({"mcp_port": mcp_port, "game_port": port}))
+            _endpoint(pack).write_text(json.dumps({"mcp_port": mcp_port, "game_port": port, "pid": os.getpid()}))
             try:
                 say(f"Server at 127.0.0.1:{port}, Questy at http://127.0.0.1:{mcp_port}/mcp")
-                say(f"Try: bin/questy {pack.slug} questy_status. Press Ctrl-C to stop.")
+                say(f"Try: bin/questy {pack.slug} questy_status. Stop with Ctrl-C, or: just inspect-stop {pack.slug}")
                 while server.process.poll() is None:
                     time.sleep(0.5)
             finally:
@@ -292,19 +404,39 @@ def inspect(pack: Pack) -> int:
             raise CheckFailed(f"The server stopped by itself. Log: {server.log}")
 
 
-def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:
-    """bin/questy: lists the tools, or calls one and prints its answer as JSON."""
-    endpoint = _read(_endpoint(pack))
+def _client(pack: Pack) -> questy.Client:
+    endpoint = _running(pack)
     if endpoint is None:
         raise SetupError(f"No server to ask. Start one with: just inspect {pack.slug}")
-    client = questy.Client(endpoint["mcp_port"])
+    return questy.Client(endpoint["mcp_port"])
+
+
+def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:
+    """bin/questy: lists the tools, or calls one and prints its answer as JSON."""
+    client = _client(pack)
     if tool is None:
         for item in client.tools():
             say(f"{item['name']}: {item.get('description', '')}")
         return
+    if arguments.startswith("@"):
+        file = Path(arguments[1:])
+        if not file.is_file():
+            raise SetupError(f"No file {file}.")
+        arguments = file.read_text()
     try:
         values = json.loads(arguments)
     except ValueError as error:
         raise SetupError(f"The arguments must be JSON, such as '{{\"seconds\": 30}}': {error}") from error
     check(isinstance(values, dict), "The arguments must be a JSON object.")
-    say(json.dumps(client.call(tool, timeout=660, **values), indent=2))
+    say(json.dumps(client.call(tool, timeout=660, **values), indent=2, ensure_ascii=False))
+
+
+def show_schema(pack: Pack, tool: str) -> None:
+    found = next((item for item in _client(pack).tools() if item["name"] == tool), None)
+    if found is None:
+        raise SetupError(f"Questy has no tool {tool} on this server. List them with: bin/questy {pack.slug}")
+    say(json.dumps(found, indent=2, ensure_ascii=False))
+
+
+def show_skill(pack: Pack, name: str) -> None:
+    say(_client(pack).skill(name))

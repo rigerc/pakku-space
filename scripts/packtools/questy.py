@@ -42,11 +42,13 @@ def describe(jar: Path) -> dict[str, str]:
     return {"file": jar.name, "sha256": file_hash(jar, "sha256")}
 
 
-def configure(folder: Path, port: int) -> str:
+def configure(folder: Path, port: int, questpack: str = "") -> str:
     """Writes Questy's config for this server. Returns the log line that says it is ready."""
     path = folder / "config" / "questy-common.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f'[mcp]\nenabled = true\nbind = "127.0.0.1"\nport = {port}\n')
+    path.write_text(
+        f'[mcp]\nenabled = true\nbind = "127.0.0.1"\nport = {port}\n\n[boundless]\npackId = "{questpack}"\n'
+    )
     return f"Questy MCP server listening at http://127.0.0.1:{port}/mcp"
 
 
@@ -77,6 +79,11 @@ class Client:
     def tools(self) -> list[dict[str, Any]]:
         return self.finish(self.start("tools/list", {}, 30), "tools/list")["tools"]
 
+    def skill(self, name: str) -> str:
+        """A guide for agents that the running Questy ships."""
+        result = self.finish(self.start("resources/read", {"uri": f"skill://{name}/SKILL.md"}, 30), "resources/read")
+        return "\n".join(part["text"] for part in result["contents"])
+
     def begin(self, tool: str, timeout: float = 120, **arguments: Any) -> http.client.HTTPConnection:
         return self.start("tools/call", {"name": tool, "arguments": arguments}, timeout)
 
@@ -84,7 +91,7 @@ class Client:
         result = self.finish(connection, tool)
         content = result.get("structuredContent") or {}
         failed = result.get("isError") or content.get("success") is False
-        check(not failed, f"{tool} failed: {json.dumps(content or result)[:2000]}")
+        check(not failed, f"{tool} failed: {json.dumps(content or result, indent=2, ensure_ascii=False)}")
         return content.get("data", content)
 
     def call(self, tool: str, timeout: float = 120, **arguments: Any) -> dict[str, Any]:

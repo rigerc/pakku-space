@@ -66,7 +66,9 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
-| `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
+| `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>`, or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
+| `just inspect-stop <slug>` | Stop that server |
+| `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
 | `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
 

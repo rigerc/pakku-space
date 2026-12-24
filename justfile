@@ -64,9 +64,17 @@ profile slug *options:
 profile-compare slug:
     @python3 -m packtools profile-compare "$@"
 
-# Keep a server with Questy and spark running for bin/questy
-inspect slug:
+# Keep a server with Questy and spark running for bin/questy [--questpack ID] [--fresh-quests]
+inspect slug *options:
     @python3 -m packtools inspect "$@"
+
+# Stop the inspect server from another terminal
+inspect-stop slug:
+    @python3 -m packtools inspect-stop "$@"
+
+# Save the quests edited on the inspect server as a patch for the pack
+quests-pull slug:
+    @python3 -m packtools quests-pull "$@"
 
 # Write a public player page for a pack [--output PATH] [--refresh-meta] [--refresh-names]
 site slug *options:

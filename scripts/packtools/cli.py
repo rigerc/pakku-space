@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, clients, importer, levels, perf, prism, process, site_pages
+from . import build, clients, importer, levels, perf, prism, process, quests, site_pages
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -72,13 +72,20 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
     profile.add_argument("--save-baseline", action="store_true")
 
-    for name in ("profile-compare", "inspect"):
+    for name in ("profile-compare", "inspect-stop", "quests-pull"):
         commands.add_parser(name).add_argument("slug")
+
+    inspect = commands.add_parser("inspect")
+    inspect.add_argument("slug")
+    inspect.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
+    inspect.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 
     questy = commands.add_parser("questy")
     questy.add_argument("slug")
     questy.add_argument("tool", nargs="?")
-    questy.add_argument("arguments", nargs="?", default="{}")
+    questy.add_argument("arguments", nargs="?", default="{}", help="JSON, or @file.json")
+    questy.add_argument("--schema", metavar="TOOL", help="show a tool's arguments")
+    questy.add_argument("--skill", metavar="NAME", help="show a guide that Questy ships")
 
     page = commands.add_parser("site", help="write a public page for players")
     page.add_argument("slug")
@@ -124,7 +131,15 @@ def _run(options: argparse.Namespace) -> int:
         case "profile-compare":
             perf.compare(Pack(options.slug))
         case "inspect":
-            return perf.inspect(Pack(options.slug))
+            return perf.inspect(Pack(options.slug), options.questpack, options.fresh_quests)
+        case "inspect-stop":
+            perf.stop_inspect(Pack(options.slug))
+        case "quests-pull":
+            quests.pull(Pack(options.slug))
+        case "questy" if options.schema:
+            perf.show_schema(Pack(options.slug), options.schema)
+        case "questy" if options.skill:
+            perf.show_skill(Pack(options.slug), options.skill)
         case "questy":
             perf.call_tool(Pack(options.slug), options.tool, options.arguments)
         case "site":
