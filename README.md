@@ -66,7 +66,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
 | `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window |
-| `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's |
+| `just profile <slug> --world <folder>` | Measure a copy of a world you played, around the place where you left it. Also with `--client` |
+| `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's, `--world <folder>` for a played world's |
 | `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops |
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
@@ -82,6 +83,8 @@ Only one client runs at a time: `just test`, `just client`, `just prism-launch`,
 These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 
 The client profile builds the same world with the same mobs each time, and stands still in it with V-Sync and the FPS limit off. Keep its window visible and leave the computer alone while it runs. The window's size changes the FPS, so runs in different sizes are not compared. A screenshot next to the report shows what was measured.
+
+Without `--world`, the terrain is Minecraft's normal one, always from the same seed. With it, nothing is added: the server only keeps the 15 by 15 chunks around your place running, and the client stands where you left. Close the world first; the original is never changed. Without a player on it, the server grows no crops and spawns no mobs. Each world has its own baseline, and the comparison warns if you played it since.
 
 Profiling adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. There are no times per mod.
 

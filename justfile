@@ -56,11 +56,13 @@ test slug *options:
 test-all:
     @python3 -m packtools test-all
 
-# Profile a pack's server, or its client in a window [--client] [--save-baseline] [--seconds 60] [--load 1]
+# Profile a pack's server, or its client in a window [--client] [--save-baseline] [--seconds 60] [--load 1 | --world FOLDER]
+[no-cd]
 profile slug *options:
     @python3 -m packtools profile "$@"
 
-# Show what changed since the baseline [--client]
+# Show what changed since the baseline [--client] [--world FOLDER]
+[no-cd]
 profile-compare slug *options:
     @python3 -m packtools profile-compare "$@"
 

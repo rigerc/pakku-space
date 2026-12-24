@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import packops, quests
+from . import packops, quests, worlds
 from .build import export
 from .clients import game_in
 from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, say
@@ -38,6 +38,9 @@ MOBS_PER_LOAD = 100
 WARM_UP = 20
 NEW_CHUNK_EVERY = 0.2
 CHUNKS_KEPT = 64
+
+# Around the player's place in a played world: 15 by 15 chunks. One `forceload add` takes 256 at most.
+PLAYED_CHUNKS = 7
 
 # A slowdown is reported when both are exceeded. These are first guesses: tune them on real packs.
 SLOWER_BY_PERCENT = 20.0
@@ -91,6 +94,23 @@ class Load:
                 self.chunks += 1
 
 
+class PlayedLoad:
+    """Only what the player left behind in this world: its chunks tick, and nothing is added."""
+
+    def __init__(self, server: Server, world: worlds.PlayedWorld) -> None:
+        self.server = server
+        self.world = world
+
+    def prepare(self) -> None:
+        x, z, distance = self.world.x, self.world.z, PLAYED_CHUNKS * 16
+        inside = f"execute in {self.world.dimension} run"
+        self.server.send(f"{inside} forceload add {x - distance} {z - distance} {x + distance} {z + distance}")
+        self.server.run(f"{inside} forceload query {x} {z}", "is marked for force loading", 300)
+
+    def run(self, seconds: float) -> None:
+        time.sleep(seconds)
+
+
 def new_chunk(number: int) -> str:
     """Block coordinates of a chunk in a strip of eight chunks wide, away from the mobs."""
     column, row = divmod(number, 8)
@@ -111,23 +131,33 @@ def busy_cpus(seconds: float = 2.0) -> float:
     return round((os.cpu_count() or 1) * (1 - (later_idle - idle) / passed), 1)
 
 
-def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
+def results_folder(pack: Pack, client: bool, world: Path | None) -> Path:
+    """Each played world has results and a baseline of its own."""
+    folder = PERF / pack.slug / "client" if client else PERF / pack.slug
+    return folder / "worlds" / worlds.folder_name(world) if world else folder
+
+
+def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None) -> None:
     """Profiles the server, without any extra mod. A slowdown is reported but does not fail the command."""
+    played = worlds.read(world) if world else None
     export(pack)
-    results = PERF / pack.slug
+    results = results_folder(pack, False, world)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder = pack.run_dir("profile")
     with locked(pack.run_dir(".profile.lock")):
-        install_server(pack, folder, free_port(), WORLD, fresh=True)
+        install_server(pack, folder, free_port(), {**WORLD, "level-name": "world"}, fresh=True)
+        if played:
+            worlds.copy(played, folder / "world")
+            say(f"[{pack.slug}] measuring around {played.x} {played.z} in {played.dimension}, where the player left.")
         jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
         write_options(folder / SERVER_FILE, [*jvm, GC_OPTION])
-        report: dict[str, Any] = {**describe(pack, seconds, factor), "time": stamp, "jvm": jvm}
+        report: dict[str, Any] = {**describe(pack, seconds, factor, played), "time": stamp, "jvm": jvm}
         say(f"[{pack.slug}] starting the server...")
         started = time.monotonic()
         with Server(pack, folder, results / f"{stamp}.log") as server:
             server.wait_until_ready()
             report["start_seconds"] = round(time.monotonic() - started, 1)
-            load = Load(server, factor)
+            load = PlayedLoad(server, played) if played else Load(server, factor)
             load.prepare()
             say(f"[{pack.slug}] warming up for {WARM_UP} s, then measuring for {seconds} s...")
             load.run(WARM_UP)
@@ -235,7 +265,7 @@ def compared(results: Path, command: str) -> tuple[dict[str, Any], dict[str, Any
     return baseline, latest
 
 
-def describe(pack: Pack, seconds: int, factor: int) -> dict[str, Any]:
+def describe(pack: Pack, seconds: int, factor: int, world: worlds.PlayedWorld | None) -> dict[str, Any]:
     """What a run was made with, to compare it with another one."""
     return {
         "format": FORMAT,
@@ -247,6 +277,7 @@ def describe(pack: Pack, seconds: int, factor: int) -> dict[str, Any]:
         "mod_files": {project.name: _file_name(project) for project in pack.projects},
         "seconds": seconds,
         "load": factor,
+        "world": world.describe() if world else None,
         "busy_cpus_before": busy_cpus(),
     }
 
@@ -256,8 +287,12 @@ def _file_name(project: Project) -> str:
     return min(project.files, key=lambda file: file["type"])["file_name"] if project.files else ""
 
 
-def compare(pack: Pack) -> None:
-    show_comparison(*compared(PERF / pack.slug, f"just profile {pack.slug}"))
+def compare(pack: Pack, world: Path | None = None) -> None:
+    show_comparison(*compared(results_folder(pack, False, world), f"just profile {pack.slug}{world_option(world)}"))
+
+
+def world_option(world: Path | None) -> str:
+    return f" --world {shlex.quote(str(world))}" if world else ""
 
 
 def show(report: dict[str, Any]) -> None:
@@ -332,6 +367,9 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     for key, label in (("loader", "the loader"), ("load", "the load"), ("seconds", "the duration")):
         if before[key] != after[key]:
             found.append(f"{label} is not the same in both runs.")
+    # Reports from before --world do not have it.
+    if before.get("world") != after.get("world"):
+        found.append("the world was played or replaced since the baseline, so it may hold more or less than before.")
     if before["jvm"] != after["jvm"]:
         found.append(f"the Java options changed from '{shlex.join(before['jvm'])}' to '{shlex.join(after['jvm'])}'.")
     cpus = os.cpu_count() or 1

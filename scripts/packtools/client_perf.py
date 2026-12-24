@@ -18,10 +18,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import packops, perf, prepare
+from . import packops, perf, prepare, worlds
 from .build import export
 from .clients import require_no_client, require_unused
-from .core import PERF, ROOT, CheckFailed, Pack, check, say
+from .core import ROOT, CheckFailed, Pack, check, say
 from .instance import install_client, install_server, locked, remove_broken_version
 from .jvm import CLIENT_FILE, CLIENT_MEMORY, read_options, require_free_memory, write_options
 from .levels import require_display, write_client_options
@@ -46,8 +46,9 @@ SLOWER_BY_PERCENT = 15.0
 LIMITED_WITHIN = 2
 
 
-def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
+def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None) -> None:
     """Profiles the client. A slowdown is reported but does not fail the command."""
+    played = worlds.read(world) if world else None
     jar = packops.jar_for(pack)
     require_display()
     prepare.require_login()
@@ -56,7 +57,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     require_no_client()
     require_free_memory(jvm)
 
-    results = PERF / pack.slug / "client"
+    results = perf.results_folder(pack, True, world)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder, name = pack.run_dir("profile-client"), f"{pack.slug}-profile"
     log = folder / "logs" / "latest.log"
@@ -64,10 +65,14 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     with locked(pack.run_dir(".profile.lock")):
         require_unused(folder)
         export(pack)
-        say(f"[{pack.slug}] building the world...")
-        world = build_world(pack, factor)
-        install_client(pack, folder, fresh=True, mods=[jar])
-        shutil.move(world, folder / "saves" / SAVE)
+        if played:
+            install_client(pack, folder, fresh=True, mods=[jar])
+            worlds.copy(played, folder / "saves" / SAVE)
+        else:
+            say(f"[{pack.slug}] building the world...")
+            built = build_world(pack, factor)
+            install_client(pack, folder, fresh=True, mods=[jar])
+            shutil.move(built, folder / "saves" / SAVE)
         write_client_options(folder, OPTIONS)
         write_options(folder / CLIENT_FILE, [*jvm, perf.GC_OPTION])
         port = free_port()
@@ -76,7 +81,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
         prepare.register(pack, "profile", name, folder)
 
         report: dict[str, Any] = {
-            **perf.describe(pack, seconds, factor),
+            **perf.describe(pack, seconds, factor, played),
             "packops": packops.describe(jar),
             "time": stamp,
             "jvm": jvm,
@@ -102,6 +107,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
             memory_log = perf.MemoryLog(folder)
             samples = [read_state(session, game) for _ in every_second(seconds)]
             report["memory"] = memory_log.summary()
+            require_no_screen(samples)
             report["fps"] = [state["metrics"]["client.fps"] for state in samples]
             ticks = [state["metrics"]["server.integrated"]["mspt"] for state in samples]
             report["ticks"] = {"average": round(statistics.mean(ticks), 2), "worst": round(max(ticks), 2)}
@@ -116,8 +122,9 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     say(f"The scene: {picture.relative_to(ROOT)}")
 
 
-def compare(pack: Pack) -> None:
-    show_comparison(*perf.compared(PERF / pack.slug / "client", f"just profile {pack.slug} --client"))
+def compare(pack: Pack, world: Path | None = None) -> None:
+    command = f"just profile {pack.slug} --client{perf.world_option(world)}"
+    show_comparison(*perf.compared(perf.results_folder(pack, True, world), command))
 
 
 # --- the scene -----------------------------------------------------------------------------------
@@ -210,6 +217,12 @@ def wait_for_world(state: Callable[[], dict[str, Any]]) -> None:
 
 def read_state(session: Session, game: str) -> dict[str, Any]:
     return json.loads(session.call("get_state", instance=game))
+
+
+def require_no_screen(samples: list[dict[str, Any]]) -> None:
+    """In a played world the player can die, for example."""
+    screens = sorted({state["screen"] for state in samples if state["screen"]})
+    check(not screens, f"The game showed {', '.join(screens)} while measuring, so the result would be wrong.")
 
 
 def every_second(seconds: int) -> Iterator[int]:

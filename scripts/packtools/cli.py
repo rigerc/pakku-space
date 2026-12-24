@@ -72,10 +72,12 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
     profile.add_argument("--save-baseline", action="store_true")
     profile.add_argument("--client", action="store_true", help="the game client instead of the server")
+    profile.add_argument("--world", type=Path, metavar="FOLDER", help="a copy of this played world, as it is")
 
     comparison = commands.add_parser("profile-compare")
     comparison.add_argument("slug")
     comparison.add_argument("--client", action="store_true", help="the client's results")
+    comparison.add_argument("--world", type=Path, metavar="FOLDER", help="the results of this played world")
 
     commands.add_parser("quests-pull").add_argument("slug")
 
@@ -133,10 +135,12 @@ def _run(options: argparse.Namespace) -> int:
         case "profile":
             if not 5 <= options.seconds <= 300 or options.load < 1:
                 raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
+            if options.world and options.load != 1:
+                raise SetupError("--load does not go with --world: nothing is added to a played world.")
             run = client_perf.profile if options.client else perf.profile
-            run(Pack(options.slug), options.seconds, options.load, options.save_baseline)
+            run(Pack(options.slug), options.seconds, options.load, options.save_baseline, options.world)
         case "profile-compare":
-            (client_perf if options.client else perf).compare(Pack(options.slug))
+            (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
         case "prepare" if options.server:
             prepare.server(Pack(options.slug), options.questpack, options.fresh_quests)
         case "prepare":

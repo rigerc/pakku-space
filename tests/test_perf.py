@@ -57,6 +57,15 @@ def test_a_busy_computer_is_pointed_out() -> None:
     assert "busy before the latest run" in warning
 
 
+def test_a_world_that_was_played_in_between_is_pointed_out() -> None:
+    before = report(1, world={"folder": "/w", "played": 1})
+    assert differences(before, before) == []
+    (warning,) = differences(before, report(1, world={"folder": "/w", "played": 2}))
+    assert "played or replaced since the baseline" in warning
+    # Reports from before --world.
+    assert differences(report(1), report(1, world=None)) == []
+
+
 def test_tick_times() -> None:
     """The answers of a real 1.21.1 server, once with a decimal comma."""
     answers = """\
