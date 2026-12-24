@@ -1,7 +1,8 @@
 name: packops
 description: >-
-  Quest, recipe and scan tools of the Packops mod, on the disposable server
-  that `just prepare <slug> --server` installs. Only reachable while that server runs.
+  Tools of the Packops mod in a disposable game. Quests, recipes and scans: on the server that
+  `just prepare <slug> --server` installs. Keybinds: only on the client of `just prepare <slug> --packops`.
+  Only reachable while that game runs.
 type: http
 # The same port as INSPECT_PORT in scripts/packtools/packops.py.
 url: http://127.0.0.1:8766/mcp

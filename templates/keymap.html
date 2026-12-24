@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{{title}}: planned keys</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#fff, #0a1a4a);
+  --board: light-dark(#e6ecfb, #071338);
+  --cap: light-dark(#fff, #14286a);
+  --ink: light-dark(#0a1a4a, #fff);
+  --soft: light-dark(#41507f, #c9d4f5);
+  --rule: light-dark(#d3dcf3, #27407f);
+  --clash: light-dark(#c0182b, #ff8a8f);
+  --clash-cap: light-dark(#ffdfe1, #6b1530);
+  --hidden: light-dark(#8a4b00, #ffc46b);
+  --hidden-cap: light-dark(#ffe9c7, #59400f);
+  --changed: light-dark(#0b57c4, #8cc0ff);
+  --changed-cap: light-dark(#d3e5ff, #17479b);
+  --shared: light-dark(#0b6b4f, #7fe0bd);
+  --shared-cap: light-dark(#d3f3e6, #0f4f4c);
+  --u: clamp(40px, calc((100vw - 225px) / 23), 54px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 500 1rem/1.4 Cabin, "Gill Sans", "Trebuchet MS", system-ui, sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 24px 32px 80px; }
+h1 { font-size: 2rem; line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.5rem; line-height: 1.1; margin: 48px 0 8px; }
+h3 { font-size: 1.125rem; margin: 0; }
+p { margin: 0 0 8px; max-width: 75ch; }
+.soft { color: var(--soft); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin: 24px 0 12px; }
+.switch { display: inline-flex; background: var(--board); border-radius: 22px; padding: 4px; }
+.switch button { border: 0; background: none; min-height: 36px; padding: 0 16px; border-radius: 18px; cursor: pointer; font-weight: 600; }
+.switch button[aria-pressed=true] { background: var(--ink); color: var(--ground); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 7px; font-size: .9375rem; }
+.legend i { width: 24px; height: 24px; border: 1px solid var(--soft); border-radius: 6px; display: grid; place-items: center; font-style: normal; font-weight: 700; }
+
+.scroll { overflow-x: auto; background: var(--board); border-radius: 14px; }
+.board { display: flex; gap: calc(var(--u) * .4); padding: 16px; width: max-content; margin: 0 auto; }
+.block { display: flex; flex-direction: column; gap: 5px; }
+.block > div { display: flex; gap: 5px; height: var(--u); }
+.block > div:first-child { margin-bottom: 8px; }
+.gap { flex: none; width: calc(var(--w) * (var(--u) + 5px) - 5px); }
+.key { position: relative; display: flex; align-items: flex-start; flex: none; width: calc(var(--w, 1) * (var(--u) + 5px) - 5px); height: var(--u); padding: 4px 6px; border: 1px solid var(--rule); border-radius: 8px; background: var(--cap); text-align: left; cursor: pointer; font-weight: 700; font-size: .875rem; line-height: 1.1; overflow: hidden; }
+.key.tall { height: calc(var(--u) * 2 + 5px); }
+.key:hover { border-color: var(--ink); }
+.key[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 1; }
+.key .n { position: absolute; right: 6px; bottom: 4px; font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.key .s { position: absolute; left: 6px; bottom: 4px; }
+.used { background: var(--cap); }
+.key.free, .legend .free { background: none; border-style: dashed; color: var(--soft); font-weight: 500; }
+.held { background: var(--ink); color: var(--ground); }
+.clash { background: var(--clash-cap); border-color: var(--clash); }
+.hidden { background: var(--hidden-cap); border-color: var(--hidden); }
+.changed { background: var(--changed-cap); border-color: var(--changed); }
+.shared { background: var(--shared-cap); border-color: var(--shared); }
+.clash .s, .t-clash { color: var(--clash); } .hidden .s, .t-hidden { color: var(--hidden); }
+.changed .s, .t-changed { color: var(--changed); } .shared .s, .t-shared { color: var(--shared); }
+.others { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 0 16px 16px; }
+.others .key { width: auto; min-width: var(--u); padding-right: 28px; }
+
+#detail { min-height: 220px; margin-top: 20px; }
+#detail h3 { margin: 14px 0 4px; }
+#detail ul { margin: 0; padding: 0; list-style: none; }
+#detail li { padding: 7px 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.where { font-weight: 700; }
+.mark { font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 7px 14px 7px 0; border-top: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+thead th { position: sticky; top: 0; background: var(--ground); border-top: 0; color: var(--soft); font-size: .9375rem; z-index: 1; }
+.go { border: 1px solid var(--rule); border-radius: 7px; background: var(--cap); color: inherit; padding: 1px 9px; cursor: pointer; font-weight: 700; text-align: left; }
+.go:hover { border-color: var(--ink); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.filters label { display: grid; gap: 3px; font-size: .9375rem; font-weight: 600; }
+.filters input, .filters select { height: 44px; border: 0; border-radius: 22px; padding: 0 18px; background: var(--board); font-size: 1rem; max-width: 100%; }
+@media (max-width: 700px) { main { padding: 16px 16px 60px; } }
+@media print { .bar, .filters, #all, #all-title, #detail { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="summary"></p>
+  <p id="origin" class="soft"></p>
+  <noscript><p>This page needs JavaScript, which its file contains. It loads nothing from the internet.</p></noscript>
+
+  <div class="bar">
+    <div class="switch" id="time" role="group" aria-label="Which keys"></div>
+    <div class="switch" id="layer" role="group" aria-label="Modifier"></div>
+  </div>
+  <div class="scroll"><div class="board" id="board"></div><div class="others" id="others"></div></div>
+  <ul class="legend" id="legend"></ul>
+  <section id="detail" aria-live="polite"></section>
+
+  <h2 id="changes-title"></h2>
+  <div id="changes"></div>
+
+  <h2 id="all-title">All actions</h2>
+  <div class="filters">
+    <label>Search<input id="search" type="search" placeholder="Action, mod or key"></label>
+    <label>Mod<select id="mod"></select></label>
+    <label>Show<select id="show"></select></label>
+  </div>
+  <p id="found" class="soft" aria-live="polite"></p>
+  <div id="all"></div>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const UNBOUND = "key.keyboard.unknown";
+const LAYERS = [["NONE", "Plain"], ["CONTROL", "Ctrl"], ["SHIFT", "Shift"], ["ALT", "Alt"]];
+const STATES = {
+  clash: ["!", "Clash: two mods act at once"],
+  hidden: ["?", "Read by the game or a mod itself"],
+  changed: ["→", "Changed"],
+  shared: ["=", "Shared, accepted as harmless"],
+  used: ["", "In use"],
+  free: ["", "Free"],
+};
+
+// Rows of [key, width]. A number alone is a gap. US positions, because Minecraft names keys by those.
+const K = (names) => names.split(" ").map((name) => [name, 1]);
+const BLOCKS = [
+  [
+    [["escape", 1], 1, ...K("f1 f2 f3 f4"), .5, ...K("f5 f6 f7 f8"), .5, ...K("f9 f10 f11 f12")],
+    [...K("grave.accent 1 2 3 4 5 6 7 8 9 0 minus equal"), ["backspace", 2]],
+    [["tab", 1.5], ...K("q w e r t y u i o p left.bracket right.bracket"), ["backslash", 1.5]],
+    [["caps.lock", 1.75], ...K("a s d f g h j k l semicolon apostrophe"), ["enter", 2.25]],
+    [["left.shift", 2.25], ...K("z x c v b n m comma period slash"), ["right.shift", 2.75]],
+    [["left.control", 1.25], ["left.win", 1.25], ["left.alt", 1.25], ["space", 6.25], ["right.alt", 1.25],
+      ["right.win", 1.25], ["menu", 1.25], ["right.control", 1.25]],
+  ],
+  [
+    K("print.screen scroll.lock pause"), K("insert home page.up"), K("delete end page.down"), [3],
+    [1, ["up", 1], 1], K("left down right"),
+  ],
+  [
+    [4], K("num.lock keypad.divide keypad.multiply keypad.subtract"),
+    [...K("keypad.7 keypad.8 keypad.9"), ["keypad.add", 1, "tall"]], K("keypad.4 keypad.5 keypad.6"),
+    [...K("keypad.1 keypad.2 keypad.3"), ["keypad.enter", 1, "tall"]], [["keypad.0", 2], ["keypad.decimal", 1]],
+  ],
+];
+const MOUSE = ["left", "middle", "right", "4", "5", "6", "7", "8"].map((name) => "key.mouse." + name);
+const SHORT = {
+  "escape": "Esc", "grave.accent": "`", "minus": "-", "equal": "=", "backspace": "Backspace", "left.bracket": "[",
+  "right.bracket": "]", "backslash": "\\", "caps.lock": "Caps", "semicolon": ";", "apostrophe": "'", "comma": ",",
+  "period": ".", "slash": "/", "left.shift": "Shift", "right.shift": "Shift", "left.control": "Ctrl",
+  "right.control": "Ctrl", "left.alt": "Alt", "right.alt": "Alt", "left.win": "Win", "right.win": "Win",
+  "print.screen": "PrtSc", "scroll.lock": "ScrLk", "insert": "Ins", "delete": "Del", "page.up": "PgUp",
+  "page.down": "PgDn", "up": "↑", "down": "↓", "left": "←", "right": "→", "num.lock": "Num",
+  "keypad.divide": "/", "keypad.multiply": "*", "keypad.subtract": "-", "keypad.add": "+", "keypad.enter": "Enter",
+  "keypad.decimal": ".",
+};
+const HELD = { CONTROL: ["left.control", "right.control"], SHIFT: ["left.shift", "right.shift"], ALT: ["left.alt", "right.alt"] };
+
+const byId = (id) => document.getElementById(id);
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === "class") node.className = value;
+    else if (name === "click") node.addEventListener("click", value);
+    else if (name === "width") node.style.setProperty("--w", value);
+    else node.setAttribute(name, value);
+  }
+  // Strings become text, never HTML: names come from mods.
+  node.append(...children.filter((child) => child !== null && child !== ""));
+  return node;
+}
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const at = (chord) => chord.modifier + " " + chord.key;
+const same = (a, b) => at(a) === at(b);
+
+function short(key) {
+  const name = key.replace(/^key\.(keyboard|mouse)\./, "");
+  if (key.startsWith("key.mouse.")) return { left: "Left", middle: "Middle", right: "Right" }[name] || "Mouse " + name;
+  const label = data.labels[key];
+  if (label && label.length <= 2 && !SHORT[name]?.match(/^\w{2,}|[←-↓]/)) return label;
+  return SHORT[name] || name.replace(/^keypad\./, "").replaceAll(".", " ").replace(/^./, (c) => c.toUpperCase());
+}
+function long(key) {
+  if (key === UNBOUND) return "Unbound";
+  if (data.labels[key]) return data.labels[key];
+  if (key.startsWith("key.mouse.")) return short(key) + (/\d/.test(key) ? "" : " mouse button");
+  if (key.startsWith("key.keyboard.keypad.")) return "Keypad " + short(key);
+  const side = /^key\.keyboard\.(left|right)\../.exec(key);
+  return side && !key.endsWith("bracket") ? (side[1] === "left" ? "Left " : "Right ") + short(key) : short(key);
+}
+function chordName(chord) {
+  if (chord.key === UNBOUND) return "Unbound";
+  const layer = LAYERS.find(([id]) => id === chord.modifier);
+  return chord.modifier === "NONE" ? long(chord.key) : `${layer ? layer[1] : chord.modifier} + ${long(chord.key)}`;
+}
+
+const actions = new Map(data.actions.map((action) => [action.id, action]));
+const view = { time: "now", layer: "NONE", key: "" };
+
+// What sits on each key, for the keys of now and those of before.
+const maps = {};
+for (const time of ["now", "old"]) {
+  const chords = new Map();
+  const add = (chord, field, value) => {
+    if (!chords.has(at(chord))) chords.set(at(chord), { chord, actions: [], hidden: [], clash: false, shares: [] });
+    const entry = chords.get(at(chord));
+    if (field === "clash") entry.clash = true;
+    else entry[field].push(value);
+  };
+  for (const action of data.actions) if (action[time].key !== UNBOUND) add(action[time], "actions", action);
+  for (const hidden of data.hidden) add(hidden, "hidden", hidden.by);
+  if (time === "now") {
+    for (const chord of data.clashes) add(chord, "clash");
+    for (const share of data.shares) add(share.chord, "shares", share);
+  } else {
+    for (const chord of data.solved) add(chord, "clash");
+    // A clash of now was there before too when its actions already shared that key.
+    for (const chord of data.clashes) {
+      if (data.actions.filter((a) => a.clash && same(a.now, chord) && same(a.old, chord)).length > 1) add(chord, "clash");
+    }
+    for (const share of data.shares) {
+      if (same(actions.get(share.a).old, actions.get(share.b).old)) add(actions.get(share.a).old, "shares", share);
+    }
+  }
+  maps[time] = chords;
+}
+const entryOf = (key, modifier, time = view.time) => maps[time].get(modifier + " " + key);
+function stateOf(entry) {
+  if (!entry) return "free";
+  if (entry.clash) return "clash";
+  if (entry.hidden.length) return "hidden";
+  if (entry.actions.some((action) => action.change)) return "changed";
+  if (entry.shares.length) return "shared";
+  return entry.actions.length ? "used" : "free";
+}
+
+function keyButton(key, width = 1, extra = "") {
+  const entry = entryOf(key, view.layer);
+  const state = stateOf(entry);
+  const count = entry ? entry.actions.length : 0;
+  const held = HELD[view.layer]?.some((name) => key === "key.keyboard." + name) && !count;
+  const label = `${long(key)}, ${held ? "held" : plural(count, "action")}, ${STATES[state][1]}`;
+  return el("button", {
+    type: "button", width, "data-key": key, title: label, "aria-label": label, "aria-pressed": String(view.key === key),
+    class: `key ${held ? "held" : state} ${extra}`, click: () => select(key),
+  }, short(key), el("span", { class: "s", "aria-hidden": "true" }, held ? "" : STATES[state][0]),
+  el("span", { class: "n", "aria-hidden": "true" }, count ? String(count) : ""));
+}
+
+function drawBoard() {
+  const drawn = new Set(MOUSE);
+  byId("board").replaceChildren(...BLOCKS.map((rows) => el("div", { class: "block" }, ...rows.map((row) =>
+    el("div", {}, ...row.map((cell) => {
+      if (typeof cell === "number") return el("span", { class: "gap", width: cell });
+      const key = "key.keyboard." + cell[0];
+      drawn.add(key);
+      return keyButton(key, cell[1], cell[2]);
+    }))))));
+  // Every key in the data has a place, also those that this keyboard does not have.
+  const rest = [...new Set([...maps.now.values(), ...maps.old.values()].map((entry) => entry.chord.key))];
+  byId("others").replaceChildren(el("span", { class: "soft" }, "Mouse"), ...MOUSE.map((key) => keyButton(key)),
+    ...rest.filter((key) => !drawn.has(key)).sort().map((key) => keyButton(key)));
+}
+
+function drawSwitch(id, choices, field) {
+  byId(id).replaceChildren(...choices.map(([value, label]) => el("button", {
+    type: "button", "aria-pressed": String(view[field] === value), click: () => { view[field] = value; draw(); byId(id).querySelector("[aria-pressed=true]").focus(); },
+  }, label)));
+}
+
+function marks(action) {
+  const out = [];
+  if (action.clash && view.time === "now") out.push(el("span", { class: "mark t-clash" }, "! Clash"));
+  if (action.own_clash && view.time === "now") out.push(el("span", { class: "soft" }, "Shared within its own mod"));
+  if (action.change) {
+    const text = view.time === "now" ? `→ Was ${chordName(action.old)}` : `→ Goes to ${chordName(action.now)}`;
+    out.push(el("span", { class: "mark t-changed" }, text));
+  }
+  return out;
+}
+
+// One reason often covers many pairs, so each is said once, with all its actions.
+function sharesOf(entry) {
+  const reasons = new Map();
+  for (const share of entry.shares) {
+    if (!reasons.has(share.reason)) reasons.set(share.reason, new Set());
+    for (const id of [share.a, share.b]) reasons.get(share.reason).add(actions.get(id).title);
+  }
+  return [...reasons].map(([reason, titles]) => [reason, [...titles]]);
+}
+
+function drawDetail() {
+  if (!view.key) {
+    byId("detail").replaceChildren(el("p", { class: "soft" }, "Choose a key to see its actions."));
+    return;
+  }
+  const parts = [];
+  for (const [modifier] of LAYERS) {
+    const entry = entryOf(view.key, modifier);
+    if (!entry && modifier !== view.layer) continue;
+    parts.push(el("h3", {}, chordName({ key: view.key, modifier })));
+    if (!entry) { parts.push(el("p", { class: "soft" }, "Nothing here.")); continue; }
+    parts.push(el("ul", {},
+      ...entry.hidden.map((by) => el("li", {}, el("span", { class: "mark t-hidden" }, "? " + by), el("span", { class: "soft" }, "Not in the controls menu"))),
+      ...entry.actions.map((action) => el("li", {}, el("strong", {}, action.title), el("span", { class: "soft" }, action.mod), ...marks(action))),
+      ...sharesOf(entry).map(([reason, titles]) => el("li", {}, el("span", { class: "mark t-shared" }, "= Accepted"),
+        el("span", {}, `${reason} `, el("span", { class: "soft" }, `(${titles.join(", ")})`))))));
+  }
+  byId("detail").replaceChildren(...parts);
+}
+
+function draw() {
+  drawSwitch("time", [["old", "In the pack now"], ["now", "Planned"]], "time");
+  drawSwitch("layer", LAYERS.map(([id, label]) => {
+    const keys = [...maps[view.time].values()].filter((entry) => entry.chord.modifier === id && entry.actions.length).length;
+    return [id, `${label} ${keys}`];
+  }), "layer");
+  drawBoard();
+  drawDetail();
+}
+function select(key) {
+  view.key = view.key === key ? "" : key;
+  draw();
+  document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+}
+function go(chord, time) {
+  return chord.key === UNBOUND ? el("span", { class: "soft" }, "Unbound") : el("button", {
+    type: "button", class: "go", title: "Show on the keyboard", click: () => {
+      Object.assign(view, { time, key: chord.key });
+      if (LAYERS.some(([id]) => id === chord.modifier)) view.layer = chord.modifier;
+      draw();
+      byId("time").scrollIntoView({ block: "start" });
+      document.querySelector(`[data-key="${CSS.escape(chord.key)}"]`)?.focus({ preventScroll: true });
+    },
+  }, chordName(chord));
+}
+function table(rows, full) {
+  const heads = ["Action", "Mod", "In the pack now", "Planned", ...(full ? ["Notes"] : [])];
+  return el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((head) => el("th", { scope: "col" }, head)))),
+    el("tbody", {}, ...rows.map((action) => el("tr", {},
+      el("td", { title: action.id }, el("strong", {}, action.title)), el("td", {}, action.mod),
+      el("td", {}, go(action.old, "old")), el("td", {}, go(action.now, "now")),
+      full ? el("td", {}, [action.clash && "Clash", action.change && "Changed", !action.shipped && "No shipped key"].filter(Boolean).join(", ")) : null))));
+}
+
+const FILTERS = [
+  ["all", "Everything", () => true], ["change", "Changed", (a) => a.change], ["clash", "Clashing", (a) => a.clash],
+  ["unbound", "Unbound", (a) => a.now.key === UNBOUND], ["unshipped", "Without a shipped key", (a) => !a.shipped],
+];
+function drawAll() {
+  const words = byId("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const wanted = FILTERS.find(([id]) => id === byId("show").value)[2];
+  const rows = data.actions.filter((action) => {
+    const text = [action.title, action.id, action.mod, action.category, chordName(action.now), chordName(action.old)].join(" ").toLowerCase();
+    return wanted(action) && (!byId("mod").value || action.mod === byId("mod").value) && words.every((word) => text.includes(word));
+  });
+  byId("found").textContent = `${rows.length} of ${data.actions.length} actions`;
+  byId("all").replaceChildren(rows.length ? table(rows, true) : el("p", {}, "No action matches. Clear the search or choose another filter."));
+}
+
+const c = data.counts;
+byId("title").textContent = `Planned keys for ${data.name}`;
+byId("summary").textContent = `Of ${plural(c.actions, "action")}, ${c.moved} moved, ${c.unbound} unbound and ${c.bound} newly bound. `
+  + `Clashes between mods: ${c.clashes_before ?? "unknown"} in the pack now, ${c.clashes} as planned.`;
+byId("origin").textContent = `Version ${data.version}, read from the game on ${data.date}. ${plural(c.unshipped, "action")} without a key in the pack's file. `
+  + "Keys stand in US positions. A key that nothing uses may have another label on your keyboard."
+  + (data.solved.length >= 50 ? " The old clashes marked on the keyboard are the first 50." : "");
+byId("legend").replaceChildren(...Object.entries(STATES).map(([state, [sign, text]]) =>
+  el("li", {}, el("i", { class: `${state} t-${state}`, "aria-hidden": "true" }, sign), text)));
+const order = { moved: 0, bound: 1, unbound: 2 };
+const changes = data.actions.filter((action) => action.change).sort((a, b) => order[a.change] - order[b.change] || a.mod.localeCompare(b.mod) || a.title.localeCompare(b.title));
+byId("changes-title").textContent = plural(changes.length, "change");
+byId("changes").replaceChildren(changes.length ? table(changes, false) : el("p", {}, "The game has the keys that the pack ships."));
+byId("mod").replaceChildren(el("option", { value: "" }, "All mods"), ...[...new Set(data.actions.map((a) => a.mod))].sort().map((mod) => el("option", { value: mod }, mod)));
+byId("show").replaceChildren(...FILTERS.map(([id, label]) => el("option", { value: id }, label)));
+for (const id of ["search", "mod", "show"]) byId(id).addEventListener("input", drawAll);
+draw();
+drawAll();
+</script>
+</body>
+</html>

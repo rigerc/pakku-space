@@ -71,13 +71,17 @@ profile-compare slug *options:
 spark-report slug *options:
     @python3 -m packtools spark-report "$@"
 
-# Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--spark] [--server [--questpack ID] [--fresh-quests]]
+# Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--fresh-keys] [--spark] [--server [--questpack ID] [--fresh-quests]]
 prepare slug *options:
     @python3 -m packtools prepare "$@"
 
 # Save the quests edited on the server of `just prepare --server` as a patch for the pack
 quests-pull slug:
     @python3 -m packtools quests-pull "$@"
+
+# Draw the keys of the running client of `just prepare --packops`, next to the pack's own, as an HTML page
+keymap slug:
+    @python3 -m packtools keymap "$@"
 
 # Write a public player page for a pack [--output PATH] [--refresh-meta] [--refresh-names]
 site slug *options:

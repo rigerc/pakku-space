@@ -17,6 +17,7 @@ permissions:
     - shell(just spark-report:*)
     - shell(just prepare:*)
     - shell(just quests-pull:*)
+    - shell(just keymap:*)
     - mcp:headlessmc/launch_client
     - mcp:headlessmc/start_server
     - mcp:headlessmc/stop_instance

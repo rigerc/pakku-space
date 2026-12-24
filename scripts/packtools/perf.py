@@ -424,18 +424,21 @@ def install_inspect_server(
     packops.configure(folder, mcp_port, session.questpack)
 
 
-def _client(pack: Pack) -> packops.Client:
+def running_client(pack: Pack) -> packops.Client:
     """Finds the running game of this pack that has Packops, however it was started."""
     for folder in (pack.run_dir("inspect"), pack.run_dir("mcp-client")):
         port = packops.configured_port(folder)
         if port and game_in(folder):
             return packops.Client(port)
-    raise SetupError(f"No game with Packops to ask. Install its server with: just prepare {pack.slug} --server")
+    raise SetupError(
+        f"No game with Packops to ask. Install one with: just prepare {pack.slug} --server, "
+        "or --packops for the client, which has the keybinds."
+    )
 
 
 def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:
     """bin/packops: lists the tools, or calls one and prints its answer as JSON."""
-    client = _client(pack)
+    client = running_client(pack)
     if tool is None:
         for item in client.tools():
             say(f"{item['name']}: {item.get('description', '')}")
@@ -454,11 +457,11 @@ def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:
 
 
 def show_schema(pack: Pack, tool: str) -> None:
-    found = next((item for item in _client(pack).tools() if item["name"] == tool), None)
+    found = next((item for item in running_client(pack).tools() if item["name"] == tool), None)
     if found is None:
         raise SetupError(f"Packops has no tool {tool} on this server. List them with: bin/packops {pack.slug}")
     say(json.dumps(found, indent=2, ensure_ascii=False))
 
 
 def show_skill(pack: Pack, name: str) -> None:
-    say(_client(pack).skill(name))
+    say(running_client(pack).skill(name))
