@@ -71,7 +71,7 @@ profile-compare slug *options:
 spark-report slug *options:
     @python3 -m packtools spark-report "$@"
 
-# Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--server [--questpack ID] [--fresh-quests]]
+# Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--spark] [--server [--questpack ID] [--fresh-quests]]
 prepare slug *options:
     @python3 -m packtools prepare "$@"
 

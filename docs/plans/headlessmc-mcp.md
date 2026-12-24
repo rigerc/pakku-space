@@ -175,7 +175,7 @@ Pitfalls for the skill, all seen in step 1:
 
 `just profile` stays the server profile. `--client` is new: headlessmc-mcp launches the game and reads its FPS, packtools builds the scene, measures and compares (`client_perf.py`).
 
-**No spark.** Packops dropped its profiling tools on 2026-12-24, and the owner decided against spark. Both profiles now read what the game and Java tell themselves. The price: no times per mod.
+**No spark.** Packops dropped its profiling tools on 2026-12-24, and the owner decided against spark. That decision was reversed later that day, for times per mod only: see [`spark-profiling.md`](spark-profiling.md). Both profiles now read what the game and Java tell themselves. The price: no times per mod.
 
 | Number | Source |
 |---|---|

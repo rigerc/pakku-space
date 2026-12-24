@@ -401,12 +401,12 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
 
 
 def install_inspect_server(
-    pack: Pack, port: int, mcp_port: int, jar: Path, questpack: str | None, fresh_quests: bool
+    pack: Pack, port: int, mcp_port: int, mods: list[Path], questpack: str | None, fresh_quests: bool
 ) -> None:
-    """The server with Packops, the pack's quests and the edits of the last session."""
+    """The server with these mods, the pack's quests and the edits of the last session."""
     folder = pack.run_dir("inspect")
     session, edits = quests.start(pack, questpack, fresh_quests)
-    install_server(pack, folder, port, WORLD, fresh=False, mods=[jar])
+    install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
     session.sync(edits)
     packops.configure(folder, mcp_port, session.questpack)
 

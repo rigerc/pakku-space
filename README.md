@@ -69,7 +69,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just profile <slug> --world <folder>` | Measure a copy of a world you played, around the place where you left it. Also with `--client` |
 | `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's, `--world <folder>` for a played world's |
 | `just spark-report <slug> [file]` | Show the time per mod from a `.sparkprofile` that spark saved. `--client` for the client's render thread |
-| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops |
+| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops, `--spark` adds spark |
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
@@ -87,7 +87,7 @@ The client profile builds the same world with the same mobs each time, and stand
 
 Without `--world`, the terrain is Minecraft's normal one, always from the same seed. With it, nothing is added: the server only keeps the 15 by 15 chunks around your place running, and the client stands where you left. Close the world first; the original is never changed. Without a player on it, the server grows no crops and spawns no mobs. Each world has its own baseline, and the comparison warns if you played it since.
 
-Profiling adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. There are no times per mod: for those, save a profile with spark and use `just spark-report`.
+Profiling adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. There are no times per mod: for those, let an agent record a profile, see below.
 
 Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
 
@@ -97,6 +97,7 @@ Ask an agent, for example: "Launch my-pack and show me the title screen." It run
 
 - The game opens in a normal window. It needs the login of `bin/hmc account login` to be drawn, but plays in offline mode.
 - It ends when the agent's session ends.
+- To find out which mod is slow, ask for example: "Profile my-pack's client with spark in this village." It adds `--spark` to `just prepare`, records a profile while the game runs, and shows the time per mod with `just spark-report my-pack`. The profile stays on your computer: `--spark` also blocks spark's uploads.
 - Agents may not install versions or change profiles, and have to ask before they join a server.
 - This works in Claude Code and OpenCode. The settings for Codex and Pi are included but not tested.
 

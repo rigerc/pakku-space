@@ -1,6 +1,6 @@
 # Plan: time per mod, with spark through headlessmc-mcp
 
-Status: proposed on 2026-12-24. Step 1 is done, and both routes were tried on `trial-a`. Extends [`headlessmc-mcp.md`](headlessmc-mcp.md) and reverses its "No spark" decision of the same day.
+Status: proposed on 2026-12-24. Steps 1 and 2 are done and tried on `trial-a`. Extends [`headlessmc-mcp.md`](headlessmc-mcp.md) and reverses its "No spark" decision of the same day.
 
 ## Goal
 
@@ -101,7 +101,7 @@ New module `scripts/packtools/spark.py`.
 
 **Passed:** the report on an existing LunarShore profile in `.perf/` gives the times per mod saved in the JSON next to it.
 
-### 2. spark for the agent: `just prepare <slug> [--server] --spark`
+### 2. spark for the agent: `just prepare <slug> [--server] --spark` (done)
 
 - `testing/mods.json`: put spark back.
 - `spark.mods(pack)`: the pinned jar, or nothing if the pack exports spark itself. This check was `_without_included` in `perf.py`.
@@ -126,7 +126,7 @@ instance_log    with filter "Data has been written"
 just spark-report <slug> --client
 ```
 
-**Done when** an agent gets a report of `trial-a` with these calls, and a `profiler stop` without `--save-to-file` leaves a local file and no link. Check first that the blocked address is in the game's options: otherwise this publishes a profile.
+**Passed:** these calls gave a report of the server and of the client of `trial-a`. A `profiler stop` without `--save-to-file` had left a local file and no link in the first client test, with the same two options.
 
 ### 3. The fixed load: `just profile <slug> --spark`
 
@@ -153,7 +153,7 @@ This opens a window for several minutes, so it needs the owner's go-ahead.
 
 **Done when** the render thread's time matches the length of the window, and two runs of unchanged LunarShore name mostly the same mods at the top.
 
-### 5. Instructions
+### 5. Instructions (done for steps 1 and 2)
 
 - `.agnostic-ai/AGNOSTIC_AI.md`: both routes, and one rule: always `--save-to-file`, and never `spark profiler open`, `upload` or `health upload`, which send data to a public site.
 - `game-client` skill: the calls above, and the pitfalls with quotes, uploads, `wait_for`, the client's reply in the chat, and `spark` instead of `sparkc`.
@@ -187,7 +187,7 @@ This opens a window for several minutes, so it needs the owner's go-ahead.
 
 ## Added next to it: `--world <folder>`
 
-`just profile <slug> [--client] --world <folder>` measures a copy of a played world, because the fixed scene has no bases or machines. Done on 2026-12-24 and tried on the server of `trial-a`. **Not tried:** `--client` with it, which opens a window.
+`just profile <slug> [--client] --world <folder>` measures a copy of a played world, because the fixed scene has no bases or machines. Done on 2026-12-24 and tried on the server and the client of `trial-a`.
 
 ## Found on the way
 

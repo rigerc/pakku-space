@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from conftest import project
 
 from packtools import spark
 from packtools.core import CheckFailed, Pack, SetupError
@@ -123,3 +124,14 @@ def test_reports_the_newest_profile_of_the_chosen_side(
     assert "client.sparkprofile: 200 ticks, Render thread." in output
     assert "% of the time" in output
     assert "   50.00   40.00  a\n" in output
+
+
+def test_a_pack_with_spark_does_not_get_it_twice(
+    make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(spark, "pinned_mod", lambda pack, name: Path("pinned.jar"))
+    assert spark.mods(make_pack(project("spark"))) == []
+    assert spark.mods(make_pack(project("spark"), projects={"spark": {"export": False}})) == [Path("pinned.jar")]
+    monkeypatch.setattr(spark, "pinned_mod", lambda pack, name: None)
+    with pytest.raises(SetupError, match="has no spark"):
+        spark.mods(make_pack())

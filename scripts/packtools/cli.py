@@ -90,6 +90,7 @@ def _parser() -> argparse.ArgumentParser:
     install.add_argument("slug")
     install.add_argument("--server", action="store_true", help="the server, with Packops")
     install.add_argument("--packops", action="store_true", help="add Packops to the client")
+    install.add_argument("--spark", action="store_true", help="add spark, to record the time per mod")
     install.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
     install.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 
@@ -149,11 +150,11 @@ def _run(options: argparse.Namespace) -> int:
         case "spark-report":
             spark.report(Pack(options.slug), options.file, options.client)
         case "prepare" if options.server:
-            prepare.server(Pack(options.slug), options.questpack, options.fresh_quests)
+            prepare.server(Pack(options.slug), options.questpack, options.fresh_quests, options.spark)
         case "prepare":
             if options.questpack or options.fresh_quests:
                 raise SetupError("--questpack and --fresh-quests go with --server.")
-            prepare.client(Pack(options.slug), options.packops)
+            prepare.client(Pack(options.slug), options.packops, options.spark)
         case "quests-pull":
             quests.pull(Pack(options.slug))
         case "packops" if options.schema:

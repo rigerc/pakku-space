@@ -1,6 +1,6 @@
 ---
 name: game-client
-description: Launch, look at and control a pack's real Minecraft client or server through the headlessmc MCP tools, for the modpacks in packs/. Use when the user asks to launch, open, start, play through, click through or screenshot a pack, to check something in game (a menu, a config, a quest book, a recipe viewer), to join a pack's server with a client, or to run its server and console. Not for the pass/fail check of a pack (just test), for profiling (just profile) or for the user playing by hand (just client, just prism).
+description: Launch, look at and control a pack's real Minecraft client or server through the headlessmc MCP tools, for the modpacks in packs/. Use when the user asks to launch, open, start, play through, click through or screenshot a pack, to check something in game (a menu, a config, a quest book, a recipe viewer), to join a pack's server with a client, to run its server and console, or to find out with spark which mod is slow. Not for the pass/fail check of a pack (just test), for measuring against a baseline (just profile) or for the user playing by hand (just client, just prism).
 ---
 
 # Game client
@@ -43,7 +43,25 @@ game you started has exited.
 4. **Stop:** `server_command` with `stop`, then `wait_for` with `exit`. Not `stop_instance`: `wait_for`
    then returns before the world is saved, and the next start is refused.
 
+## Which mod is slow
+
+1. `just prepare <slug> --spark`, with `--server` for the server. It adds spark, blocks its uploads and
+   prints the calls below. Launch as above.
+2. Bring the game to the slow situation. On a client, close every menu: a paused game measures nothing.
+3. **Start:** server: `server_command` with `spark profiler start --interval 4`. Client: `game_command`
+   with `/sparkc profiler start --interval 4`. In a client's own world, `spark` without the `c` profiles
+   the server inside the game.
+4. Wait at least 30 seconds.
+5. **Stop:** the same with `profiler stop --save-to-file`. Never leave out `--save-to-file`, and never use
+   `profiler open` or `health upload`: they publish data.
+6. "Data has been written to" confirms it. The server's answer has it, the client's is in the chat: look
+   with `instance_log`, a few seconds later.
+7. `just spark-report <slug>`, with `--client` for the client. It takes the newest profile, so check the time
+   in its name. A high total with little time of its own is a lead, not proof.
+
 ## Pitfalls
+
+- **`wait_for` with `log:` only sees new lines.** If the line may already be there, use `instance_log`.
 
 - **`in_world` comes too early.** The loading screen is still open, and a screenshot fails or is black.
   Wait until `get_screen` answers `"screen": null`.

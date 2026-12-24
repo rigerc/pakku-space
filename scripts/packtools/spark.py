@@ -1,20 +1,26 @@
-"""Reads a profile that spark saved, and shows how much time each mod takes.
+"""Adds spark to a prepared game, and shows how much time each mod takes in a profile that it saved.
 
 spark itself only shows this on its website. The format is spark_sampler.proto in https://github.com/lucko/spark.
 """
 
 from __future__ import annotations
 
+import json
 import struct
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from .core import CheckFailed, Pack, SetupError, check, say
+from .core import CheckFailed, Pack, SetupError, check, pinned_mod, say
 
 SERVER_THREAD, CLIENT_THREAD = "Server thread", "Render thread"
 SAVED = Path("config/spark")
+# spark profiles in the background by default, which adds its own cost. And without --save-to-file it publishes the
+# profile on its website: with this address that fails, and spark saves the file instead.
+OPTIONS = ("-Dspark.backgroundProfiler=false", "-Dspark.bytebinUrl=http://127.0.0.1:9/")
+# Without --thread, spark takes the thread that decides the tick time or the FPS.
+START, STOP = "profiler start --interval 4", "profiler stop --save-to-file"
 TOP = 10
 # Nearly everything runs inside the game and the loader. The others are only there to test the pack.
 NOT_THE_PACK = {"minecraft", "neoforge", "spark", "packops", "headlessmc", "hmc_mcp_bridge"}
@@ -43,6 +49,26 @@ class Node:
     source: str | None  # the mod it belongs to
     time: float
     children: list[int]
+
+
+def mods(pack: Pack) -> list[Path]:
+    """spark, unless the pack ships it: the loader refuses two copies of a mod."""
+    if any(project.name == "spark" and project.exported for project in pack.projects):
+        return []
+    jar = pinned_mod(pack, "spark")
+    if jar is None:
+        raise SetupError(f"testing/mods.json has no spark for {pack.mc_version} {pack.loader[0]}.")
+    return [jar]
+
+
+def show_calls(pack: Pack, client: bool) -> None:
+    """How an agent records a profile in the game it launched."""
+    say("Profile it with these calls, and let at least 30 seconds pass between the first two:")
+    # The client's spark answers in the chat, and the server's in the console.
+    tool, command = ("game_command", "/sparkc") if client else ("server_command", "spark")
+    say(f"  {tool} " + json.dumps({"command": f"{command} {START}"}))
+    say(f"  {tool} " + json.dumps({"command": f"{command} {STOP}"}))
+    say(f"  just spark-report {pack.slug}{' --client' if client else ''}")
 
 
 def report(pack: Pack, file: Path | None, client: bool) -> None:

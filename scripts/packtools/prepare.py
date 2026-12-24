@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import packops, perf
+from . import packops, perf, spark
 from .build import export
 from .clients import require_unused
 from .core import CACHE, Pack, SetupError, check, pinned_file_name, pinned_mod, place, say
@@ -20,14 +20,14 @@ from .process import free_port, is_free
 CONTROL_MOD = "hmc-specifics"
 
 
-def client(pack: Pack, with_packops: bool) -> None:
+def client(pack: Pack, with_packops: bool, with_spark: bool) -> None:
     """The exported pack as a profile for launch_client. Its worlds stay."""
     require_login()
     folder = pack.run_dir("mcp-client")
-    mods: list[Path] = []
+    mods = spark.mods(pack) if with_spark else []
     port = packops.INSPECT_PORT
     if with_packops:
-        mods = [packops.jar_for(pack)]
+        mods.append(packops.jar_for(pack))
         if not is_free(port):
             raise SetupError(
                 f"Port {port} is in use. Stop the game with Packops first, so that its tools reach one game."
@@ -38,7 +38,8 @@ def client(pack: Pack, with_packops: bool) -> None:
         export(pack)
         install_client(pack, folder, fresh=False, mods=mods)
         write_client_options(folder)
-        write_options(folder / CLIENT_FILE, read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY))
+        options = read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY)
+        write_options(folder / CLIENT_FILE, [*options, *(spark.OPTIONS if with_spark else ())])
         if with_packops:
             packops.configure(folder, port)
         else:
@@ -47,11 +48,13 @@ def client(pack: Pack, with_packops: bool) -> None:
         register(pack, "profile", pack.slug, folder)
     say(f"[{pack.slug}] ready. Launch it with the headlessmc MCP tool:")
     say("  launch_client " + json.dumps({"profile": pack.slug, "headless": False, "offline": True}))
+    if with_spark:
+        spark.show_calls(pack, client=True)
 
 
-def server(pack: Pack, questpack: str | None, fresh_quests: bool) -> None:
+def server(pack: Pack, questpack: str | None, fresh_quests: bool, with_spark: bool) -> None:
     """The exported server with Packops, for start_server. Its world and edited quests stay."""
-    jar = packops.jar_for(pack)
+    mods = [packops.jar_for(pack), *(spark.mods(pack) if with_spark else [])]
     folder, name = pack.run_dir("inspect"), f"{pack.slug}-server"
     port, mcp_port = free_port(), packops.inspect_port()
     with locked(pack.run_dir(".inspect.lock")):
@@ -60,12 +63,15 @@ def server(pack: Pack, questpack: str | None, fresh_quests: bool) -> None:
         # Registering runs the NeoForge installer in the folder, so the pack's files have to come after it.
         prepare(folder, fresh=False)
         register(pack, "server", name, folder)
-        perf.install_inspect_server(pack, port, mcp_port, jar, questpack, fresh_quests)
-        write_options(folder / SERVER_FILE, read_options(folder / SERVER_FILE, SERVER_MEMORY))
+        perf.install_inspect_server(pack, port, mcp_port, mods, questpack, fresh_quests)
+        options = read_options(folder / SERVER_FILE, SERVER_MEMORY)
+        write_options(folder / SERVER_FILE, [*options, *(spark.OPTIONS if with_spark else ())])
         become_java(folder / "run.sh")
     say(f"[{pack.slug}] ready. Start it with the headlessmc MCP tool:")
     say("  start_server " + json.dumps({"name": name}))
     say(f"Then: Packops at http://127.0.0.1:{mcp_port}/mcp, and players join 127.0.0.1 port {port}.")
+    if with_spark:
+        spark.show_calls(pack, client=False)
 
 
 def require_login() -> None:
