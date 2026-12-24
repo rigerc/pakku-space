@@ -81,8 +81,8 @@ def _parser() -> argparse.ArgumentParser:
 
     install = commands.add_parser("prepare", help="install a pack for headlessmc-mcp")
     install.add_argument("slug")
-    install.add_argument("--server", action="store_true", help="the server, with Packops and spark")
-    install.add_argument("--packops", action="store_true", help="add Packops and spark to the client")
+    install.add_argument("--server", action="store_true", help="the server, with Packops")
+    install.add_argument("--packops", action="store_true", help="add Packops to the client")
     install.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
     install.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 

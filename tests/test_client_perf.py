@@ -8,14 +8,11 @@ import pytest
 
 from packtools import client_perf, packops
 from packtools.client_perf import (
-    changed_mods,
     differences,
     graphics,
     is_limited,
     is_slower,
     open_world,
-    parse_fps,
-    per_frame,
     png_size,
     shaders,
     show,
@@ -41,7 +38,6 @@ def report(fps: list[int], **changes: Any) -> dict[str, Any]:
         "version": "0.1.0",
         "time": "1",
         "packops": {"sha256": "a"},
-        "spark": "s",
         "loader": "n",
         "load": 1,
         "seconds": 60,
@@ -55,26 +51,17 @@ def report(fps: list[int], **changes: Any) -> dict[str, Any]:
         "world_seconds": 5.0,
         "mods": ["a"],
         "mod_files": {"a": "a-1.jar"},
-        "mods_per_frame": {"slow": {"total": 4.0, "own": 1.5}},
-        "measured": {
-            "ticks": {"mspt_avg": 5.0},
-            "gc": {"pauses": 2, "pause_total_ms": 50, "longest_pause_ms": 11},
-            "allocation": {"mb_per_s": 176.3},
-            "heap": {"peak_mb": 851},
+        "entities": 90,
+        "ticks": {"average": 5.0, "worst": 9.0},
+        "memory": {
+            "pauses": 2,
+            "pause_total_ms": 50,
+            "longest_pause_ms": 11,
+            "allocated_mb_per_s": 176.3,
+            "peak_mb": 851,
         },
     }
     return {**base, "fps": fps, **changes}
-
-
-def test_time_per_frame_leaves_out_the_game() -> None:
-    mods = [
-        {"mod": "minecraft", "platform": True, "inclusive": 9000.0, "self": 5000.0},
-        {"mod": "small", "inclusive": 100.0, "self": 100.0},
-        {"mod": "big", "inclusive": 2000.0, "self": 500.0},
-        {"mod": "idle", "inclusive": 0.0, "self": 0.0},
-    ]
-    result = per_frame({"meta": {"duration_ms": 10_000}, "mods": mods}, fps=50)
-    assert list(result.items()) == [("big", {"total": 4.0, "own": 1.0}), ("small", {"total": 0.2, "own": 0.2})]
 
 
 @pytest.mark.parametrize(
@@ -94,9 +81,12 @@ def test_other_reasons_for_a_difference_are_pointed_out() -> None:
     before = report([100, 120])
     assert differences(before, report([100, 120])) == []
     found = differences(
-        before, report([60] * 9, graphics="other", shaders="Pack.zip", options={"maxFps": "60"}, load=3)
+        before,
+        report(
+            [60] * 9, graphics="other", shaders="Pack.zip", options={"maxFps": "60"}, load=3, packops={"sha256": "b"}
+        ),
     )
-    assert len(found) == 5
+    assert len(found) == 6
     assert "the shader pack changed from 'none' to 'Pack.zip'." in found
 
 
@@ -107,17 +97,11 @@ def test_different_windows_are_not_compared(capsys: pytest.CaptureFixture[str]) 
     assert "Result" not in output
 
 
-def test_changed_mods() -> None:
-    before = report([1], mods_per_frame={"a": {"total": 1.0}, "gone": {"total": 0.5}, "noise": {"total": 1.0}})
-    after = report([1], mods_per_frame={"a": {"total": 3.0}, "new": {"total": 0.2}, "noise": {"total": 1.04}})
-    assert changed_mods(before, after) == [("a", 2.0), ("gone", -0.5), ("new", 0.2)]
-
-
 def test_show(capsys: pytest.CaptureFixture[str]) -> None:
     show(report([100, 50, 150]))
     output = capsys.readouterr().out
     assert "FPS: 100 average, 100 median, 50 in the worst second. Window 1920 x 1080" in output
-    assert "    4.00    1.50  slow\n" in output
+    assert "with 90 entities in sight" in output
     show_comparison(report([100]), report([50]))
     assert "SLOWER than the baseline" in capsys.readouterr().out
 
@@ -168,9 +152,6 @@ def test_opens_the_world_once_the_game_has_loaded(monkeypatch: pytest.MonkeyPatc
 
 
 def test_reads_the_answers_of_the_game(tmp_path: Path) -> None:
-    assert parse_fps("client.fps: 119") == 119
-    with pytest.raises(CheckFailed, match="did not tell"):
-        parse_fps("Unknown command")
     picture = tmp_path / "a.png"
     picture.write_bytes(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 2262, 1361) + b"rest")
     assert png_size(picture) == (2262, 1361)

@@ -25,7 +25,7 @@ game you started has exited.
 ## Client
 
 1. `just prepare <slug>`. Again after every change to the pack: it exports, so it takes from seconds to
-   minutes. Worlds stay. `--packops` adds Packops and spark, for the `packops` tools.
+   minutes. Worlds stay. `--packops` adds Packops, for the `packops` tools.
 2. `launch_client {"profile": "<slug>", "headless": false, "offline": true}`. A large pack needs about
    two minutes. Note the instance id.
 3. **Look:** `get_screen` lists buttons and fields with their ids. `game_command` with `screenshot` saves
@@ -35,7 +35,7 @@ game you started has exited.
 
 ## Server
 
-1. `just prepare <slug> --server`. This is the server for quest work, with Packops and spark.
+1. `just prepare <slug> --server`. This is the server for quest work, with Packops.
 2. `start_server {"name": "<slug>-server"}`. Console commands go through `server_command`.
 3. **Join it with a client:** prepare and launch the client as above, without `--packops`, then `connect`
    to `127.0.0.1` with the port that `just prepare` printed. Both need memory: 10 GB each by default.

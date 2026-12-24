@@ -49,7 +49,7 @@ On 2026-12-24, with release 0.1.0 in throwaway folders.
 | Does the login carry over? | Yes. With a link to the `.auth` folder of `bin/hmc` the game rendered, and the login files did not change |
 | Can an agent see and click? | Yes on normal screens. **The quest book lists no elements**, but a screenshot shows it clearly and `click p <x> <y>` works in it |
 | Does a server-made world open? | Yes, in 27 seconds and without a warning screen |
-| Can it measure? | Yes. FPS can be read every second, and spark gives time per mod on the render thread |
+| Can it measure? | Yes. FPS can be read every second |
 | Does the window size stay fixed? | **No.** The desktop decides: 2262 x 1361 for `trial-a`, 2560 x 1440 for LunarShore |
 | Do games end with the session? | Yes, within 8 seconds. The open world was saved |
 | Does a pack's server run through `start_server`? | Yes, and the client joined it. It saves its world when stopped with `stop_instance`, with the console command `stop`, or by ending the session |
@@ -93,7 +93,6 @@ On 2026-12-24, with release 0.1.0 in throwaway folders.
 | Look at a pack | `just prepare lunarshore`, then `launch_client profile=lunarshore headless=false offline=true`, `get_screen`, `click`, `game_command "screenshot"` |
 | Work on quests | `just prepare lunarshore --server`, `start_server name=lunarshore-server`, the `packops` tools, `server_command stop`, `just quests-pull lunarshore` |
 | See the quests in the game | The same server, then the client as above and `connect` to `127.0.0.1` |
-| Find out why something is slow | `just prepare lunarshore --packops`, launch, go there, then start spark with the `packops` tools |
 | Measure and compare | `just profile lunarshore --client` |
 
 ## Steps
@@ -120,14 +119,13 @@ Passed on 2026-12-24, with the results above.
 |---|---|---|
 | Folder | `.run/<slug>/mcp-client/` | `.run/<slug>/inspect/`, so existing quest work carries over |
 | Kept between runs | Worlds | World and edited quests |
-| Extra | Usual client options. spark and Packops only with `--packops` | spark and Packops always. Listens on `127.0.0.1` only. `java` becomes `exec java` in `run.sh` |
+| Extra | Usual client options. Packops only with `--packops` | Packops always. Listens on `127.0.0.1` only. `java` becomes `exec java` in `run.sh` |
 
 - It registers the folder as profile `<slug>` or server `<slug>-server`, because both share one list of names. It does so through a short MCP session of its own. The installer output stays there, away from the agent.
 - It refuses while a game runs in that folder.
 - It ends by printing the exact call to make, with the server's port.
 - `--packops` is refused while a server with Packops runs, so that the `packops` tools always reach one game.
 - `bin/packops` finds the server by its folder instead of by the `just inspect` process.
-- Do not add spark if the pack already has it, as LunarShore does. `perf.py` has this check.
 
 **Done when** `launch_client` and `start_server` run a prepared `trial-a`, a client joins that server, and `stop_instance` stops it with its world saved and no Java left.
 
@@ -173,17 +171,23 @@ Pitfalls for the skill, all seen in step 1:
 
 **Done when** `agnostic-ai sync --check` and `just lint` pass, and nothing but the plans mentions `just inspect` any more.
 
-### 7. `just profile --client`
+### 7. `just profile --client` (done, noise not settled)
 
-`just profile` stays the server profile. `--client` is new: headlessmc-mcp launches and controls the game, packtools builds the scene, measures and compares. New module `client_perf.py`, which calls the same tools as an agent.
+`just profile` stays the server profile. `--client` is new: headlessmc-mcp launches the game and reads its FPS, packtools builds the scene, measures and compares (`client_perf.py`).
 
-1. **Build the world.** Worlds that Packops creates have no cheats, so the client cannot set up the mobs itself. Start the pack's server with the seed and `Load.prepare()` from `perf.py`. Also set the spawn point among the mobs, a spawn radius of 0 and creative mode. Stop the server.
-2. **Launch the client** in a fresh `.run/<slug>/profile-client/`, with a copy of the world, spark and Packops.
-3. **Open the world** with `packops_join_world`. Fail on an unknown screen and name it.
-4. **Warm up** for 60 seconds after the loading screen closes, then take a screenshot. It is kept with the report and shows whether the scene was right. In step 1, FPS was between 1 and 45 in the first half minute and 50 to 60 after that, where the pack's limit held it.
-5. **Measure** without spark: read `metrics client.fps` every second, while `packops_perf_measure` records ticks, memory and garbage collection.
-6. **Profile** the render thread and the server thread with spark in a second window. Name both threads: with all threads, spark counted 57 seconds for the render thread in a 33-second window, by name 27.9 in 28.1. Turn off spark's background profiler, as the server profile does.
-7. **Save** in `.perf/<slug>/client/`, with its own baseline, and compare. `just profile-compare <slug> --client` shows it again.
+**No spark.** Packops dropped its profiling tools on 2026-12-24, and the owner decided against spark. Both profiles now read what the game and Java tell themselves. The price: no times per mod.
+
+| Number | Source |
+|---|---|
+| Tick times of the server | Minecraft's `tick query`, every 5 seconds |
+| FPS, and tick times of the client's world | `get_state` of headlessmc-mcp, every second |
+| Pauses, allocation and peak memory | Java's log, `-Xlog:gc`. Works with G1 and ZGC |
+
+1. **Build the world** with the pack's server: all terrain in sight, the mobs of the server profile, the spawn point among them, creative mode.
+2. **Launch the client** in a fresh `.run/<slug>/profile-client/`, with that world and Packops.
+3. **Open the world** with `packops_join_world`, the only thing Packops is needed for. Retry while the game still loads. Fail on an unknown screen and name it.
+4. **Warm up** for 60 seconds, then take a screenshot. It is kept with the report and shows whether the scene was right.
+5. **Measure**, save in `.perf/<slug>/client/` with its own baseline, and compare.
 
 | Setting | Value | Why |
 |---|---|---|
@@ -192,11 +196,11 @@ Pitfalls for the skill, all seen in step 1:
 | Window | Not fixed | The desktop decides the size. The report takes it from the screenshot, and refuses to compare different sizes |
 | Shaders and other options | As the pack ships them | Neomized Horizons has shaders on by default, so players get that too |
 
-The report shows average, median and lowest FPS, memory and garbage collection, and the ten most expensive mods in milliseconds per frame. That last number is a mod's time on the render thread divided by the frames in the window, because Packops only gives time per server tick.
+It warns like the server profile, and also about a different graphics driver, shader setting or Packops build, and about an FPS that hardly changes, which suggests a limit is still active.
 
-It warns like the server profile, and also about a different graphics driver or shader setting, and about an average FPS close to the screen's refresh rate, which suggests a limit is still active.
+Found on the way: HeadlessMC refused a second client profile on the same Minecraft version, so `just prepare` only worked for the first pack. `profile add` must not get `-f`.
 
-**Done when** two runs of unchanged LunarShore are close enough to be useful, `--load 3` comes out slower, and `just profile` without `--client` gives the same report as before.
+**Tried** on `trial-a` with the new Packops build. Two unchanged server runs differed by 2 % in average tick time. The client profile works, but its FPS varied a lot between runs (623 and 1038 on average, the higher one with the earlier version of the profile), and its 15 % limit for "slower" is a guess. **Not tried:** a large pack, and whether `--load 3` comes out slower. The owner stopped the measurements there.
 
 ### 8. Acceptance
 
@@ -211,9 +215,9 @@ It warns like the server profile, and also about a different graphics driver or 
 Without starting a game:
 
 - The guard refuses a second client and too little memory, passes other Java calls on unchanged, and holds the lock exactly as long as the process it started.
-- `just prepare` keeps worlds and quests, refuses a folder in use, and never adds spark or Packops twice.
+- `just prepare` keeps worlds and quests, refuses a folder in use, and never adds Packops twice.
 - `run.sh` gets `exec` exactly once, and an unexpected `run.sh` is an error.
-- `client_perf.py`: the FPS summary, time per frame, warnings about different settings, and that client and server baselines never mix.
+- `client_perf.py`: the FPS summary, warnings about different settings, and that client and server baselines never mix.
 - The 21 tools of the pinned release are all in the table above, so an update with a new tool gets a decision.
 
 ## Risks
@@ -221,7 +225,7 @@ Without starting a game:
 | Risk | What limits it |
 |---|---|
 | It is a prototype with one release, from October, and quest work will depend on it after step 6 | Pinned. `just inspect` goes last, and git has it. `just test`, `client`, `server` and `profile` do not depend on it |
-| **Offline mode still uses the owner's account** with its stored token, so an agent could join a public server as the owner | `connect` asks first, and a rule. This prevents mistakes, it is not a sandbox: `game_command`, `launch_client server=...`, the multiplayer menu and `packops_join_server` can also join |
+| **Offline mode still uses the owner's account** with its stored token, so an agent could join a public server as the owner | `connect` asks first, and a rule. This prevents mistakes, it is not a sandbox: `game_command`, `launch_client server=...`, and the multiplayer menu can also join |
 | An agent forgets `headless=false` or `offline=true` | `just prepare` prints the full call. Without the first, nothing is drawn and screenshots fail |
 | An agent launches an old export | `just prepare` before each launch is in the instructions. Without it, the last installed version runs |
 | Some modded screens cannot be read, such as the quest book. See also this [open issue](https://github.com/headlesshq/headlessmc-mcp/issues/40) | Screenshots and position clicks, which worked in the quest book. The agent must be able to look at images |
@@ -229,7 +233,6 @@ Without starting a game:
 | Games close when the agent's session ends, also the server for quest work | Edited quests stay in the folder. `just client` and `just server` are for playing |
 | FPS differs between runs for other reasons | Fixed settings and a warm-up. A covered or minimised window can slow the game down, so it must stay visible |
 | Distant Horizons keeps building terrain in the background (LunarShore, Neomized Horizons) | Longer warm-up. If runs still differ too much, turn it off for the profile and say so in the report |
-| The graphics card is the limit, not the mods | Time per mod then says little. The report points it out |
 | Disk space: `/home` has 19 GB free | About 1 GB for the second HeadlessMC folder, and up to two more folders per pack |
 
 ## Not included

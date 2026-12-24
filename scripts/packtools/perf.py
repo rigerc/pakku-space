@@ -1,12 +1,15 @@
-"""Tick times, memory and a spark profile under a fixed load. Also the server to question and edit quests on."""
+"""Tick times and memory under a fixed load. Also the server to question and edit quests on."""
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
+import re
 import shlex
-import shutil
+import statistics
 import time
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -14,8 +17,9 @@ from typing import Any
 from . import packops, quests
 from .build import export
 from .clients import game_in
-from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, file_hash, pinned_mod, say
+from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, say
 from .instance import install_server, locked
+from .jvm import SERVER_FILE, SERVER_MEMORY, read_options, write_options
 from .process import Server, free_port
 
 WORLD = {
@@ -28,9 +32,6 @@ WORLD = {
     # Newer versions stop ticking an empty server, which would measure nothing.
     "pause-when-empty-seconds": "-1",
 }
-# spark profiles in the background by default, which would add its own cost to the measurement.
-SPARK_ENV = {"SPARK_BACKGROUND_PROFILER": "false"}
-
 AREA = 128  # blocks; 8 by 8 chunks
 MOBS = ("cow", "sheep", "chicken", "villager", "zombie")
 MOBS_PER_LOAD = 100
@@ -42,10 +43,15 @@ CHUNKS_KEPT = 64
 SLOWER_BY_PERCENT = 20.0
 SLOWER_BY_MS = 1.0
 
-# Packops leaves out the mods with the least time of their own, and lists 100 at most. Looking at the server thread
-# alone keeps the busy background threads from pushing out mods that slow down the tick.
-SERVER_THREAD = {"thread": "server", "top": 100}
-PER_TICK = "server_thread_inclusive_per_tick"
+# Minecraft measures the last 100 ticks, which take 5 seconds.
+QUERY_EVERY = 5
+
+# Java's own log of the memory. A path without a folder is in the folder of the game.
+GC_LOG = "gc.log"
+GC_OPTION = f"-Xlog:gc,gc+phases:file={GC_LOG}:uptimemillis"
+
+# Results before this format came from spark, and cannot be compared with these.
+FORMAT = 2
 
 
 class Load:
@@ -106,101 +112,139 @@ def busy_cpus(seconds: float = 2.0) -> float:
 
 
 def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
-    """Profiles the server. A slowdown is reported but does not fail the command."""
-    spark = pinned_mod(pack, "spark")
-    if spark is None:
-        raise SetupError(f"testing/mods.json has no spark for {pack.mc_version} {pack.loader[0]}.")
-    if not packops.supports(pack):
-        raise SetupError(
-            f"Packops only supports Minecraft {' '.join(packops.SUPPORTED)}, so this pack cannot be profiled yet."
-        )
-    jar = packops.latest_jar()
+    """Profiles the server, without any extra mod. A slowdown is reported but does not fail the command."""
     export(pack)
-
     results = PERF / pack.slug
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    folder, port, mcp_port = pack.run_dir("profile"), free_port(), free_port()
+    folder = pack.run_dir("profile")
     with locked(pack.run_dir(".profile.lock")):
-        install_server(pack, folder, port, WORLD, fresh=True, mods=_without_included(pack, [spark, jar]))
-        listening = packops.configure(folder, mcp_port)
-        # Packops reads saved profiles from here, so the baseline has to be there too.
-        saved = folder / "config" / "spark"
-        saved.mkdir(parents=True, exist_ok=True)
-        baseline = read_report(results / "baseline.json")
-        if baseline:
-            shutil.copyfile(results / "baseline.sparkprofile", saved / "baseline.sparkprofile")
-
-        report: dict[str, Any] = {
-            **describe(pack, jar, spark, seconds, factor),
-            "time": stamp,
-        }
-        say(f"[{pack.slug}] starting the server with spark and {jar.name}...")
+        install_server(pack, folder, free_port(), WORLD, fresh=True)
+        jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
+        write_options(folder / SERVER_FILE, [*jvm, GC_OPTION])
+        report: dict[str, Any] = {**describe(pack, seconds, factor), "time": stamp, "jvm": jvm}
+        say(f"[{pack.slug}] starting the server...")
         started = time.monotonic()
-        with Server(pack, folder, results / f"{stamp}.log", SPARK_ENV) as server:
-            report["jvm"] = server.jvm
-            server.wait_for(listening, 300, "Packops start")
+        with Server(pack, folder, results / f"{stamp}.log") as server:
             server.wait_until_ready()
             report["start_seconds"] = round(time.monotonic() - started, 1)
-            client = packops.Client(mcp_port)
             load = Load(server, factor)
             load.prepare()
-            say(f"[{pack.slug}] warming up, then measuring for {seconds} s and profiling for {seconds} s...")
+            say(f"[{pack.slug}] warming up for {WARM_UP} s, then measuring for {seconds} s...")
             load.run(WARM_UP)
-
-            waiting = client.begin("packops_perf_measure", seconds + 90, seconds=seconds, settle_s=0, label=stamp)
-            load.run(seconds)
-            report["measured"] = client.end(waiting, "packops_perf_measure")
-
-            client.call("packops_spark_start", label=stamp, duration_s=min(seconds + 60, 600))
-            load.run(seconds)
-            stopped = client.call("packops_spark_stop", timeout=300)
-            report["analysis"] = stopped["analysis"]
-            report["server_analysis"] = client.call(
-                "packops_spark_analyze", timeout=300, file=stopped["file"], **SERVER_THREAD
-            )
-            if baseline:
-                report["baseline_time"] = baseline["time"]
-                report["comparison"] = client.call(
-                    "packops_spark_compare",
-                    timeout=300,
-                    before="baseline.sparkprofile",
-                    after=stopped["file"],
-                    **SERVER_THREAD,
-                )
-            report["world"] = client.call("packops_world_stats", timeout=60)
+            log_start, memory_log = len(server.text()), MemoryLog(folder)
+            for _ in range(max(1, round(seconds / QUERY_EVERY))):
+                load.run(QUERY_EVERY)
+                server.run("tick query", "sample:")
+            report["memory"] = memory_log.summary()
+            report["ticks"] = tick_times(server.text()[log_start:])
             # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
             stop_failure = None
             try:
                 server.stop()
             except CheckFailed as error:
                 stop_failure = error
-        shutil.copyfile(saved / stopped["file"], results / f"{stamp}.sparkprofile")
-
-    write_report(results / f"{stamp}.json", report)
-    write_report(results / "latest.json", report)
-    if save_baseline or not baseline:
-        write_report(results / "baseline.json", report)
-        shutil.copyfile(results / f"{stamp}.sparkprofile", results / "baseline.sparkprofile")
-        say(f"[{pack.slug}] saved as the baseline.")
-    show(report)
-    if baseline:
-        show_comparison(baseline, report)
-    say(f"Report: {(results / f'{stamp}.json').relative_to(ROOT)}")
+    save(pack, results, report, save_baseline, show, show_comparison)
     if stop_failure:
         raise stop_failure
 
 
-def describe(pack: Pack, jar: Path, spark: Path, seconds: int, factor: int) -> dict[str, Any]:
+def tick_times(log: str) -> dict[str, float]:
+    """Milliseconds per tick from the answers to `tick query`. The worst is the highest 99th percentile."""
+    averages = _numbers(r"Average time per tick: ([\d.,]+)ms", log)
+    percentiles = {name: _numbers(rf"\b{name}: ([\d.,]+)ms", log) for name in ("P50", "P95", "P99")}
+    check(bool(averages) and all(percentiles.values()), "The server did not tell its tick times.")
+    return {
+        "average": round(statistics.mean(averages), 2),
+        "median": round(statistics.mean(percentiles["P50"]), 2),
+        "p95": round(statistics.mean(percentiles["P95"]), 2),
+        "worst": max(percentiles["P99"]),
+    }
+
+
+def _numbers(pattern: str, text: str) -> list[float]:
+    """Java writes a decimal comma in some languages."""
+    return [float(value.replace(",", ".")) for value in re.findall(pattern, text)]
+
+
+class MemoryLog:
+    """What the garbage collector did from now on."""
+
+    def __init__(self, folder: Path) -> None:
+        self.file = folder / GC_LOG
+        self.start = len(self._text())
+        self.started = time.monotonic()
+
+    def _text(self) -> str:
+        return self.file.read_text(errors="replace") if self.file.is_file() else ""
+
+    def summary(self) -> dict[str, float]:
+        return memory_use(self._text()[self.start :], time.monotonic() - self.started)
+
+
+def memory_use(log: str, seconds: float) -> dict[str, float]:
+    """Pauses, and memory used, from the lines of -Xlog:gc. G1 writes 691M->311M(744M), ZGC 214M(2%)->108M(1%)."""
+    pauses = _numbers(r"\bPause\b.* ([\d.,]+)ms", log)
+    changes = [(int(old), int(new)) for old, new in re.findall(r"(\d+)M(?:\(\d+%\))?->(\d+)M", log)]
+    allocated = sum(max(0, later[0] - earlier[1]) for earlier, later in itertools.pairwise(changes))
+    return {
+        "pauses": len(pauses),
+        "pause_total_ms": round(sum(pauses), 1),
+        "longest_pause_ms": round(max(pauses, default=0.0), 1),
+        "allocated_mb_per_s": round(allocated / seconds, 1),
+        "peak_mb": max((old for old, _ in changes), default=0),
+    }
+
+
+def save(
+    pack: Pack,
+    results: Path,
+    report: dict[str, Any],
+    save_baseline: bool,
+    show: Callable[[dict[str, Any]], None],
+    show_comparison: Callable[[dict[str, Any], dict[str, Any]], None],
+) -> None:
+    """Saves and shows a report, and compares it with the baseline from before this run."""
+    baseline = read_report(results / "baseline.json")
+    file = results / f"{report['time']}.json"
+    write_report(file, report)
+    write_report(results / "latest.json", report)
+    show(report)
+    if baseline and baseline.get("format") != FORMAT:
+        if not save_baseline:
+            say(OLD_BASELINE)
+    elif baseline:
+        show_comparison(baseline, report)
+    if save_baseline or not baseline:
+        write_report(results / "baseline.json", report)
+        say(f"[{pack.slug}] saved as the baseline.")
+    say(f"Report: {file.relative_to(ROOT)}")
+
+
+OLD_BASELINE = "The baseline is from before this version of the profile, so it cannot be compared. Use --save-baseline."
+
+
+def compared(results: Path, command: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The baseline and the latest report."""
+    baseline, latest = read_report(results / "baseline.json"), read_report(results / "latest.json")
+    if not baseline or not latest:
+        raise SetupError(f"There are no results yet. Run: {command}")
+    if baseline.get("format") != FORMAT or latest.get("format") != FORMAT:
+        raise SetupError(OLD_BASELINE)
+    if baseline["time"] == latest["time"]:
+        raise SetupError(f"The latest run is the baseline. Run {command} again to compare with it.")
+    return baseline, latest
+
+
+def describe(pack: Pack, seconds: int, factor: int) -> dict[str, Any]:
     """What a run was made with, to compare it with another one."""
     return {
+        "format": FORMAT,
         "pack": pack.slug,
         "version": pack.version,
         "minecraft": pack.mc_version,
         "loader": " ".join(pack.loader),
         "mods": sorted(project.name for project in pack.projects),
         "mod_files": {project.name: _file_name(project) for project in pack.projects},
-        "packops": packops.describe(jar),
-        "spark": file_hash(spark, "sha256"),
         "seconds": seconds,
         "load": factor,
         "busy_cpus_before": busy_cpus(),
@@ -212,85 +256,61 @@ def _file_name(project: Project) -> str:
     return min(project.files, key=lambda file: file["type"])["file_name"] if project.files else ""
 
 
-def _without_included(pack: Pack, mods: list[Path]) -> list[Path]:
-    """The loader refuses two copies of a mod, so a pack that ships spark itself keeps its own."""
-    ships_spark = any(project.name == "spark" and project.exported for project in pack.projects)
-    return mods[1:] if ships_spark else mods
-
-
 def compare(pack: Pack) -> None:
-    results = PERF / pack.slug
-    baseline, latest = read_report(results / "baseline.json"), read_report(results / "latest.json")
-    if not baseline or not latest:
-        raise SetupError(f"{pack.slug} has no results yet. Run: just profile {pack.slug}")
-    if baseline["time"] == latest["time"]:
-        raise SetupError(f"The latest run is the baseline. Run just profile {pack.slug} again to compare with it.")
-    show_comparison(baseline, latest)
+    show_comparison(*compared(PERF / pack.slug, f"just profile {pack.slug}"))
 
 
 def show(report: dict[str, Any]) -> None:
-    measured = report["measured"]
-    ticks, gc = measured["ticks"], measured["gc"]
+    ticks = report["ticks"]
     say(
-        f"[{report['pack']}] tick time: {ticks['mspt_avg']} ms average, {ticks['mspt_p95']} ms p95, "
-        f"{ticks['mspt_max']} ms worst. {ticks['ticks_over_50ms']} of {ticks['ticks']} ticks took over 50 ms."
+        f"[{report['pack']}] tick time: {ticks['average']} ms average, {ticks['median']} ms median, "
+        f"{ticks['p95']} ms p95, {ticks['worst']} ms p99 in the worst {QUERY_EVERY} s. Above 50 ms the server lags."
     )
-    say(
-        f"Memory: {measured['heap']['peak_mb']} MB peak, {measured['allocation']['mb_per_s']} MB/s allocated. "
-        f"Garbage collection paused the game {gc['pauses']} times, {gc['pause_total_ms']} ms in total and "
-        f"{gc['longest_pause_ms']} ms at most. The server started in {report['start_seconds']} s."
-    )
-    say("Most expensive mods, in ms per server tick. The total includes the game's own work that runs inside a mod's")
-    say("code, so a high total with little of its own is a lead, not proof. Totals can overlap.")
-    say("   total     own")
-    profiled_ticks = report["server_analysis"]["meta"]["ticks"]
-    for mod in slowest_mods(report["server_analysis"])[:10]:
-        say(f"  {mod[PER_TICK]:6.2f}  {mod['server_thread_self'] / profiled_ticks:6.2f}  {mod['mod']}")
+    show_memory(report["memory"])
+    say(f"The server started in {report['start_seconds']} s.")
 
 
-def slowest_mods(analysis: dict[str, Any]) -> list[dict[str, Any]]:
-    """Without the game, the loader and Java: nearly everything runs inside them."""
-    mods = [mod for mod in analysis["mods"] if not mod.get("platform") and mod.get(PER_TICK)]
-    return sorted(mods, key=lambda mod: -mod[PER_TICK])
+def show_memory(memory: dict[str, float]) -> None:
+    say(
+        f"Memory: {memory['peak_mb']} MB peak, {memory['allocated_mb_per_s']} MB/s allocated. Garbage collection "
+        f"paused the game {memory['pauses']} times, {memory['pause_total_ms']} ms in total and "
+        f"{memory['longest_pause_ms']} ms at most."
+    )
+
+
+Row = tuple[str, str, Callable[[dict[str, Any]], float]]
+MEMORY_ROWS: tuple[Row, ...] = (
+    ("GC pauses", "ms", lambda run: run["memory"]["pause_total_ms"]),
+    ("longest pause", "ms", lambda run: run["memory"]["longest_pause_ms"]),
+    ("allocation", "MB/s", lambda run: run["memory"]["allocated_mb_per_s"]),
+    ("peak memory", "MB", lambda run: run["memory"]["peak_mb"]),
+    ("start", "s", lambda run: run["start_seconds"]),
+)
+TICK_ROWS: tuple[Row, ...] = (
+    ("average tick", "ms", lambda run: run["ticks"]["average"]),
+    ("median tick", "ms", lambda run: run["ticks"]["median"]),
+    ("p95 tick", "ms", lambda run: run["ticks"]["p95"]),
+    ("worst p99", "ms", lambda run: run["ticks"]["worst"]),
+)
 
 
 def show_comparison(before: dict[str, Any], after: dict[str, Any]) -> None:
+    show_changes(before, after, differences(before, after), (*TICK_ROWS, *MEMORY_ROWS), is_slower(before, after))
+
+
+def show_changes(
+    before: dict[str, Any], after: dict[str, Any], warnings: list[str], rows: tuple[Row, ...], slower: bool
+) -> None:
     say(f"\nCompared with the baseline from {before['time']} (version {before['version']}):")
-    for warning in differences(before, after):
+    for warning in warnings:
         say(f"  Warning: {warning}")
-    for label, unit, path in (
-        ("average tick", "ms", ("measured", "ticks", "mspt_avg")),
-        ("p95 tick", "ms", ("measured", "ticks", "mspt_p95")),
-        ("worst tick", "ms", ("measured", "ticks", "mspt_max")),
-        ("over 50 ms", "ticks", ("measured", "ticks", "ticks_over_50ms")),
-        ("GC pauses", "ms", ("measured", "gc", "pause_total_ms")),
-        ("longest pause", "ms", ("measured", "gc", "longest_pause_ms")),
-        ("allocation", "MB/s", ("measured", "allocation", "mb_per_s")),
-        ("peak memory", "MB", ("measured", "heap", "peak_mb")),
-        ("server start", "s", ("start_seconds",)),
-    ):
-        old, new = _at(before, path), _at(after, path)
+    for label, unit, value in rows:
+        old, new = value(before), value(after)
         change = f"  ({percent(old, new):+.0f} %)" if old else ""
-        say(f"  {label:13} {old:9.6g} -> {new:9.6g} {unit}{change}")
-    # The comparison by mod was made during the run, against the baseline of that moment.
-    if after.get("baseline_time") == before["time"]:
-        changed = changed_mods(after)
-        if changed:
-            say("  Biggest changes by mod (total ms per server tick):")
-        for mod in changed[:8]:
-            say(f"    {mod['server_thread_per_tick_delta']:+6.2f}  {mod['mod']}")
+        say(f"  {label:13} {old:9.5g} -> {new:9.5g} {unit}{change}")
     for line in pack_changes(before, after):
         say(f"  {line}")
-    say("  Result: " + ("SLOWER than the baseline." if is_slower(before, after) else "no clear slowdown."))
-
-
-def changed_mods(report: dict[str, Any]) -> list[dict[str, Any]]:
-    """The mods whose time per tick changed, largest change first. Smaller changes than this are noise."""
-    delta = "server_thread_per_tick_delta"
-    analyses = (report["analysis"], report.get("server_analysis", {"mods": []}))
-    platform = {mod["mod"] for analysis in analyses for mod in analysis["mods"] if mod.get("platform")}
-    mods = [m for m in report["comparison"]["mods"] if m["mod"] not in platform and abs(m.get(delta) or 0) >= 0.05]
-    return sorted(mods, key=lambda m: -abs(m[delta]))
+    say("  Result: " + ("SLOWER than the baseline." if slower else "no clear slowdown."))
 
 
 def pack_changes(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
@@ -301,8 +321,6 @@ def pack_changes(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
         for label, names in (("Added", new - old), ("Removed", old - new))
         if names
     ]
-    if "mod_files" not in before or "mod_files" not in after:
-        return [*lines, "Updated mods are unknown: one of the reports is from before versions were saved."]
     was, now = before["mod_files"], after["mod_files"]
     updated = [f"  {name}: {was[name]} -> {now[name]}" for name in sorted(old & new) if was[name] != now[name]]
     return [*lines, f"Updated since the baseline ({len(updated)}):", *updated] if updated else lines
@@ -311,9 +329,7 @@ def pack_changes(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
 def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     """Reasons why these two runs may differ for another cause than the pack."""
     found = []
-    if _packops(before)["sha256"] != _packops(after)["sha256"]:
-        found.append("the Packops build changed, so a difference may come from Packops and not the pack.")
-    for key, label in (("spark", "spark"), ("loader", "the loader"), ("load", "the load"), ("seconds", "the duration")):
+    for key, label in (("loader", "the loader"), ("load", "the load"), ("seconds", "the duration")):
         if before[key] != after[key]:
             found.append(f"{label} is not the same in both runs.")
     if before["jvm"] != after["jvm"]:
@@ -325,21 +341,9 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     return found
 
 
-def _packops(report: dict[str, Any]) -> dict[str, str]:
-    """Packops was called Questy in reports from before 2026-12-24."""
-    return report["packops"] if "packops" in report else report["questy"]
-
-
 def is_slower(before: dict[str, Any], after: dict[str, Any]) -> bool:
-    old, new = before["measured"]["ticks"]["mspt_avg"], after["measured"]["ticks"]["mspt_avg"]
+    old, new = before["ticks"]["average"], after["ticks"]["average"]
     return new - old > SLOWER_BY_MS and percent(old, new) > SLOWER_BY_PERCENT
-
-
-def _at(report: dict[str, Any], path: tuple[str, ...]) -> float:
-    value: Any = report
-    for key in path:
-        value = value[key]
-    return value
 
 
 def percent(old: float, new: float) -> float:
@@ -358,22 +362,15 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
 # --- the inspect server --------------------------------------------------------------------------
 
 
-def inspect_mods(pack: Pack) -> list[Path]:
-    """Packops, and spark if the pack does not have it itself."""
-    if not packops.supports(pack):
-        raise SetupError(f"Packops only supports Minecraft {' '.join(packops.SUPPORTED)}.")
-    return _without_included(pack, [mod for mod in (pinned_mod(pack, "spark"), packops.latest_jar()) if mod])
-
-
 def install_inspect_server(
-    pack: Pack, port: int, mcp_port: int, mods: list[Path], questpack: str | None, fresh_quests: bool
-) -> str:
-    """The server with the pack's quests and the edits of the last session. Returns the log line of Packops."""
+    pack: Pack, port: int, mcp_port: int, jar: Path, questpack: str | None, fresh_quests: bool
+) -> None:
+    """The server with Packops, the pack's quests and the edits of the last session."""
     folder = pack.run_dir("inspect")
     session, edits = quests.start(pack, questpack, fresh_quests)
-    install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
+    install_server(pack, folder, port, WORLD, fresh=False, mods=[jar])
     session.sync(edits)
-    return packops.configure(folder, mcp_port, session.questpack)
+    packops.configure(folder, mcp_port, session.questpack)
 
 
 def _client(pack: Pack) -> packops.Client:

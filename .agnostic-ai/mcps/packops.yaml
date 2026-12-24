@@ -1,6 +1,6 @@
 name: packops
 description: >-
-  Quest, recipe, scan and profiling tools of the Packops mod, on the disposable server
+  Quest, recipe and scan tools of the Packops mod, on the disposable server
   that `just prepare <slug> --server` installs. Only reachable while that server runs.
 type: http
 # The same port as INSPECT_PORT in scripts/packtools/packops.py.

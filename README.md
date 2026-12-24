@@ -65,9 +65,9 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
 | `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
-| `just profile <slug> --client` | Measure the FPS, memory and time per mod of the game itself, in a window |
+| `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window |
 | `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's |
-| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops and spark |
+| `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops |
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
@@ -83,7 +83,9 @@ These commands, except those for Prism, accept the [Minecraft EULA](https://aka.
 
 The client profile builds the same world with the same mobs each time, and stands still in it with V-Sync and the FPS limit off. Keep its window visible and leave the computer alone while it runs. The window's size changes the FPS, so runs in different sizes are not compared. A screenshot next to the report shows what was measured.
 
-Profiling uses the newest Packops jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
+Profiling adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. There are no times per mod.
+
+Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
 
 ### Let an agent play
 

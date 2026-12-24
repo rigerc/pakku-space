@@ -38,6 +38,12 @@ def latest_jar() -> Path:
     return jar
 
 
+def jar_for(pack: Pack) -> Path:
+    if not supports(pack):
+        raise SetupError(f"Packops only supports Minecraft {' '.join(SUPPORTED)}.")
+    return latest_jar()
+
+
 def _newest_source(project: Path) -> float:
     roots = [project / name for name in SOURCES]
     files = [p for root in roots for p in ([root] if root.is_file() else root.rglob("*")) if p.is_file()]
@@ -48,14 +54,13 @@ def describe(jar: Path) -> dict[str, str]:
     return {"file": jar.name, "sha256": file_hash(jar, "sha256")}
 
 
-def configure(folder: Path, port: int, questpack: str = "") -> str:
-    """Writes Packops's config for this game. Returns the log line that says it is ready."""
+def configure(folder: Path, port: int, questpack: str = "") -> None:
+    """Writes Packops's config for this game."""
     path = folder / CONFIG
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f'[mcp]\nenabled = true\nbind = "127.0.0.1"\nport = {port}\n\n[boundless]\npackId = "{questpack}"\n'
     )
-    return f"Packops MCP server listening at http://127.0.0.1:{port}/mcp"
 
 
 def configured_port(folder: Path) -> int | None:
@@ -112,15 +117,9 @@ class Client:
         result = self.finish(self.start("resources/read", {"uri": f"skill://{name}/SKILL.md"}, 30), "resources/read")
         return "\n".join(part["text"] for part in result["contents"])
 
-    def begin(self, tool: str, timeout: float = 120, **arguments: Any) -> http.client.HTTPConnection:
-        return self.start("tools/call", {"name": tool, "arguments": arguments}, timeout)
-
-    def end(self, connection: http.client.HTTPConnection, tool: str) -> dict[str, Any]:
-        result = self.finish(connection, tool)
+    def call(self, tool: str, timeout: float = 120, **arguments: Any) -> dict[str, Any]:
+        result = self.finish(self.start("tools/call", {"name": tool, "arguments": arguments}, timeout), tool)
         content = result.get("structuredContent") or {}
         failed = result.get("isError") or content.get("success") is False
         check(not failed, f"{tool} failed: {json.dumps(content or result, indent=2, ensure_ascii=False)}")
         return content.get("data", content)
-
-    def call(self, tool: str, timeout: float = 120, **arguments: Any) -> dict[str, Any]:
-        return self.end(self.begin(tool, timeout, **arguments), tool)

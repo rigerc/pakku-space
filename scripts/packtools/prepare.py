@@ -24,9 +24,10 @@ def client(pack: Pack, with_packops: bool) -> None:
     """The exported pack as a profile for launch_client. Its worlds stay."""
     require_login()
     folder = pack.run_dir("mcp-client")
-    mods, port = [], packops.INSPECT_PORT
+    mods: list[Path] = []
+    port = packops.INSPECT_PORT
     if with_packops:
-        mods = perf.inspect_mods(pack)
+        mods = [packops.jar_for(pack)]
         if not is_free(port):
             raise SetupError(
                 f"Port {port} is in use. Stop the game with Packops first, so that its tools reach one game."
@@ -49,8 +50,8 @@ def client(pack: Pack, with_packops: bool) -> None:
 
 
 def server(pack: Pack, questpack: str | None, fresh_quests: bool) -> None:
-    """The exported server with Packops and spark, for start_server. Its world and edited quests stay."""
-    mods = perf.inspect_mods(pack)
+    """The exported server with Packops, for start_server. Its world and edited quests stay."""
+    jar = packops.jar_for(pack)
     folder, name = pack.run_dir("inspect"), f"{pack.slug}-server"
     port, mcp_port = free_port(), packops.inspect_port()
     with locked(pack.run_dir(".inspect.lock")):
@@ -59,7 +60,7 @@ def server(pack: Pack, questpack: str | None, fresh_quests: bool) -> None:
         # Registering runs the NeoForge installer in the folder, so the pack's files have to come after it.
         prepare(folder, fresh=False)
         register(pack, "server", name, folder)
-        perf.install_inspect_server(pack, port, mcp_port, mods, questpack, fresh_quests)
+        perf.install_inspect_server(pack, port, mcp_port, jar, questpack, fresh_quests)
         write_options(folder / SERVER_FILE, read_options(folder / SERVER_FILE, SERVER_MEMORY))
         become_java(folder / "run.sh")
     say(f"[{pack.slug}] ready. Start it with the headlessmc MCP tool:")
