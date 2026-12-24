@@ -1,13 +1,13 @@
 ---
 name: questline-authoring
-description: Create, extend, redesign, audit, balance or validate questlines for the Minecraft modpacks in packs/, for Boundless and Ember's Questing, with the Questy tools on a disposable server. Use whenever the user mentions quests, a questline, chapter, quest book, quest rewards, Boundless, Ember's Questing or Questy for a pack, even if they only say "add quests for <mod>". Not for adding mods, exporting packs or profiling.
+description: Create, extend, redesign, audit, balance or validate questlines for the Minecraft modpacks in packs/, for Boundless and Ember's Questing, with the Packops tools on a disposable server. Use whenever the user mentions quests, a questline, chapter, quest book, quest rewards, Boundless, Ember's Questing or Packops for a pack, even if they only say "add quests for <mod>". Not for adding mods, exporting packs or profiling.
 ---
 
 # Questline authoring
 
-Take a questline from idea to reviewed files in `packs/<slug>/config/`. Questy is a mod: its tools run
+Take a questline from idea to reviewed files in `packs/<slug>/config/`. Packops is a mod: its tools run
 inside a Minecraft server and edit quests with the pack's real items, recipes and advancements. The
-server is a disposable copy in `.run/`. You supply the design; Questy supplies the facts and the safe
+server is a disposable copy in `.run/`. You supply the design; Packops supplies the facts and the safe
 writes.
 
 **Done when** the quests are written on the server, the validators pass, the user has seen the change
@@ -27,10 +27,10 @@ grep -oE '"(boundless|embersquesting|ftb-quests)-[^"]*\.jar"' packs/<slug>/pakku
 | Only `embersquesting-*` | Read [references/embers-questing.md](references/embers-questing.md) before step 1 |
 | Only `boundless-*` | Read [references/boundless.md](references/boundless.md) before step 1 |
 | Both | Ask which one, unless the user named it, and say how many quests each has. Pass it as `target` (`embers` or `boundless`) to the generation tools and leave the other mod's quests alone |
-| `ftb-quests-*` | Questy cannot edit FTB Quests yet. Say so and stop. Do not write its files by hand |
+| `ftb-quests-*` | Packops cannot edit FTB Quests yet. Say so and stop. Do not write its files by hand |
 | None | Say so and stop. Never add a quest mod without permission |
 
-Questy only runs on Minecraft 1.21.1 with NeoForge; `just inspect` refuses other packs. If the user
+Packops only runs on Minecraft 1.21.1 with NeoForge; `just inspect` refuses other packs. If the user
 asked for a mod the pack does not have, say so instead of switching.
 
 ## Approval gates
@@ -56,7 +56,7 @@ just inspect <slug>
 It is ready after about a minute, when this succeeds:
 
 ```sh
-bin/questy <slug> questy_status
+bin/packops <slug> packops_status
 ```
 
 Check `server_type: dedicated`, and that the quest mod is installed with a path under
@@ -69,15 +69,19 @@ Check `server_type: dedicated`, and that the quest mod is installed with a path 
   `just quests-pull <slug>` before you add more. `--fresh-quests` starts from the pack's quests and saves
   the old edits as a patch first. Ask the user before using it on work you do not recognise.
 - **Stop** with `just inspect-stop <slug>`, not by killing the task, so that the server saves.
-- "Questy's source is newer" is a warning. Mention it, and do not build Questy unasked.
+- "Packops's source is newer" is a warning. Mention it, and do not build Packops unasked.
 
-Calling tools:
+**Calling tools:** use the `packops` MCP tools if you have them, otherwise `bin/packops`. MCP calls do not
+name a pack: they reach whichever server has port 8766, which may be another pack's or another
+worktree's. So before your first write through MCP, and again after a restart, call `packops_status` and
+check that the quest path is in this checkout's `.run/<slug>/inspect/`. If it is not, or if
+`just inspect` warned that the port is in use, use `bin/packops`, which always finds the right server.
 
 ```sh
-bin/questy <slug>                          # list the tools
-bin/questy <slug> --schema <tool>          # its arguments
-bin/questy <slug> <tool> '{"key": 1}'      # call it
-bin/questy <slug> <tool> @file.json        # the same, for large arguments
+bin/packops <slug>                          # list the tools
+bin/packops <slug> --schema <tool>          # its arguments
+bin/packops <slug> <tool> '{"key": 1}'      # call it
+bin/packops <slug> <tool> @file.json        # the same, for large arguments
 ```
 
 Schemas win over anything written here. Keep JSON files in your scratch folder, not in the repo.
@@ -86,8 +90,8 @@ Schemas win over anything written here. Keep JSON files in your scratch folder, 
 
 - **Existing quests:** read several in full. Learn the IDs, tone, reward sizes and layout. Also read
   `docs/questlines/<slug>-*.md` if there are any.
-- **The mod:** `list_mods`, `search_items` with `mod_id`, `search_recipes`, `get_item_usages`,
-  `list_advancements` with `namespace`, `scan_guidebooks`. `scan_world_content` lists tags, biomes,
+- **The mod:** `list_mods`, `search_items` with `mod_id`, `search_recipes`, `get_recipe` for one
+  recipe with its counts and chances, `get_item_usages`, `list_advancements` with `namespace`, `scan_guidebooks`. `scan_world_content` lists tags, biomes,
   structures and dimensions.
 - **Progression:** trace from recipes what comes first and what gates what. Recipes on this server beat
   your memory of the mod, because packs change them.
@@ -169,7 +173,7 @@ never writes to the pack.
 5. Run `just check <slug>`, then `just inspect-stop <slug>`.
 
 To look at the quests in game, the user can run `just client <slug>`, or `just prism <slug>` for their
-own launcher. Both open windows, so run them only when asked. Never put Questy in a pack.
+own launcher. Both open windows, so run them only when asked. Never put Packops in a pack.
 
 Report the questline, the quests added, changed and deleted, the validators' results, what was not tested
 in game, and whether the pack was updated. Put the same in the brief file.

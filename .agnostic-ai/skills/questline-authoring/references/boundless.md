@@ -1,7 +1,7 @@
 # Boundless
 
-Tried with Boundless 12.2 and Questy 0.1.0 on this repo's inspect server. Questy's own guide covers
-generation and its prompts: `bin/questy <slug> --skill questy-workflow`. Its brief and approval steps are
+Tried with Boundless 12.2 and Packops 0.1.0 on this repo's inspect server. Packops's own guide covers
+generation and its prompts: `bin/packops <slug> --skill packops-workflow`. Its brief and approval steps are
 the ones in SKILL.md.
 
 ## Contents
@@ -19,13 +19,13 @@ the ones in SKILL.md.
 
 ## Connect
 
-Quests are in questpacks: `packs/<slug>/config/boundless/questpacks/<id>/`. Questy edits one at a time.
+Quests are in questpacks: `packs/<slug>/config/boundless/questpacks/<id>/`. Packops edits one at a time.
 
 - **One questpack in the pack:** `just inspect <slug>` picks it.
 - **None or several:** add `--questpack <id>`. A new ID starts an empty questpack. Ask the user which one,
   or what to call the new one. The choice is remembered for later starts.
 
-In `questy_status`, check `boundless.pack_id` and that `configured_pack_path` is under
+In `packops_status`, check `boundless.pack_id` and that `configured_pack_path` is under
 `.run/<slug>/inspect/`.
 
 ## Tools
@@ -42,7 +42,7 @@ In `questy_status`, check `boundless.pack_id` and that `configured_pack_path` is
 | Delete | `delete_quest`, `delete_category`, `delete_subcategory` | previews; needs `confirm: true` |
 | Generated draft | `apply_generation` with `mode: "merge"` | previews; needs `confirm: true` |
 
-- Merge mode skips existing IDs that Questy does not manage and counts them in
+- Merge mode skips existing IDs that Packops does not manage and counts them in
   `skipped_unmanaged_conflicts`. To change existing quests, patch them.
 - Never use `wipe_pack` or `replace_managed` unless the user asked for that outcome. Both delete quests
   that are missing from your payload.
@@ -160,7 +160,7 @@ a token, so write a literal slash as `//` (`and//or`).
 
 ## Shapes that fail silently
 
-Questy refuses to write the first three, and its validators report them in older quests.
+Packops refuses to write the first three, and its validators report them in older quests.
 
 | Written | Result in game |
 |---|---|

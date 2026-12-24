@@ -15,10 +15,12 @@
 /.codex/agents/
 /.codex/config.toml
 /.codex/hooks.json
+/.mcp.json
 /.opencode/agents/
 /.opencode/commands/
 /.opencode/plugins/
 /.opencode/skills/
+/.pi/mcp.json
 /.pi/prompts/
 /.pi/skills/
 /AGENTS.md

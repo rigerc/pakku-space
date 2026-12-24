@@ -49,8 +49,8 @@ def test_missing_project_fails(make_pack: MakePack) -> None:
 
 def test_unknown_jar_fails(make_pack: MakePack) -> None:
     pack = make_pack(project("jei"))
-    write_archives(pack, ("jei",), ("jei",), {"mods/questy-0.1.0.jar": b"not in the lock file"})
-    with pytest.raises(CheckFailed, match=r"unexpected file mods/questy-0\.1\.0\.jar"):
+    write_archives(pack, ("jei",), ("jei",), {"mods/packops-0.1.0.jar": b"not in the lock file"})
+    with pytest.raises(CheckFailed, match=r"unexpected file mods/packops-0\.1\.0\.jar"):
         verify_archives(pack)
 
 

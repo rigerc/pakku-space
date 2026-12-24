@@ -64,7 +64,7 @@ profile slug *options:
 profile-compare slug:
     @python3 -m packtools profile-compare "$@"
 
-# Keep a server with Questy and spark running for bin/questy [--questpack ID] [--fresh-quests]
+# Keep a server with Packops and spark running for bin/packops [--questpack ID] [--fresh-quests]
 inspect slug *options:
     @python3 -m packtools inspect "$@"
 

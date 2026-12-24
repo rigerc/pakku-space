@@ -1,12 +1,12 @@
 # Ember's Questing
 
-Tried with Ember's Questing 1.12.0 and Questy 0.1.0 on this repo's inspect server.
+Tried with Ember's Questing 1.12.0 and Packops 0.1.0 on this repo's inspect server.
 
-Questy documents the file format, write modes, refusals, renaming, player progress and undo itself. Read
+Packops documents the file format, write modes, refusals, renaming, player progress and undo itself. Read
 that first; it matches the running version:
 
 ```sh
-bin/questy <slug> --skill questy-embers
+bin/packops <slug> --skill packops-embers
 ```
 
 ## Files
@@ -18,7 +18,7 @@ the same folder is under `.run/<slug>/inspect/`.
 The mod writes `pack/`, `previews/` and `problems.txt` there. `just quests-pull` leaves them out. If the
 user has made own textures in `pack/`, copy those by hand.
 
-In `questy_status`, check `embers.installed: true` and the path in `embers.config_dir`.
+In `packops_status`, check `embers.installed: true` and the path in `embers.config_dir`.
 
 ## Tools
 
@@ -27,7 +27,7 @@ In `questy_status`, check `embers.installed: true` and the path in `embers.confi
 | See what is there | `eq_get_pack`, `eq_list_quests`, `eq_get` | reads |
 | New chapter with its quests, or any edit | `eq_write`, one batch of `entries` | **writes** |
 | Change a quest's ID or chapter | `eq_rename_quest`, never create plus delete | **writes** |
-| Reload files edited outside Questy | `eq_reload` | **writes** |
+| Reload files edited outside Packops | `eq_reload` | **writes** |
 | Delete | `eq_delete` | previews; needs `confirm: true` |
 | Positions | `eq_auto_layout` with `chapter_id` | previews; replaces positions placed by hand unless `keep_existing: true` |
 | Problems | `eq_validate`; with `entries` it checks JSON that is not written yet | reads |

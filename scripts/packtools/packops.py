@@ -1,4 +1,4 @@
-"""Finds the local Questy build and calls its tools on a running server."""
+"""Finds the local Packops build and calls its tools on a running server."""
 
 from __future__ import annotations
 
@@ -10,9 +10,13 @@ from pathlib import Path
 from typing import Any
 
 from .core import CheckFailed, Pack, SetupError, check, file_hash, say
+from .process import free_port, is_free
 
 SUPPORTED = ("1.21.1", "neoforge")
 SOURCES = ("src/main", "build.gradle", "gradle.properties")
+# Also in .agnostic-ai/mcps/packops.yaml. Not Packops's default of 8765, which a game being played may use:
+# agents would then edit quests there.
+INSPECT_PORT = 8766
 
 
 def supports(pack: Pack) -> bool:
@@ -21,14 +25,14 @@ def supports(pack: Pack) -> bool:
 
 def latest_jar() -> Path:
     """The newest local build. It is never pinned; reports record which one was used."""
-    project = Path(os.environ.get("QUESTY_DIR") or Path.home() / ".t3/projects/questy") / "questy-mod"
+    project = Path(os.environ.get("PACKOPS_DIR") or Path.home() / ".t3/projects/packops") / "packops-mod"
     # Only the plain jar: not -sources, -javadoc or similar.
-    jars = [j for j in (project / "build/libs").glob("questy-*.jar") if re.fullmatch(r"questy-\d[\d.]*\.jar", j.name)]
+    jars = [j for j in (project / "build/libs").glob("packops-*.jar") if re.fullmatch(r"packops-\d[\d.]*\.jar", j.name)]
     if not jars:
-        raise SetupError(f"No Questy jar in {project / 'build/libs'}. Build Questy, or set QUESTY_DIR.")
+        raise SetupError(f"No Packops jar in {project / 'build/libs'}. Build Packops, or set PACKOPS_DIR.")
     jar = max(jars, key=lambda path: path.stat().st_mtime)
     if _newest_source(project) > jar.stat().st_mtime:
-        say(f"Warning: Questy's source is newer than {jar.name}. Build Questy to test your latest changes.")
+        say(f"Warning: Packops's source is newer than {jar.name}. Build Packops to test your latest changes.")
     return jar
 
 
@@ -43,13 +47,25 @@ def describe(jar: Path) -> dict[str, str]:
 
 
 def configure(folder: Path, port: int, questpack: str = "") -> str:
-    """Writes Questy's config for this server. Returns the log line that says it is ready."""
-    path = folder / "config" / "questy-common.toml"
+    """Writes Packops's config for this server. Returns the log line that says it is ready."""
+    path = folder / "config" / "packops-common.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f'[mcp]\nenabled = true\nbind = "127.0.0.1"\nport = {port}\n\n[boundless]\npackId = "{questpack}"\n'
     )
-    return f"Questy MCP server listening at http://127.0.0.1:{port}/mcp"
+    return f"Packops MCP server listening at http://127.0.0.1:{port}/mcp"
+
+
+def inspect_port() -> int:
+    """The port agents have in their MCP config, or any free one if another server has it."""
+    wanted = os.environ.get("PACKOPS_PORT") or str(INSPECT_PORT)
+    if not re.fullmatch(r"\d{1,5}", wanted) or not 0 < int(wanted) < 65536:
+        raise SetupError(f"PACKOPS_PORT must be a port number, not '{wanted}'.")
+    if is_free(int(wanted)):
+        return int(wanted)
+    say(f"Warning: port {wanted} is in use, so the packops MCP tools of agents do not reach this server.")
+    say("Use bin/packops for it instead.")
+    return free_port()
 
 
 class Client:
@@ -63,24 +79,24 @@ class Client:
         try:
             connection.request("POST", "/mcp", body, {"Content-Type": "application/json"})
         except OSError as error:
-            raise CheckFailed(f"Questy does not answer on port {self.port}: {error}") from error
+            raise CheckFailed(f"Packops does not answer on port {self.port}: {error}") from error
         return connection
 
     def finish(self, connection: http.client.HTTPConnection, method: str) -> dict[str, Any]:
         try:
             response = json.load(connection.getresponse())
         except (OSError, ValueError, http.client.HTTPException) as error:
-            raise CheckFailed(f"Questy {method} failed: {error}") from error
+            raise CheckFailed(f"Packops {method} failed: {error}") from error
         finally:
             connection.close()
-        check("result" in response, f"Questy {method} returned an error: {json.dumps(response.get('error'))}")
+        check("result" in response, f"Packops {method} returned an error: {json.dumps(response.get('error'))}")
         return response["result"]
 
     def tools(self) -> list[dict[str, Any]]:
         return self.finish(self.start("tools/list", {}, 30), "tools/list")["tools"]
 
     def skill(self, name: str) -> str:
-        """A guide for agents that the running Questy ships."""
+        """A guide for agents that the running Packops ships."""
         result = self.finish(self.start("resources/read", {"uri": f"skill://{name}/SKILL.md"}, 30), "resources/read")
         return "\n".join(part["text"] for part in result["contents"])
 

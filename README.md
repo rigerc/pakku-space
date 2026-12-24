@@ -66,7 +66,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
-| `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>`, or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
+| `just inspect <slug>` | Keep a server running to question with `bin/packops <slug>`, or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just inspect-stop <slug>` | Stop that server |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
@@ -80,7 +80,9 @@ Only one client runs at a time: `just test`, `just client`, `just prism-launch` 
 
 These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 
-Profiling uses the newest Questy jar found in `~/.t3/projects/questy`. Set `QUESTY_DIR` if it is elsewhere.
+Profiling uses the newest Packops jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
+
+Agents get the server of `just inspect` as the MCP server `packops`, at `http://127.0.0.1:8766/mcp`. It only answers while that server runs, so an agent that was started earlier may have to reconnect. If the port is taken, `just inspect` uses another one and says so; `bin/packops <slug>` always finds the right server. `PACKOPS_PORT` changes the port of the server, but not the address agents use, which is in `.agnostic-ai/mcps/packops.yaml`.
 
 Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
 
