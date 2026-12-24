@@ -1,5 +1,7 @@
 # Plan: Pakku monorepo with headless testing and profiling
 
+> Questy was renamed to Packops on 2026-12-24. This plan keeps the old names; `bin/questy` is now `bin/packops`.
+
 Status: in progress. Last updated 2026-12-23.
 
 | Step | State |

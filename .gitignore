@@ -25,10 +25,14 @@
 /.codex/config.toml.bak
 /.codex/hooks.json
 /.codex/hooks.json.bak
+/.mcp.json
+/.mcp.json.bak
 /.opencode/agents/
 /.opencode/commands/
 /.opencode/plugins/
 /.opencode/skills/
+/.pi/mcp.json
+/.pi/mcp.json.bak
 /.pi/prompts/
 /.pi/skills/
 /AGENTS.md

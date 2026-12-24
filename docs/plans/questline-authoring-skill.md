@@ -1,5 +1,7 @@
 # Plan: questline-authoring skill
 
+> Questy was renamed to Packops on 2026-12-24. This plan keeps the old names; `bin/questy` is now `bin/packops`.
+
 Status: built. Last updated 2026-12-24. Steps 1 to 5 are done; step 6, the first real use, is open.
 
 Changed while building:

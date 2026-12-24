@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from packtools import perf, questy
-from packtools.core import Pack, SetupError
+from packtools import packops, perf
+from packtools.core import ROOT, Pack, SetupError
 from packtools.perf import (
     CHUNKS_KEPT,
     Load,
@@ -26,7 +27,7 @@ from packtools.perf import (
 
 def report(average: float, **changes: Any) -> dict[str, Any]:
     base = {
-        "questy": {"sha256": "a"},
+        "packops": {"sha256": "a"},
         "spark": "s",
         "loader": "n",
         "load": 1,
@@ -45,10 +46,17 @@ def test_is_slower(before: float, after: float, slower: bool) -> None:
     assert is_slower(report(before), report(after)) is slower
 
 
-def test_a_new_questy_build_is_pointed_out() -> None:
+def test_a_new_packops_build_is_pointed_out() -> None:
     assert differences(report(1), report(1)) == []
-    (warning,) = differences(report(1), report(1, questy={"sha256": "b"}))
-    assert "Questy build changed" in warning
+    (warning,) = differences(report(1), report(1, packops={"sha256": "b"}))
+    assert "Packops build changed" in warning
+
+
+def test_a_baseline_from_before_the_rename_can_still_be_compared() -> None:
+    old = report(1, questy={"sha256": "b"})
+    del old["packops"]
+    (warning,) = differences(old, report(1))
+    assert "Packops build changed" in warning
 
 
 def test_changed_java_options_are_pointed_out() -> None:
@@ -119,24 +127,46 @@ def test_an_older_baseline_can_still_be_compared(capsys: pytest.CaptureFixture[s
 
 
 def test_latest_jar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch.setenv("QUESTY_DIR", str(tmp_path))
-    with pytest.raises(SetupError, match="No Questy jar"):
-        questy.latest_jar()
+    monkeypatch.setenv("PACKOPS_DIR", str(tmp_path))
+    with pytest.raises(SetupError, match="No Packops jar"):
+        packops.latest_jar()
 
-    libs, source = tmp_path / "questy-mod/build/libs", tmp_path / "questy-mod/src/main/A.java"
+    libs, source = tmp_path / "packops-mod/build/libs", tmp_path / "packops-mod/src/main/A.java"
     for folder in (libs, source.parent):
         folder.mkdir(parents=True)
     source.touch()
     os.utime(source, (50, 50))
-    for name, age in (("questy-0.2.0.jar", 100), ("questy-0.1.0.jar", 200), ("questy-0.2.0-sources.jar", 300)):
+    for name, age in (("packops-0.2.0.jar", 100), ("packops-0.1.0.jar", 200), ("packops-0.2.0-sources.jar", 300)):
         (libs / name).touch()
         os.utime(libs / name, (age, age))
-    assert questy.latest_jar().name == "questy-0.1.0.jar"
+    assert packops.latest_jar().name == "packops-0.1.0.jar"
     assert "Warning" not in capsys.readouterr().out
 
     os.utime(source, (400, 400))
-    questy.latest_jar()
+    packops.latest_jar()
     assert "source is newer" in capsys.readouterr().out
+
+
+def test_inspect_port(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        taken = other.getsockname()[1]
+        monkeypatch.setenv("PACKOPS_PORT", str(taken))
+        assert packops.inspect_port() != taken
+        assert f"port {taken} is in use" in capsys.readouterr().out
+    assert packops.inspect_port() == taken
+    assert not capsys.readouterr().out
+
+    for wrong in ("0", "65536", "abc"):
+        monkeypatch.setenv("PACKOPS_PORT", wrong)
+        with pytest.raises(SetupError, match="PACKOPS_PORT"):
+            packops.inspect_port()
+
+
+def test_agents_are_given_the_inspect_port() -> None:
+    config = (ROOT / ".agnostic-ai/mcps/packops.yaml").read_text()
+    assert f"url: http://127.0.0.1:{packops.INSPECT_PORT}/mcp\n" in config
 
 
 class FakeServer:

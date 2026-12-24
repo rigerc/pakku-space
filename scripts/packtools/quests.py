@@ -40,7 +40,7 @@ class Session:
         self.questpacks: set[str] = {*state.get("questpacks", []), *_questpacks(pack)}
 
     def choose_questpack(self, wanted: str | None) -> str:
-        """The Boundless questpack Questy edits, or "" if the pack has no Boundless or the choice is open."""
+        """The Boundless questpack Packops edits, or "" if the pack has no Boundless or the choice is open."""
         if not has_mod(self.pack, "boundless"):
             if wanted:
                 raise SetupError(f"{self.pack.slug} does not have Boundless, so --questpack has no use.")
@@ -78,7 +78,7 @@ class Session:
         pack, before = self.files(self.pack.dir), self.files(self.baseline)
         self._write(self.server, _merge(pack, edits))
         if self.questpack:
-            # Questy refuses a questpack that has no folder yet.
+            # Packops refuses a questpack that has no folder yet.
             (self.server / QUESTPACKS / self.questpack).mkdir(parents=True, exist_ok=True)
         # An edited file keeps its old baseline, which shows later whether the pack changed it too.
         self._write(self.baseline, _merge(pack, {name: before.get(name) for name in edits}))

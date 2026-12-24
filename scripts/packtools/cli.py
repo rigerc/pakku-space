@@ -80,12 +80,12 @@ def _parser() -> argparse.ArgumentParser:
     inspect.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
     inspect.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
 
-    questy = commands.add_parser("questy")
-    questy.add_argument("slug")
-    questy.add_argument("tool", nargs="?")
-    questy.add_argument("arguments", nargs="?", default="{}", help="JSON, or @file.json")
-    questy.add_argument("--schema", metavar="TOOL", help="show a tool's arguments")
-    questy.add_argument("--skill", metavar="NAME", help="show a guide that Questy ships")
+    packops = commands.add_parser("packops")
+    packops.add_argument("slug")
+    packops.add_argument("tool", nargs="?")
+    packops.add_argument("arguments", nargs="?", default="{}", help="JSON, or @file.json")
+    packops.add_argument("--schema", metavar="TOOL", help="show a tool's arguments")
+    packops.add_argument("--skill", metavar="NAME", help="show a guide that Packops ships")
 
     page = commands.add_parser("site", help="write a public page for players")
     page.add_argument("slug")
@@ -136,11 +136,11 @@ def _run(options: argparse.Namespace) -> int:
             perf.stop_inspect(Pack(options.slug))
         case "quests-pull":
             quests.pull(Pack(options.slug))
-        case "questy" if options.schema:
+        case "packops" if options.schema:
             perf.show_schema(Pack(options.slug), options.schema)
-        case "questy" if options.skill:
+        case "packops" if options.skill:
             perf.show_skill(Pack(options.slug), options.skill)
-        case "questy":
+        case "packops":
             perf.call_tool(Pack(options.slug), options.tool, options.arguments)
         case "site":
             site_pages.write_page(

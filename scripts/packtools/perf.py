@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import quests, questy
+from . import packops, quests
 from .build import export
 from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, file_hash, pinned_mod, say
 from .instance import install_server, locked
@@ -42,7 +42,7 @@ CHUNKS_KEPT = 64
 SLOWER_BY_PERCENT = 20.0
 SLOWER_BY_MS = 1.0
 
-# Questy leaves out the mods with the least time of their own, and lists 100 at most. Looking at the server thread
+# Packops leaves out the mods with the least time of their own, and lists 100 at most. Looking at the server thread
 # alone keeps the busy background threads from pushing out mods that slow down the tick.
 SERVER_THREAD = {"thread": "server", "top": 100}
 PER_TICK = "server_thread_inclusive_per_tick"
@@ -110,11 +110,11 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     spark = pinned_mod(pack, "spark")
     if spark is None:
         raise SetupError(f"testing/mods.json has no spark for {pack.mc_version} {pack.loader[0]}.")
-    if not questy.supports(pack):
+    if not packops.supports(pack):
         raise SetupError(
-            f"Questy only supports Minecraft {' '.join(questy.SUPPORTED)}, so this pack cannot be profiled yet."
+            f"Packops only supports Minecraft {' '.join(packops.SUPPORTED)}, so this pack cannot be profiled yet."
         )
-    jar = questy.latest_jar()
+    jar = packops.latest_jar()
     export(pack)
 
     results = PERF / pack.slug
@@ -122,8 +122,8 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
     folder, port, mcp_port = pack.run_dir("profile"), free_port(), free_port()
     with locked(pack.run_dir(".profile.lock")):
         install_server(pack, folder, port, WORLD, fresh=True, mods=_without_included(pack, [spark, jar]))
-        listening = questy.configure(folder, mcp_port)
-        # Questy reads saved profiles from here, so the baseline has to be there too.
+        listening = packops.configure(folder, mcp_port)
+        # Packops reads saved profiles from here, so the baseline has to be there too.
         saved = folder / "config" / "spark"
         saved.mkdir(parents=True, exist_ok=True)
         baseline = _read(results / "baseline.json")
@@ -138,7 +138,7 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
             "loader": " ".join(pack.loader),
             "mods": sorted(project.name for project in pack.projects),
             "mod_files": {project.name: _file_name(project) for project in pack.projects},
-            "questy": questy.describe(jar),
+            "packops": packops.describe(jar),
             "spark": file_hash(spark, "sha256"),
             "seconds": seconds,
             "load": factor,
@@ -148,36 +148,36 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool) -> None:
         started = time.monotonic()
         with Server(pack, folder, results / f"{stamp}.log", SPARK_ENV) as server:
             report["jvm"] = server.jvm
-            server.wait_for(listening, 300, "Questy start")
+            server.wait_for(listening, 300, "Packops start")
             server.wait_until_ready()
             report["start_seconds"] = round(time.monotonic() - started, 1)
-            client = questy.Client(mcp_port)
+            client = packops.Client(mcp_port)
             load = Load(server, factor)
             load.prepare()
             say(f"[{pack.slug}] warming up, then measuring for {seconds} s and profiling for {seconds} s...")
             load.run(WARM_UP)
 
-            waiting = client.begin("questy_perf_measure", seconds + 90, seconds=seconds, settle_s=0, label=stamp)
+            waiting = client.begin("packops_perf_measure", seconds + 90, seconds=seconds, settle_s=0, label=stamp)
             load.run(seconds)
-            report["measured"] = client.end(waiting, "questy_perf_measure")
+            report["measured"] = client.end(waiting, "packops_perf_measure")
 
-            client.call("questy_spark_start", label=stamp, duration_s=min(seconds + 60, 600))
+            client.call("packops_spark_start", label=stamp, duration_s=min(seconds + 60, 600))
             load.run(seconds)
-            stopped = client.call("questy_spark_stop", timeout=300)
+            stopped = client.call("packops_spark_stop", timeout=300)
             report["analysis"] = stopped["analysis"]
             report["server_analysis"] = client.call(
-                "questy_spark_analyze", timeout=300, file=stopped["file"], **SERVER_THREAD
+                "packops_spark_analyze", timeout=300, file=stopped["file"], **SERVER_THREAD
             )
             if baseline:
                 report["baseline_time"] = baseline["time"]
                 report["comparison"] = client.call(
-                    "questy_spark_compare",
+                    "packops_spark_compare",
                     timeout=300,
                     before="baseline.sparkprofile",
                     after=stopped["file"],
                     **SERVER_THREAD,
                 )
-            report["world"] = client.call("questy_world_stats", timeout=60)
+            report["world"] = client.call("packops_world_stats", timeout=60)
             # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
             stop_failure = None
             try:
@@ -304,8 +304,8 @@ def pack_changes(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
 def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     """Reasons why these two runs may differ for another cause than the pack."""
     found = []
-    if before["questy"]["sha256"] != after["questy"]["sha256"]:
-        found.append("the Questy build changed, so a difference may come from Questy and not the pack.")
+    if _packops(before)["sha256"] != _packops(after)["sha256"]:
+        found.append("the Packops build changed, so a difference may come from Packops and not the pack.")
     for key, label in (("spark", "spark"), ("loader", "the loader"), ("load", "the load"), ("seconds", "the duration")):
         if before[key] != after[key]:
             found.append(f"{label} is not the same in both runs.")
@@ -316,6 +316,11 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
         if run["busy_cpus_before"] > cpus / 4:
             found.append(f"the computer was busy before the {name} ({run['busy_cpus_before']} of {cpus} CPUs in use).")
     return found
+
+
+def _packops(report: dict[str, Any]) -> dict[str, str]:
+    """Packops was called Questy in reports from before 2026-12-24."""
+    return report["packops"] if "packops" in report else report["questy"]
 
 
 def is_slower(before: dict[str, Any], after: dict[str, Any]) -> bool:
@@ -378,25 +383,25 @@ def stop_inspect(pack: Pack) -> None:
 
 
 def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False) -> int:
-    """Keeps a server with Questy and spark running until it is interrupted."""
-    if not questy.supports(pack):
-        raise SetupError(f"Questy only supports Minecraft {' '.join(questy.SUPPORTED)}.")
-    spark, jar = pinned_mod(pack, "spark"), questy.latest_jar()
+    """Keeps a server with Packops and spark running until it is interrupted."""
+    if not packops.supports(pack):
+        raise SetupError(f"Packops only supports Minecraft {' '.join(packops.SUPPORTED)}.")
+    spark, jar = pinned_mod(pack, "spark"), packops.latest_jar()
     export(pack)
-    folder, port, mcp_port = pack.run_dir("inspect"), free_port(), free_port()
+    folder, port, mcp_port = pack.run_dir("inspect"), free_port(), packops.inspect_port()
     with locked(pack.run_dir(".inspect.lock")):
         mods = _without_included(pack, [mod for mod in (spark, jar) if mod])
         session, edits = quests.start(pack, questpack, fresh_quests)
         install_server(pack, folder, port, WORLD, fresh=False, mods=mods)
         session.sync(edits)
-        listening = questy.configure(folder, mcp_port, session.questpack)
+        listening = packops.configure(folder, mcp_port, session.questpack)
         with Server(pack, folder, folder / "logs" / "inspect.log") as server:
-            server.wait_for(listening, 300, "Questy start")
+            server.wait_for(listening, 300, "Packops start")
             server.wait_until_ready()
             _endpoint(pack).write_text(json.dumps({"mcp_port": mcp_port, "game_port": port, "pid": os.getpid()}))
             try:
-                say(f"Server at 127.0.0.1:{port}, Questy at http://127.0.0.1:{mcp_port}/mcp")
-                say(f"Try: bin/questy {pack.slug} questy_status. Stop with Ctrl-C, or: just inspect-stop {pack.slug}")
+                say(f"Server at 127.0.0.1:{port}, Packops at http://127.0.0.1:{mcp_port}/mcp")
+                say(f"Try: bin/packops {pack.slug} packops_status. Stop with Ctrl-C, or: just inspect-stop {pack.slug}")
                 while server.process.poll() is None:
                     time.sleep(0.5)
             finally:
@@ -404,15 +409,15 @@ def inspect(pack: Pack, questpack: str | None = None, fresh_quests: bool = False
             raise CheckFailed(f"The server stopped by itself. Log: {server.log}")
 
 
-def _client(pack: Pack) -> questy.Client:
+def _client(pack: Pack) -> packops.Client:
     endpoint = _running(pack)
     if endpoint is None:
         raise SetupError(f"No server to ask. Start one with: just inspect {pack.slug}")
-    return questy.Client(endpoint["mcp_port"])
+    return packops.Client(endpoint["mcp_port"])
 
 
 def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:
-    """bin/questy: lists the tools, or calls one and prints its answer as JSON."""
+    """bin/packops: lists the tools, or calls one and prints its answer as JSON."""
     client = _client(pack)
     if tool is None:
         for item in client.tools():
@@ -434,7 +439,7 @@ def call_tool(pack: Pack, tool: str | None, arguments: str) -> None:
 def show_schema(pack: Pack, tool: str) -> None:
     found = next((item for item in _client(pack).tools() if item["name"] == tool), None)
     if found is None:
-        raise SetupError(f"Questy has no tool {tool} on this server. List them with: bin/questy {pack.slug}")
+        raise SetupError(f"Packops has no tool {tool} on this server. List them with: bin/packops {pack.slug}")
     say(json.dumps(found, indent=2, ensure_ascii=False))
 
 

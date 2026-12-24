@@ -2,7 +2,7 @@ permissions:
   allow:
     - shell(bin/pakku:*)
     - shell(bin/hmc:*)
-    - shell(bin/questy:*)
+    - shell(bin/packops:*)
     - shell(just new:*)
     - shell(just import:*)
     - shell(just fetch:*)
