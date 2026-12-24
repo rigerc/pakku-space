@@ -24,6 +24,8 @@ class ProjectMeta:
     description: str
     icon_url: str | None = None
     categories: tuple[str, ...] = ()
+    # Only puts projects in order. Never shown, because it is out of date the next day.
+    downloads: int = 0
 
 
 def fetch_projects(ids: list[str]) -> dict[str, ProjectMeta]:
@@ -67,7 +69,10 @@ def parse_entry(entry: dict[str, Any]) -> ProjectMeta | None:
             slug = _text(item).lower()
             if slug and slug not in categories:
                 categories.append(slug)
-    return ProjectMeta(title, description, icon_url, tuple(sorted(categories)))
+    downloads = entry.get("downloads")
+    if not isinstance(downloads, int) or isinstance(downloads, bool) or downloads < 0:
+        downloads = 0
+    return ProjectMeta(title, description, icon_url, tuple(sorted(categories)), downloads)
 
 
 def read_cache(file: Path) -> dict[str, ProjectMeta]:
@@ -98,6 +103,7 @@ def write_cache(file: Path, meta: dict[str, ProjectMeta]) -> None:
             "description": value.description,
             "icon_url": value.icon_url,
             "categories": list(value.categories),
+            "downloads": value.downloads,
         }
         for project_id, value in sorted(meta.items())
     }

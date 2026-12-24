@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T00:00:00Z",
+  "title": "Design System: Pack pages",
+  "extensions": {
+    "colorMeta": {
+      "ground-dark": {
+        "role": "primary",
+        "displayName": "Midnight",
+        "canonical": "#0a1a4a",
+        "tonalRamp": [
+          "#040b22",
+          "#0a1a4a",
+          "#152a66",
+          "#27407f",
+          "#41507f",
+          "#7f8ea8",
+          "#c9d4f5",
+          "#e6ecfb"
+        ]
+      },
+      "technology-dark": {
+        "role": "secondary",
+        "displayName": "Technology line",
+        "canonical": "#ff3b30",
+        "tonalRamp": [
+          "#3d0803",
+          "#7a130a",
+          "#c9200f",
+          "#ff3b30",
+          "#ff6b62",
+          "#ff9790",
+          "#ffc3bf",
+          "#ffe5e3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Pack names."
+      },
+      "summary": {
+        "displayName": "Summary",
+        "purpose": "The generated sentence about the pack."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Letters, groups and the chosen line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project names and line pills."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Names of stops and categories."
+      },
+      "path": {
+        "displayName": "Path",
+        "purpose": "Config file paths."
+      }
+    },
+    "shadows": [
+      {
+        "name": "bar",
+        "value": "0 14px 34px -14px rgb(4 10 34 / 0.6)",
+        "purpose": "Under the glass bar."
+      },
+      {
+        "name": "stop",
+        "value": "0 12px 22px -4px rgb(3 8 28 / 0.75)",
+        "purpose": "Under a stop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A chosen line moves to the top of the list in 0.5s and runs out in 0.8s; smaller changes take 0.2s to 0.35s."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "medium",
+        "value": "640px"
+      },
+      {
+        "name": "one-row bar",
+        "value": "1000px"
+      },
+      {
+        "name": "wide",
+        "value": "1180px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Search",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Finds a project by name or description.",
+      "html": "<input class=\"ds-search\" type=\"search\" placeholder=\"Search 372 projects\">",
+      "css": ".ds-search{height:48px;width:320px;border:0;border-radius:24px;padding:0 20px;background:#ffffff;color:#0a1a4a;font:500 16px/1.3 Cabin,'Gill Sans',sans-serif}.ds-search:focus-visible{outline:3px solid #ffffff;outline-offset:2px}"
+    },
+    {
+      "name": "Tab",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Switches between mods, shaders and config files.",
+      "html": "<button class=\"ds-tab\" aria-pressed=\"true\">Mods 366</button>",
+      "css": ".ds-tab{border:0;background:none;padding:0;min-height:48px;color:#ffffff;font:500 16px/1.3 Cabin,'Gill Sans',sans-serif;font-weight:600;cursor:pointer}.ds-tab:hover{box-shadow:inset 0 -2px 0 #ffffff}.ds-tab[aria-pressed=true]{box-shadow:inset 0 -4px 0 #ffffff}.ds-tab:focus-visible{outline:3px solid #ffffff;outline-offset:2px}"
+    },
+    {
+      "name": "Line pill",
+      "kind": "button",
+      "refersTo": "line-pill",
+      "description": "Names a line and filters the list by it.",
+      "html": "<button class=\"ds-pill\">Technology <span>57</span></button>",
+      "css": ".ds-pill{min-height:40px;padding:0 18px;border:0;border-radius:20px;background:#ff3b30;color:#0a0f24;font:700 18px/40px Cabin,'Gill Sans',sans-serif;cursor:pointer}.ds-pill span{font-weight:400}.ds-pill:hover{box-shadow:0 0 0 3px #ffffff}.ds-pill:focus-visible{outline:3px solid #ffffff;outline-offset:2px}"
+    },
+    {
+      "name": "Stop",
+      "kind": "custom",
+      "refersTo": "stop",
+      "description": "A mod on a line. The ring has a part for each line it is on.",
+      "html": "<a class=\"ds-stop\" href=\"#\"><span></span>Create</a>",
+      "css": ".ds-stop{display:block;width:112px;color:#ffffff;font:600 15px/1.15 Cabin,'Gill Sans',sans-serif;text-align:center;text-decoration:none}.ds-stop span{display:block;width:60px;height:60px;margin:0 auto 7px;border-radius:50%;background:radial-gradient(circle,#d3dcf3 24px,#0a1a4a 24px 26px,transparent 26px),conic-gradient(#ff5fa2 0 50%,#ff3b30 50%);box-shadow:0 0 0 4px #0a1a4a,0 12px 22px -4px rgb(3 8 28 / .75);transition:transform .35s cubic-bezier(.16,1,.3,1)}.ds-stop:hover span{transform:scale(1.14)}.ds-stop:focus-visible{outline:3px solid #ffffff;border-radius:14px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Metro Map at Night",
+    "overview": "A pack is its lines. Each of its themes runs across the page as a bright line, and the mods that define the theme are the stops. The lines stand on midnight blue, lit by a mesh of the pack's own theme colours. Below them, the full list is a calm sheet in the reader's own theme.\n\nOn the front page the packs are the lines. Search, tabs, selects and links stay ordinary web controls.",
+    "keyCharacteristics": [
+      "A dark opening in both themes, with the mesh, bright lines and big type.",
+      "A frosted bar with search and tabs that everything passes under.",
+      "Icons of mods that players know, before any list.",
+      "Dense, quiet rows of about 66px, or 35px when compact."
+    ],
+    "rules": [
+      {
+        "name": "The Fixed Line Rule",
+        "body": "A category has the same colour in every pack. A category without a colour of its own uses the colour of Other. Quest chapters have no fixed colour, so they take `NEED_COLORS` in order.",
+        "section": "colors"
+      },
+      {
+        "name": "The Line Means Something Rule",
+        "body": "Line colours appear only where they identify a category, a quest chapter or a pack. The mesh follows the same rule: it mixes the colours of the page's first five lines and no others. Tabs, focus rings and buttons use the ink colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Rule",
+        "body": "Every line colour reaches 4.5:1 on its ground, and so does text on it. On a bright line that text is dark (#0a0f24), never white. The mesh uses the deep colours only, because white reaches 4.5:1 on each of them and so on every mix. A test checks the colours.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do give a new Modrinth category a deep and a bright colour that pass the contrast test.",
+      "Do keep every row readable without its colours.",
+      "Do build the mesh from the page's own lines.",
+      "Do say \"Unnamed mod\" when a platform gives no name. Never show an ID."
+    ],
+    "donts": [
+      "Don't use a line colour for buttons, tabs or decoration.",
+      "Don't put gradients, blur or shadows in the list. They belong to the opening and the bar.",
+      "Don't use the bright line colours in the mesh: white text would fail on them.",
+      "Don't show download counts. They only put mods in order.",
+      "Don't sort a mod into a single category; most belong to several.",
+      "Don't add map ornaments such as keys, compasses or trains, or small capital labels above headings."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "c40481d601c84a8279751a3eff02c7a44b2926fbf115528bca777efa8be80b74"
+  }
+}

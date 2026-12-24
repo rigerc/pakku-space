@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from . import build, clients, importer, levels, perf, prism, process, site
+from . import build, clients, importer, levels, perf, prism, process, site_pages
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
 TARGETS = ["multiplatform", "modrinth", "curseforge"]
@@ -84,6 +84,11 @@ def _parser() -> argparse.ArgumentParser:
     page.add_argument("slug")
     page.add_argument("--output", type=Path)
     page.add_argument("--refresh-meta", action="store_true")
+    page.add_argument("--refresh-names", action="store_true", help="read item names for quests from the mods")
+
+    index = commands.add_parser("site-index", help="write the front page and the page of every listed pack")
+    index.add_argument("--refresh-meta", action="store_true")
+    index.add_argument("--refresh-names", action="store_true", help="read item names for quests from the mods")
     return parser
 
 
@@ -123,7 +128,14 @@ def _run(options: argparse.Namespace) -> int:
         case "questy":
             perf.call_tool(Pack(options.slug), options.tool, options.arguments)
         case "site":
-            site.write_page(options.slug, options.output, refresh_meta=options.refresh_meta)
+            site_pages.write_page(
+                options.slug,
+                options.output,
+                refresh_meta=options.refresh_meta,
+                refresh_names=options.refresh_names,
+            )
+        case "site-index":
+            site_pages.write_index(refresh_meta=options.refresh_meta, refresh_names=options.refresh_names)
     return 0
 
 

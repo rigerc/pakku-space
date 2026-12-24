@@ -1,5 +1,7 @@
 # Design concept: public modpack page
 
+> Replaced on 2026-12-23 by [`pack-site-redesign.md`](pack-site-redesign.md) and [`DESIGN.md`](../../DESIGN.md). Kept for its reasoning about data and metadata.
+
 Companion to [`pack-site.md`](pack-site.md). Visual concept:
 [`docs/design/pack-site-concept.html`](../design/pack-site-concept.html) — self-contained markup/CSS/JS built from LunarShore's real lock data, live Modrinth metadata (372 exported projects, 349 icons, 351 descriptions, categories) and its override folders (4 curated config highlights over the 516 listed config files). Copy and external links in the mockup are illustrative; icon URLs point at the Modrinth CDN.
 

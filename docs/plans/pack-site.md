@@ -1,6 +1,6 @@
 # Plan: public modpack pages
 
-Status: proposed. Last updated 2026-12-23.
+Status: built. Last updated 2026-12-23. The page itself was redesigned: [`pack-site-redesign.md`](pack-site-redesign.md) replaces the "Page" section, the category filter, the single-file rule and the file layout below.
 
 ## Goal
 

@@ -1,20 +1,19 @@
-"""just site: writes one self-contained public page for a pack."""
+"""Collects what the public pages show about a pack. site_pages renders and writes them."""
 
 from __future__ import annotations
 
-import html
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from typing import Any
 from urllib.parse import quote, urlparse
 
 from . import site_meta
-from .core import ROOT, TYPE_PATHS, Pack, Project, SetupError, say
-
-SITE_TEMPLATE = ROOT / "templates" / "site" / "page.html"
+from .core import TYPE_PATHS, Pack, Project, SetupError
+from .quests import EMBERS
+from .site_quests import Chapter, load_chapters
 
 TYPE_ORDER = ["MOD", "RESOURCE_PACK", "SHADER", "DATA_PACK", "WORLD"]
 TYPE_LABELS = MappingProxyType(
@@ -24,15 +23,6 @@ TYPE_LABELS = MappingProxyType(
         "SHADER": "Shaders",
         "DATA_PACK": "Data packs",
         "WORLD": "Worlds",
-    }
-)
-TYPE_SUMMARIES = MappingProxyType(
-    {
-        "MOD": ("mod", "mods"),
-        "RESOURCE_PACK": ("resource pack", "resource packs"),
-        "SHADER": ("shader", "shaders"),
-        "DATA_PACK": ("data pack", "data packs"),
-        "WORLD": ("world", "worlds"),
     }
 )
 SIDE_LABELS = MappingProxyType({"BOTH": "Both", "CLIENT": "Client", "SERVER": "Server"})
@@ -45,9 +35,12 @@ MODRINTH_PATHS = MappingProxyType(
 )
 CURSEFORGE_PATHS = MappingProxyType({"MOD": "mc-mods", "RESOURCE_PACK": "texture-packs", "SHADER": "shaders"})
 
+# What Pakku writes as name and slug when CurseForge gave it neither.
+PLACEHOLDER = re.compile(r"project-\d+")
+
 OVERRIDE_EXTRAS = (".pakku/overrides", ".pakku/client-overrides", ".pakku/server-overrides")
 
-SITE_KEYS = {"tagline", "description", "links", "configs"}
+SITE_KEYS = {"tagline", "description", "links", "configs", "listed"}
 LINK_KEYS = {"label", "url"}
 CONFIG_KEYS = {"name", "description", "tags", "file"}
 
@@ -98,22 +91,33 @@ class ProjectEntry:
     categories: tuple[str, ...]
     icon_url: str | None
     links: tuple[ProjectLink, ...]
+    # Identifies the same project in another pack. Internal: never rendered.
+    keys: tuple[str, ...] = ()
+    # The name in the project's platform address.
+    slug: str = ""
+    # The projects this one cannot run without, as positions in Page.projects.
+    needs: tuple[int, ...] = ()
+    # Modrinth's download count, to put well-known projects first. Internal: never rendered.
+    downloads: int = 0
 
 
 @dataclass(frozen=True)
 class Page:
+    slug: str
     name: str
     version: str
     mc_version: str
     loader_label: str
     loader_version: str
     platforms: tuple[str, ...]
-    tagline: str
+    tagline: str | None
     description: tuple[str, ...]
     links: tuple[Link, ...]
     config_highlights: tuple[ConfigHighlight, ...]
     config_groups: tuple[ConfigGroup, ...]
     projects: tuple[ProjectEntry, ...]
+    listed: bool
+    chapters: tuple[Chapter, ...] = ()
 
     @property
     def total_config_files(self) -> int:
@@ -135,9 +139,10 @@ class _Site:
     description: tuple[str, ...]
     links: tuple[Link, ...]
     configs: tuple[ConfigHighlight, ...]
+    listed: bool = True
 
 
-def load_page(pack: Pack, *, refresh_meta: bool = False) -> Page:
+def load_page(pack: Pack, *, refresh_meta: bool = False, refresh_names: bool = False) -> Page:
     """Collects the page data from the pack, its optional site.json and cached Modrinth metadata."""
     site = _load_site_json(pack)
     config_groups, inventory = _inventory_configs(pack)
@@ -155,12 +160,9 @@ def load_page(pack: Pack, *, refresh_meta: bool = False) -> Page:
             refresh=refresh_meta,
         )
 
-    entries: list[tuple[ProjectEntry, str]] = []
-    for project in exported:
-        entry = _project_entry(project, meta)
-        stable = str(project.raw.get("pakku_id") or "")
-        entries.append((entry, stable))
-    entries.sort(key=lambda item: (item[0].name.casefold(), item[0].name, item[1]))
+    entries = [(_project_entry(project, meta), project) for project in exported]
+    entries.sort(key=lambda item: (*sort_key(item[0].name), str(item[1].raw.get("pakku_id") or "")))
+    needs = _find_needs([project for _, project in entries])
 
     loader_name, loader_version = pack.loader
     loader_label = LOADER_LABELS.get(loader_name.lower(), loader_name.capitalize())
@@ -168,69 +170,25 @@ def load_page(pack: Pack, *, refresh_meta: bool = False) -> Page:
     mc_version = str(pack.mc_version)
     name = str(pack.config.get("name") or pack.slug)
     version = str(pack.config.get("version") or "0.0.0")
-    tagline = site.tagline or f"A modpack for Minecraft {mc_version} on {loader_label}."
     platforms = tuple(PLATFORM_LABELS.get(platform, platform.capitalize()) for platform in pack.platforms)
 
     return Page(
+        slug=pack.slug,
         name=name,
         version=version,
         mc_version=mc_version,
         loader_label=loader_label,
         loader_version=loader_version_text,
         platforms=platforms,
-        tagline=tagline,
+        tagline=site.tagline,
         description=site.description,
         links=site.links,
         config_highlights=highlights,
         config_groups=config_groups,
-        projects=tuple(entry for entry, _ in entries),
+        projects=tuple(replace(entry, needs=needs[position]) for position, (entry, _) in enumerate(entries)),
+        listed=site.listed,
+        chapters=load_chapters(pack, refresh_names=refresh_names),
     )
-
-
-def render_page(page: Page) -> str:
-    """Renders page data into the self-contained HTML template."""
-    template = SITE_TEMPLATE.read_text()
-    field = re.compile(r"\{\{([a-z_]+)\}\}")
-    total = len(page.projects)
-    replacements = {
-        "title": _e(f"{page.name} — modpack for Minecraft {page.mc_version}"),
-        "version": _e(page.version),
-        "pack_name": _e(page.name),
-        "tagline": f'<p class="tagline">{_e(page.tagline)}</p>',
-        "actions": _render_actions(page.links),
-        "facts": _render_facts(page),
-        "about": _render_about(page.description),
-        "config_panel": _render_config_panel(page),
-        "controls": _render_controls(page),
-        "result": f'Showing <strong id="shown">{total}</strong> of {total} projects',
-        "groups": _render_groups(page),
-        "empty_hidden": " hidden" if total else "",
-        "colophon": _render_colophon(page),
-        "category_chips": _render_category_chips(page),
-        "total": str(total),
-    }
-
-    # Checks the template and not the result: names, descriptions and paths may contain {{word}} themselves.
-    unknown = sorted(set(field.findall(template)) - set(replacements))
-    if unknown:
-        raise RuntimeError(f"Unknown page template fields: {', '.join(unknown)}")
-    return field.sub(lambda match: replacements[match.group(1)], template)
-
-
-def write_page(slug: str, output: Path | None = None, *, refresh_meta: bool = False) -> Path:
-    """Loads, renders and atomically writes the page, then prints its path."""
-    pack = Pack(slug)
-    default = pack.dir.parent.parent / "site" / pack.slug / "index.html"
-    destination = default if output is None else output.expanduser()
-    if destination.is_dir():
-        raise SetupError(f"{destination} is a folder. Give a file name, such as {destination / 'index.html'}")
-    page = load_page(pack, refresh_meta=refresh_meta)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = destination.with_name(f"{destination.name}.tmp")
-    temporary.write_text(render_page(page))
-    temporary.replace(destination)
-    say(str(destination))
-    return destination
 
 
 def _load_site_json(pack: Pack) -> _Site:
@@ -296,7 +254,11 @@ def _load_site_json(pack: Pack) -> _Site:
                 file = _string(item["file"], f"{where}.file", CONFIG_FILE_MAX)
             configs.append(ConfigHighlight(config_name, config_description, tuple(tags), file))
 
-    return _Site(tagline, description, tuple(links), tuple(configs))
+    listed = raw.get("listed", True)
+    if not isinstance(listed, bool):
+        raise SetupError(f"packs/{pack.slug}/site.json: listed must be true or false.")
+
+    return _Site(tagline, description, tuple(links), tuple(configs), listed)
 
 
 def _validate_config_highlights(
@@ -346,6 +308,8 @@ def _inventory_configs(pack: Pack) -> tuple[tuple[ConfigGroup, ...], set[str]]:
     for name, base in sources:
         if not base.is_dir():
             continue
+        # Where the folder ends up in the game: the extra ones hold whole trees, the others are copied by name.
+        target = PurePosixPath() if name in OVERRIDE_EXTRAS else PurePosixPath(name)
         files: list[str] = []
         for path in base.rglob("*"):
             if not path.is_file():
@@ -355,14 +319,18 @@ def _inventory_configs(pack: Pack) -> tuple[tuple[ConfigGroup, ...], set[str]]:
                 continue
             if name in OVERRIDE_EXTRAS and any(relative.is_relative_to(folder) for folder in bundled):
                 continue
-            files.append(relative.as_posix())
-        files.sort()
-        if not files:
-            continue
-        groups.append(ConfigGroup(name, tuple(files)))
-        for file in files:
-            inventory.add(f"{name}/{file}")
+            inventory.add(f"{name}/{relative.as_posix()}")
+            # Quests have a tab of their own, and a file name can give a hidden quest away.
+            if not (target / relative.as_posix()).is_relative_to(EMBERS.as_posix()):
+                files.append(relative.as_posix())
+        if files:
+            groups.append(ConfigGroup(name, tuple(sorted(files))))
     return tuple(groups), inventory
+
+
+def sort_key(name: str) -> tuple[str, str]:
+    """Sorts by the first letter or digit, so that "[Let's Do] Vinery" is under L."""
+    return re.sub(r"^[\W_]+", "", name).casefold(), name
 
 
 def _project_entry(project: Project, meta: dict[str, site_meta.ProjectMeta]) -> ProjectEntry:
@@ -377,12 +345,14 @@ def _project_entry(project: Project, meta: dict[str, site_meta.ProjectMeta]) -> 
         for field in ("name", "slug"):
             for platform in ("modrinth", "curseforge"):
                 name = _platform_value(project, field, platform)
-                if name:
+                if name and not PLACEHOLDER.fullmatch(name):
                     break
+                name = ""
             if name:
                 break
     if not name:
-        name = str(project.raw.get("pakku_id") or "?")
+        # An internal ID says nothing to a player.
+        name = f"Unnamed {TYPE_LABELS.get(project_type, 'Projects').removesuffix('s').lower()}"
 
     description = project_meta.description.strip() if project_meta is not None else ""
     icon_url = project_meta.icon_url if project_meta is not None else None
@@ -392,10 +362,17 @@ def _project_entry(project: Project, meta: dict[str, site_meta.ProjectMeta]) -> 
     if side not in SIDE_LABELS:
         side = "BOTH"
 
+    slugs = [_platform_value(project, "slug", platform) for platform in ("modrinth", "curseforge")]
+    keys = [f"modrinth {modrinth_id}"] if modrinth_id else []
     links: list[ProjectLink] = []
     for platform in ("modrinth", "curseforge"):
         slug = _platform_value(project, "slug", platform)
         if not slug:
+            continue
+        if platform == "curseforge":
+            # CurseForge slugs are unique only within one project type.
+            keys.append(f"curseforge {project_type} {slug}")
+        if PLACEHOLDER.fullmatch(slug):
             continue
         path = (MODRINTH_PATHS if platform == "modrinth" else CURSEFORGE_PATHS).get(project_type)
         if path is None:
@@ -416,230 +393,26 @@ def _project_entry(project: Project, meta: dict[str, site_meta.ProjectMeta]) -> 
         categories=categories,
         icon_url=icon_url,
         links=tuple(links),
+        keys=tuple(keys),
+        slug=next((slug for slug in slugs if slug and not PLACEHOLDER.fullmatch(slug)), ""),
+        downloads=project_meta.downloads if project_meta is not None else 0,
     )
 
 
-def _render_actions(links: tuple[Link, ...]) -> str:
-    if not links:
-        return ""
-    items = []
-    for index, link in enumerate(links):
-        css = "btn" if index == 0 else "link-quiet ext"
-        items.append(
-            f'<a class="{css}" href="{_e(link.url)}" target="_blank" rel="noopener noreferrer">{_e(link.label)}</a>'
-        )
-    return f'<div class="actions">{" ".join(items)}</div>'
-
-
-def _render_facts(page: Page) -> str:
-    facts = [
-        f'<div class="fact"><dt>Minecraft</dt><dd>{_e(page.mc_version)}</dd></div>',
-        f'<div class="fact"><dt>Loader</dt><dd>{_e(page.loader_label)} {_e(page.loader_version)}</dd></div>',
-        f'<div class="fact"><dt>Platforms</dt><dd>{_e(" · ".join(page.platforms))}</dd></div>',
-    ]
-    if page.total_config_files:
-        folder_counts = " · ".join(f"{len(group.files)} {_e(group.name)}" for group in page.config_groups)
-        facts.append(
-            f'<div class="fact"><dt>Configs</dt><dd>{page.total_config_files}<small>{folder_counts}</small></dd></div>'
-        )
-    summary_parts = []
-    for project_type, count in page.type_counts:
-        singular, plural = TYPE_SUMMARIES.get(project_type, (project_type.lower(), project_type.lower() + "s"))
-        summary_parts.append(f"{count} {singular if count == 1 else plural}")
-    facts.append(
-        f'<div class="fact"><dt>Projects</dt><dd>{len(page.projects)}'
-        f"<small>{_e(' · '.join(summary_parts))}</small></dd></div>"
-    )
-    return "\n        ".join(facts)
-
-
-def _render_about(paragraphs: tuple[str, ...]) -> str:
-    if not paragraphs:
-        return ""
-    body = "".join(f"<p>{_e(paragraph)}</p>" for paragraph in paragraphs)
-    return f'<div class="about">{body}</div>'
-
-
-def _render_config_panel(page: Page) -> str:
-    total = page.total_config_files
-    if not total:
-        return ""
-    if page.config_highlights:
-        meta = f"{len(page.config_highlights)} highlights · {total} files"
-        items = []
-        for item in page.config_highlights:
-            tags = "".join(f'<span class="config-tag">{_e(tag)}</span>' for tag in item.tags)
-            file = f'<code class="config-file">{_e(item.file)}</code>' if item.file else ""
-            items.append(
-                f'<li class="config-item"><div class="config-head">'
-                f'<span class="config-name">{_e(item.name)}</span>{tags}</div>'
-                f'<p class="config-desc">{_e(item.description)}</p>{file}</li>'
-            )
-        highlights_html = f'<ul class="configs">{"".join(items)}</ul>'
-    else:
-        meta = f"{total} files"
-        highlights_html = ""
-    group_items = []
-    for group in page.config_groups:
-        entries = "".join(f"<li>{_e(file)}</li>" for file in group.files)
-        group_items.append(
-            f'<div class="file-group"><h3>{_e(group.name)} <span>{len(group.files)}</span></h3><ul>{entries}</ul></div>'
-        )
-    return (
-        '<details class="config-panel" id="configPanel" open>\n'
-        "        <summary>\n"
-        '          <span class="config-title">Configuration</span>\n'
-        f'          <span class="config-meta">{_e(meta)}</span>\n'
-        '          <span class="chev" aria-hidden="true">+</span>\n'
-        "        </summary>\n"
-        '        <div class="config-body">\n'
-        f"          {highlights_html}\n"
-        '          <details class="files">\n'
-        f"            <summary>Browse {total} included config files</summary>\n"
-        '            <div class="file-groups" tabindex="0" role="region" aria-label="Included config files">\n'
-        f"              {''.join(group_items)}\n"
-        "            </div>\n"
-        "          </details>\n"
-        "        </div>\n"
-        "      </details>"
-    )
-
-
-def _render_controls(page: Page) -> str:
-    total = len(page.projects)
-    tabs = [
-        '<button type="button" class="tab" data-type="" aria-pressed="true">'
-        f'All <span class="n">{total}</span></button>'
-    ]
-    for project_type, count in page.type_counts:
-        label = TYPE_LABELS.get(project_type, project_type.replace("_", " ").capitalize())
-        tabs.append(
-            f'<button type="button" class="tab" data-type="{_e(project_type)}" aria-pressed="false">'
-            f'{_e(label)} <span class="n">{count}</span></button>'
-        )
-    tabs_html = "".join(tabs)
-    return (
-        '<div class="controls">\n'
-        '        <div class="search-wrap" id="searchWrap" role="search" data-filled="false">\n'
-        '          <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" '
-        'aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>\n'
-        '          <label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;'
-        'clip:rect(0 0 0 0);white-space:nowrap">Search projects</label>\n'
-        f'          <input id="q" class="search" type="search" placeholder="Search {total} projects…" '
-        'autocomplete="off" spellcheck="false">\n'
-        '          <kbd class="kbd" aria-hidden="true">/</kbd>\n'
-        '          <button type="button" class="qclear" id="qclear" aria-label="Clear search">&times;</button>\n'
-        "        </div>\n"
-        '        <div class="filters">\n'
-        f'          <div class="tabs" role="group" aria-label="Project type">{tabs_html}</div>\n'
-        '          <div class="side-control">\n'
-        '            <label for="side">Side</label>\n'
-        '            <select id="side" aria-label="Side">\n'
-        '              <option value="ALL">Any side</option>\n'
-        '              <option value="BOTH">Both</option>\n'
-        '              <option value="CLIENT">Client</option>\n'
-        '              <option value="SERVER">Server</option>\n'
-        "            </select>\n"
-        '            <button type="button" class="cat-trigger" id="catTrigger" aria-expanded="false" '
-        'aria-controls="filterPop" aria-haspopup="dialog">\n'
-        '              <span class="cat-trigger-lbl">Category</span>\n'
-        '              <span class="cat-trigger-value" id="catTriggerValue">All</span>\n'
-        '              <svg class="trigger-chev" viewBox="0 0 10 6" width="9" height="6" fill="none" '
-        'stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>\n'
-        "            </button>\n"
-        '            <button type="button" class="filters-trigger" id="filtersTrigger" aria-expanded="false" '
-        'aria-controls="filterPop" aria-haspopup="dialog">\n'
-        '              Filters <span class="filter-count" id="filterCount" hidden>0</span>\n'
-        "            </button>\n"
-        "          </div>\n"
-        "        </div>\n"
-        "      </div>"
-    )
-
-
-def _render_groups(page: Page) -> str:
-    groups: list[str] = []
-    for project_type, _ in page.type_counts:
-        projects = [project for project in page.projects if project.type == project_type]
-        label = TYPE_LABELS.get(project_type, project_type.replace("_", " ").capitalize())
-        rows = []
-        for project in projects:
-            if project.icon_url:
-                icon_inner = (
-                    f'<span class="monogram">{_e(project.monogram)}</span>'
-                    f'<img src="{_e(project.icon_url)}" alt="" loading="lazy" decoding="async" '
-                    'width="42" height="42" referrerpolicy="no-referrer" onerror="this.remove()">'
-                )
-                icon_class = "icon has-img"
-            else:
-                icon_inner = f'<span class="monogram">{_e(project.monogram)}</span>'
-                icon_class = "icon"
-            if project.description:
-                description = f'<p class="desc" title="{_e(project.description)}">{_e(project.description)}</p>'
-            else:
-                description = '<p class="desc desc-empty">No description available</p>'
-            links = " ".join(
-                f'<a href="{_e(link.url)}" target="_blank" rel="noopener noreferrer">{_e(link.label)}</a>'
-                for link in project.links
-            )
-            if not links:
-                links = '<span class="nolink">No link</span>'
-            side_label = SIDE_LABELS.get(project.side, "Both")
-            rows.append(
-                f'<li class="row" data-type="{_e(project.type)}" data-side="{_e(project.side)}" '
-                f'data-cats="{_e(" ".join(project.categories))}">\n'
-                f'          <span class="{icon_class}" aria-hidden="true">{icon_inner}</span>\n'
-                f'          <span class="name">{_e(project.name)}</span>\n'
-                f"          {description}\n"
-                f'          <span class="badge badge-{_e(project.side.lower())}">{_e(side_label)}</span>\n'
-                f'          <span class="links">{links}</span>\n'
-                "        </li>"
-            )
-        groups.append(
-            f'<section class="group" data-group="{_e(project_type)}" aria-labelledby="group-{_e(project_type)}">\n'
-            '      <div class="group-head">\n'
-            f'        <h2 id="group-{_e(project_type)}">{_e(label)}</h2>\n'
-            f'        <span class="group-count" data-count-for="{_e(project_type)}">{len(projects)}</span>\n'
-            '        <span class="rule" aria-hidden="true"></span>\n'
-            "      </div>\n"
-            '      <ol class="rows">\n'
-            f"        {chr(10).join(rows)}\n"
-            "      </ol>\n"
-            "    </section>"
-        )
-    return "\n      ".join(groups)
-
-
-def _render_category_chips(page: Page) -> str:
-    total = len(page.projects)
-    counts: dict[str, int] = {}
-    for project in page.projects:
-        for category in project.categories:
-            counts[category] = counts.get(category, 0) + 1
-    ordered = sorted(counts, key=lambda slug: (-counts[slug], _category_label(slug).casefold(), slug))
-    chips = [
-        '<button type="button" class="chip cat-chip" data-cat="" data-label="All categories" '
-        f'aria-pressed="true">All categories <span class="n">{total}</span></button>'
-    ]
-    for slug in ordered:
-        label = _category_label(slug)
-        chips.append(
-            f'<button type="button" class="chip cat-chip" data-cat="{_e(slug)}" data-label="{_e(label)}" '
-            f'aria-pressed="false">{_e(label)} <span class="n">{counts[slug]}</span></button>'
-        )
-    return "".join(chips)
-
-
-def _render_colophon(page: Page) -> str:
-    return (
-        f"<span>{_e(page.name)} {_e(page.version)}</span>\n"
-        f"        <span>Minecraft {_e(page.mc_version)} · {_e(page.loader_label)} {_e(page.loader_version)}</span>\n"
-        '        <span class="credit">Descriptions and icons from Modrinth · links to Modrinth and CurseForge</span>'
-    )
-
-
-def _category_label(slug: str) -> str:
-    return " ".join(word.capitalize() for word in slug.replace("_", "-").split("-") if word)
+def _find_needs(projects: list[Project]) -> list[tuple[int, ...]]:
+    """Finds what each project needs, as positions. Leaves out anything that is not in the pack."""
+    positions: dict[tuple[str, str], int] = {}
+    for position, project in enumerate(projects):
+        positions["pakku", str(project.raw.get("pakku_id"))] = position
+        for platform, project_id in (project.raw.get("id") or {}).items():
+            positions[platform, str(project_id)] = position
+    found: list[tuple[int, ...]] = []
+    for position, project in enumerate(projects):
+        wanted = [("pakku", str(link)) for link in project.raw.get("pakku_links") or []]
+        for file in project.files:
+            wanted += [(str(file.get("type")), str(item)) for item in file.get("required_dependencies") or []]
+        found.append(tuple(sorted({positions[key] for key in wanted if key in positions} - {position})))
+    return found
 
 
 def _monogram(name: str) -> str:
@@ -657,10 +430,6 @@ def _platform_value(project: Project, field: str, platform: str) -> str:
         return ""
     value = values.get(platform)
     return value.strip() if isinstance(value, str) and value.strip() else ""
-
-
-def _e(value: str) -> str:
-    return html.escape(value, quote=True)
 
 
 def _string(value: Any, where: str, maximum: int) -> str:

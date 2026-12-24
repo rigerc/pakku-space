@@ -22,6 +22,7 @@ include = ["scripts/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+allowed-confusables = ["×"]
 
 [tool.mypy]
 mypy_path = "scripts"

@@ -67,7 +67,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile-compare <slug>` | Show what changed since the baseline |
 | `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>` |
-| `just site <slug>` | Write a public player page to `site/<slug>/index.html`. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata |
+| `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
+| `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
 
 The client test opens a normal game window on your desktop, uses your graphics card and closes by itself. Log in once with `bin/hmc account login`: without a login, HeadlessMC turns rendering off and the test fails. No client joins the server, so check that by hand if the server and client get different mod versions.
 

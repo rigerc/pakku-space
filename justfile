@@ -68,9 +68,13 @@ profile-compare slug:
 inspect slug:
     @python3 -m packtools inspect "$@"
 
-# Write a public player page for a pack [--output PATH] [--refresh-meta]
+# Write a public player page for a pack [--output PATH] [--refresh-meta] [--refresh-names]
 site slug *options:
     @python3 -m packtools site "$@"
+
+# Write the front page and the page of every listed pack [--refresh-meta] [--refresh-names]
+site-index *options:
+    @python3 -m packtools site-index "$@"
 
 # Check the scripts themselves
 lint:

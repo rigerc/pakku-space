@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<script>
+document.documentElement.classList.add('js');
+// Before the first paint, so that a remembered compact list does not jump. Storage can be blocked.
+try { document.documentElement.classList.toggle('compact', localStorage.getItem('pack-pages-rows') === 'compact'); } catch {}
+</script>
+<style>
+{{css}}</style>
+</head>
+<body class="front">
+<a class="skip" href="#main">Skip to the list</a>
+{{mesh}}
+<div class="intro">
+<h1>{{title}}</h1>
+<p class="summary">{{summary}}</p>
+</div>
+<header class="head" id="head">
+{{search}}
+</header>
+<section class="network" id="network" aria-label="Packs">
+{{network}}
+</section>
+<main id="main" tabindex="-1">
+<p class="vh" id="status" role="status"></p>
+<div class="which">
+<h2>Which pack has it?</h2>
+<p class="facts">{{overlap}}</p>
+</div>
+<div class="theme chosen" id="chosen" hidden>
+<h2 class="pill" tabindex="-1"><span></span> <span class="n"></span></h2>
+<button type="button">Show all packs</button>
+</div>
+{{tools}}
+{{sections}}
+<div class="empty" id="empty" hidden>
+<p id="emptyText"></p>
+<button type="button" id="clearFilters">Show all packs</button>
+<span id="elsewhere"></span>
+<button type="button" id="clearSearch">Clear search</button>
+</div>
+<div class="also" id="also" hidden></div>
+</main>
+<footer class="foot">Descriptions and icons come from Modrinth.</footer>
+<script type="application/json" id="lines">{{lines}}</script>
+<script>
+{{script}}</script>
+</body>
+</html>
