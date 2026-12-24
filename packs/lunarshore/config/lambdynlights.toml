@@ -302,9 +302,6 @@ chunk_rebuild_scheduler = "culling"
 				graffiti = true
 				glow_painting = true
 
-			[light_sources.settings.entities.create_confectionery]
-				little_gingerbread_man = true
-
 			[light_sources.settings.entities.simulated]
 				launched_plunger = true
 				honey_glue = true

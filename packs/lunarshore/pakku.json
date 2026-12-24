@@ -7,9 +7,6 @@
         "kubejs"
     ],
     "projects": {
-        "chunky": {
-            "redistributable": true
-        },
         "create-aeronautics-explosion-physics-simulated": {
             "export": false
         },
@@ -22,13 +19,16 @@
         "controlify": {
             "side": "CLIENT"
         },
+        "axonos-core": {
+            "side": "CLIENT"
+        },
+        "axonos-keybinds": {
+            "side": "CLIENT"
+        },
         "biomespy": {
             "update_strategy": "NONE"
         },
         "construction-wands-revived": {
-            "update_strategy": "NONE"
-        },
-        "coroutil": {
             "update_strategy": "NONE"
         },
         "weightworks": {

@@ -1,0 +1,37 @@
+{
+  "title": "No Pressure",
+  "icon": "simulated:altitude_sensor",
+  "description": [
+    "Know how high you are, and how thin the air is. Set its signal to weaken as you climb and wire it to the burner, and your balloon holds its height by itself."
+  ],
+  "x": 12,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/balloon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:no_pressure"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:redstone",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:comparator",
+      "count": 4
+    }
+  ]
+}

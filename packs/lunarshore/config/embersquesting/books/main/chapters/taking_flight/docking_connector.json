@@ -1,0 +1,37 @@
+{
+  "title": "A Calculated Connection",
+  "icon": "simulated:docking_connector",
+  "description": [
+    "Dock like a professional. Extend two connectors close together and they line up and lock, and then items and fluids can cross between ship and base."
+  ],
+  "x": 22,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/gyroscopic_bearing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:a_calculated_connection"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1000
+    },
+    {
+      "type": "item",
+      "item": "create:fluid_tank",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:item_vault",
+      "count": 4
+    }
+  ]
+}

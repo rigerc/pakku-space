@@ -2,6 +2,6 @@
 -Xmx10G
 # Room for compiled code. The default 240 MB is almost full with this many mods.
 -XX:ReservedCodeCacheSize=512m
-# Start garbage collector marking at 60 % memory use instead of a changing value. Only for G1, Java's default collector.
--XX:-G1UseAdaptiveIHOP
--XX:InitiatingHeapOccupancyPercent=60
+# Use the ZGC garbage collector, which pauses the game less than Java's default. Java 21 needs both options.
+-XX:+UseZGC
+-XX:+ZGenerational

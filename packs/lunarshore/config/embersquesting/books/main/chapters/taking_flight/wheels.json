@@ -1,0 +1,44 @@
+{
+  "title": "Rolling Start",
+  "icon": "offroad:wheel_mount",
+  "description": [
+    "Four wheels make your first car. Fix the mounts to your build, right-click them with tires and drive them from the engine. A mount steers towards the side its redstone signal comes from."
+  ],
+  "x": 6,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "taking_flight/portable_engine"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "offroad:wheel_mount",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "offroad:tire",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "minecraft:dried_kelp_block",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_casing",
+      "count": 8
+    }
+  ]
+}

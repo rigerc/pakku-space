@@ -1,0 +1,37 @@
+{
+  "title": "You Spin Me Right Round",
+  "icon": "simulated:swivel_bearing",
+  "description": [
+    "Turn one part while the rest stays put: a crane, a turret, a rudder. Turn the cog on its side to assemble whatever is glued to its front."
+  ],
+  "x": 4,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/steering_wheel"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:you_spin_me_right_round"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "create:cogwheel",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:industrial_iron_block",
+      "count": 8
+    }
+  ]
+}

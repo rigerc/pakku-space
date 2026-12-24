@@ -1,0 +1,37 @@
+{
+  "title": "The Definition of \"Up\"",
+  "icon": "simulated:gimbal_sensor",
+  "description": [
+    "Your craft can level itself. This sensor gives redstone when it tilts, so propellers can push back before you slide off."
+  ],
+  "x": 18,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/gyroscopic_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:the_definition_of_up"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "minecraft:compass",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "create:electron_tube",
+      "count": 8
+    }
+  ]
+}

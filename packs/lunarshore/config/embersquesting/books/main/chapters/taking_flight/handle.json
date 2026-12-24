@@ -1,0 +1,37 @@
+{
+  "title": "Get a Grip!",
+  "icon": "simulated:iron_handle",
+  "description": [
+    "Things that move are easy to fall off. Put a handle on your build and hold right-click to hang on. Sneak as well, and you move the build instead of yourself."
+  ],
+  "x": 2,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/physics_assembler"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:get_a_grip"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_nugget",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:bread",
+      "count": 16
+    }
+  ]
+}

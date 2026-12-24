@@ -1,0 +1,43 @@
+{
+  "title": "Boring Work",
+  "icon": "offroad:borehead_bearing",
+  "description": [
+    "Put a mine on wheels. Fix rockcutting wheels and a chest to the front of this bearing and spin it: it digs out a wide tunnel and stores what it breaks. Each wheel takes a crushing wheel."
+  ],
+  "x": 6,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/wheels"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "offroad:borehead_bearing",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "offroad:rockcutting_wheel",
+      "count": 2
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "create:item_vault",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "minecraft:torch",
+      "count": 64
+    }
+  ]
+}

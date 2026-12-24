@@ -1,0 +1,37 @@
+{
+  "title": "Stuck Together",
+  "icon": "simulated:plunger_launcher",
+  "description": [
+    "Fire two plungers and the rope between them pulls both ends together. Good for a craft that landed upside down. It takes mechanical crafters and a precision mechanism."
+  ],
+  "x": 0,
+  "y": -4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/rope"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:stuck_together"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "minecraft:slime_ball",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_ingot",
+      "count": 32
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Moon Dust",
+  "icon": "aeronautics:end_stone_powder",
+  "description": [
+    "Some stone in the End would rather float. Bring a good load home and run it through crushing wheels; about half of it survives and can go in again."
+  ],
+  "x": 22,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/gyroscopic_bearing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "aeronautics:end_stone_powder",
+      "count": 16
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1000
+    },
+    {
+      "type": "item",
+      "item": "create:zinc_ingot",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:blaze_cake",
+      "count": 4
+    }
+  ]
+}

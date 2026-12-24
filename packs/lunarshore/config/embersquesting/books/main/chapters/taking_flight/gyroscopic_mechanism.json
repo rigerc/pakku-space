@@ -1,0 +1,36 @@
+{
+  "title": "Convoluted Circumvolutions",
+  "icon": "simulated:gyroscopic_mechanism",
+  "description": [
+    "The part that knows which way is up. Deployers add a cogwheel, a shaft and a brass nugget to an iron sheet, five times over."
+  ],
+  "x": 18,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/propeller_bearing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:convoluted_circumvolutions"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "create:brass_nugget",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:iron_sheet",
+      "count": 16
+    }
+  ]
+}

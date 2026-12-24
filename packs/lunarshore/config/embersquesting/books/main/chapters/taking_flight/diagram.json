@@ -1,0 +1,37 @@
+{
+  "title": "Measure Once, Build Twice",
+  "icon": "simulated:contraption_diagram",
+  "description": [
+    "Does it tip over, or refuse to lift? Combine paper with a physics assembler and use the diagram on your build to see every force that acts on it."
+  ],
+  "x": 2,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/physics_assembler"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:measure_once_build_twice"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "minecraft:paper",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_alloy",
+      "count": 8
+    }
+  ]
+}

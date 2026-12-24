@@ -1,0 +1,38 @@
+{
+  "title": "Letting Off Steam",
+  "icon": "aeronautics:steam_vent",
+  "description": [
+    "Fill a big airship with steam instead of fire. A vent wants the same heat, water and boiler space as a steam engine, so plan for the weight."
+  ],
+  "x": 12,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/balloon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "aeronautics:steam_vent",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "create:fluid_tank",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_block",
+      "count": 8
+    }
+  ]
+}

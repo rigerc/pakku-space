@@ -1,0 +1,36 @@
+{
+  "title": "Unpowered Steering",
+  "icon": "simulated:steering_wheel",
+  "description": [
+    "Every vehicle needs someone at the wheel. Hold right-click to grab it and move the mouse to turn; a comparator reads the angle as a redstone signal."
+  ],
+  "x": 2,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/physics_assembler"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:unpowered_steering"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "create:shaft",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:comparator",
+      "count": 2
+    }
+  ]
+}

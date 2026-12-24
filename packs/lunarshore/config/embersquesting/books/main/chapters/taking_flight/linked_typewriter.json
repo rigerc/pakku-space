@@ -1,0 +1,38 @@
+{
+  "title": "Fly by Wire",
+  "icon": "simulated:linked_typewriter",
+  "description": [
+    "Fly from one seat instead of running between levers. Every key can send its own Redstone Link signal, so one keyboard runs the whole ship. It takes mechanical crafters and a precision mechanism."
+  ],
+  "x": 20,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/gyroscopic_bearing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "simulated:linked_typewriter",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1000
+    },
+    {
+      "type": "item",
+      "item": "create:redstone_link",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:electron_tube",
+      "count": 8
+    }
+  ]
+}
