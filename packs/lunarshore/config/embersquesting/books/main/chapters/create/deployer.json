@@ -1,0 +1,36 @@
+{
+  "title": "Artificial Intelligence",
+  "icon": "create:deployer",
+  "description": [
+    "A deployer does whatever your hand can do: place, use or hit. It is the key to assembling parts on a moving belt."
+  ],
+  "x": 18,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/electron_tube"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:deployer"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "create:golden_sheet",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_nugget",
+      "count": 64
+    }
+  ]
+}

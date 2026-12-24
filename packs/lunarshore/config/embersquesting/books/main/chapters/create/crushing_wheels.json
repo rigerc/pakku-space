@@ -1,0 +1,43 @@
+{
+  "title": "Wheels of Destruction",
+  "icon": "create:crushing_wheel",
+  "description": [
+    "Two of these grind raw ore into more metal than a furnace ever gives. Leave a one-block gap between them, turn them towards each other and mind your fingers."
+  ],
+  "x": 20,
+  "y": -2,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "create/mechanical_crafter"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:crushing_wheel"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_iron",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_gold",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:raw_zinc",
+      "count": 32
+    }
+  ]
+}

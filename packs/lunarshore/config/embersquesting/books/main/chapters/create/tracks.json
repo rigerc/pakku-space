@@ -1,0 +1,36 @@
+{
+  "title": "A New Gauge",
+  "icon": "create:track",
+  "description": [
+    "Rails for something bigger than a minecart. Deploy nuggets onto stone slabs and press them, then lay long bends by clicking from one end to the other."
+  ],
+  "x": 24,
+  "y": -1,
+  "deps": {
+    "all": [
+      "create/sturdy_sheet"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:track_0"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "create:track",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "create:track_station",
+      "count": 2
+    }
+  ]
+}

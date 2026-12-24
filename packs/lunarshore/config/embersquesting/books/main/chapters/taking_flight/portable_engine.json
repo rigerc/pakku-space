@@ -1,0 +1,36 @@
+{
+  "title": "Steamless Engine",
+  "icon": "simulated:red_portable_engine",
+  "description": [
+    "Water wheels do not travel well, so bring an engine that burns fuel. Its core is an iron sheet that a saw and a press work over eight times; about half turn out as scrap, so start several."
+  ],
+  "x": 4,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/steering_wheel"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:steamless_engine"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:coal_block",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "count": 32
+    }
+  ]
+}

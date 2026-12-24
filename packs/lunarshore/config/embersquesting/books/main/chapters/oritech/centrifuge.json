@@ -1,0 +1,40 @@
+{
+  "title": "Spin Doctor",
+  "icon": "oritech:centrifuge_block",
+  "description": [
+    "The centrifuge separates what crushing cannot. Feed it coal dust from the pulverizer to spin carbon fibre, which holds together most advanced parts."
+  ],
+  "x": 14,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/assembler",
+      "oritech/pulverizer"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:centrifuge_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 450
+    },
+    {
+      "type": "item",
+      "item": "oritech:motor",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "minecraft:coal",
+      "count": 64
+    }
+  ]
+}

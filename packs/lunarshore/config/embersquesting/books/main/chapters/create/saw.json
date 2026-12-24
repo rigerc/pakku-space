@@ -1,0 +1,37 @@
+{
+  "title": "Workshop's Most Feared",
+  "icon": "create:mechanical_saw",
+  "description": [
+    "Lay a saw on its back and it cuts logs into more planks than your hands can. Facing sideways, it fells whole trees instead."
+  ],
+  "x": 10,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:saw_processing"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "minecraft:oak_log",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "create:shaft",
+      "count": 8
+    }
+  ]
+}

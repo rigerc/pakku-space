@@ -1,0 +1,38 @@
+{
+  "title": "Just Add Water",
+  "icon": "oritech:machine_fluid_addon",
+  "description": [
+    "With this addon attached, the centrifuge can work with liquids. Open the machine once after placing the addon so it notices the change."
+  ],
+  "x": 16,
+  "y": -1,
+  "deps": {
+    "all": [
+      "oritech/centrifuge",
+      "oritech/silicon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:machine_fluid_addon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "oritech:fluid_pipe",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "oritech:small_tank_block",
+      "count": 1
+    }
+  ]
+}

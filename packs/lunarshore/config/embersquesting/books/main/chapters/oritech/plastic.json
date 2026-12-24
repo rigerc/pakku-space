@@ -1,0 +1,39 @@
+{
+  "title": "Fantastic Plastic",
+  "icon": "oritech:plastic_sheet",
+  "description": [
+    "Plastic can grow on a farm. Pack wheat, spin it with water into raw biopolymer, then spin that with water again. Refining oil yields more, but takes a much larger setup."
+  ],
+  "x": 18,
+  "y": -1,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/fluid_addon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:plastic_sheet",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "oritech:packed_wheat",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "oritech:steel_ingot",
+      "count": 16
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:no_natural_regen",
+  "condition": {
+    "type": "neoorigins:exposed_to_sun"
+  },
+  "name": "Sun-Dampened Vitality",
+  "description": "Under direct sunlight, your unnatural undead regeneration halts completely. Helmets and shade shield you."
+}

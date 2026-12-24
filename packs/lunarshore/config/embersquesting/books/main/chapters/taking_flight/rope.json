@@ -1,0 +1,37 @@
+{
+  "title": "Learning the Ropes",
+  "icon": "simulated:rope_connector",
+  "description": [
+    "Tow it, hang it or tie it down before it drifts away. Click two connectors with a rope coupling to join them, or make one end a winch: it reels the rope in and out when you turn it."
+  ],
+  "x": 0,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/physics_assembler"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:learning_the_ropes"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "minecraft:string",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:industrial_iron_block",
+      "count": 8
+    }
+  ]
+}

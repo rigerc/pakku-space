@@ -1,0 +1,39 @@
+{
+  "title": "Complex Curiosities",
+  "icon": "create:precision_mechanism",
+  "description": [
+    "Your first real assembly line. Deployers add a cogwheel, a large cogwheel and an iron nugget to a golden sheet, five times over. A few will come out as scrap, so make spares."
+  ],
+  "x": 20,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "create/deployer",
+      "create/belt"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:precision_mechanism"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "create:precision_mechanism",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "create:brass_ingot",
+      "count": 16
+    }
+  ]
+}

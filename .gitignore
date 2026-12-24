@@ -41,3 +41,19 @@
 # <<< agnostic-ai (managed) <<<
 # Local runtime logs and session secrets
 /logs/
+
+# Secrets
+/.env
+/.env.*
+
+# Test instances, shared downloads, performance results
+/.run/
+/.cache/
+/.perf/
+
+# Python tooling
+/.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

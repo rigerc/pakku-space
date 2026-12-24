@@ -1,0 +1,38 @@
+{
+  "title": "Head in the Clouds",
+  "icon": "aeronautics:white_envelope",
+  "description": [
+    "Close the envelope at the top and sides and leave it open above the burner. A bigger balloon lifts more, but the air thins as you climb, so you stop rising where lift and weight balance."
+  ],
+  "x": 12,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "taking_flight/burner"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "aeronautics:head_in_the_clouds"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "minecraft:white_wool",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "create:super_glue",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+# Builds, tests and profiles the modpacks in packs/. See README.md.
+
+set positional-arguments
+
+export PYTHONPATH := justfile_directory() / "scripts"
+
+_default:
+    @just --list --unsorted
+
+# Install the pinned tools
+setup:
+    MISE_TRUSTED_CONFIG_PATHS="$PWD" mise install
+
+# Create a pack: just new my-pack [--mc 1.21.1] [--loader neoforge=21.1.268] [--target multiplatform]
+new slug *options:
+    @python3 -m packtools new "$@"
+
+# Make a pack from a .mrpack or CurseForge .zip: just import my-pack pack.mrpack [--target multiplatform]
+[no-cd]
+import slug file *options:
+    @python3 -m packtools import "$@"
+
+# Download and verify a pack's mods
+fetch slug:
+    @python3 -m packtools fetch "$@"
+
+# Download, export and verify a pack
+check slug:
+    @python3 -m packtools check "$@"
+
+# Build and verify a pack's archives
+export slug:
+    @python3 -m packtools export "$@"
+
+# Run a pack's server in this terminal [--port 25565]
+server slug *options: (export slug)
+    @python3 -m packtools server "$@"
+
+# Play a pack in a normal window
+client slug:
+    @python3 -m packtools client "$@"
+
+# Check a pack and import it into Prism Launcher, or update it there
+prism slug:
+    @python3 -m packtools prism "$@"
+
+# Play a pack in Prism Launcher, as last imported
+prism-launch slug:
+    @python3 -m packtools prism-launch "$@"
+
+# Launch a pack's server, then its client in a normal window [--only server]
+test slug *options:
+    @python3 -m packtools test "$@"
+
+# Check and test every pack
+test-all:
+    @python3 -m packtools test-all
+
+# Profile a pack [--save-baseline] [--seconds 60] [--load 1]
+profile slug *options:
+    @python3 -m packtools profile "$@"
+
+# Show what changed since the baseline
+profile-compare slug:
+    @python3 -m packtools profile-compare "$@"
+
+# Keep a server with Questy and spark running for bin/questy [--questpack ID] [--fresh-quests]
+inspect slug *options:
+    @python3 -m packtools inspect "$@"
+
+# Stop the inspect server from another terminal
+inspect-stop slug:
+    @python3 -m packtools inspect-stop "$@"
+
+# Save the quests edited on the inspect server as a patch for the pack
+quests-pull slug:
+    @python3 -m packtools quests-pull "$@"
+
+# Write a public player page for a pack [--output PATH] [--refresh-meta] [--refresh-names]
+site slug *options:
+    @python3 -m packtools site "$@"
+
+# Write the front page and the page of every listed pack [--refresh-meta] [--refresh-names]
+site-index *options:
+    @python3 -m packtools site-index "$@"
+
+# Check the scripts themselves
+lint:
+    uv run ruff format --check .
+    uv run ruff check .
+    uv run mypy
+    uv run pytest -q
+    shellcheck bin/* scripts/*.sh

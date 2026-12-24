@@ -1,0 +1,48 @@
+{
+  "title": "No Cables Required",
+  "icon": "refinedstorage:network_transmitter",
+  "description": [
+    "Link a distant outpost to your main network. Bind the card to the receiver, put it in the transmitter and forget about the cable."
+  ],
+  "x": 18,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/wireless"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "tag": "refinedstorage:network_transmitters",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "tag": "refinedstorage:network_receivers",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:network_card",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1500
+    },
+    {
+      "type": "item",
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:advanced_processor",
+      "count": 8
+    }
+  ]
+}

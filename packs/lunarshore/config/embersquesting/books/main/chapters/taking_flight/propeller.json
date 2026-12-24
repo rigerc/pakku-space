@@ -1,0 +1,36 @@
+{
+  "title": "For Every Action...",
+  "icon": "aeronautics:andesite_propeller",
+  "description": [
+    "So far the balloon only goes up. Spin a propeller and it pushes the craft along; turn it the other way, or use a wrench, to reverse the push."
+  ],
+  "x": 14,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/balloon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "aeronautics:for_every_action"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "create:propeller",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "create:cogwheel",
+      "count": 16
+    }
+  ]
+}

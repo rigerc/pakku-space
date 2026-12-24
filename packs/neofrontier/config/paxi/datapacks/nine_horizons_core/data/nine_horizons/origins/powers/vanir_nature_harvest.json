@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.luck",
+  "amount": 1.0,
+  "operation": "add_value",
+  "name": "Fertility of the Earth",
+  "description": "Increased fortune and bountiful crop harvesting."
+}

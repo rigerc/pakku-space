@@ -2,9 +2,106 @@
 
 # pakku-space
 
-Created in [T3 Code](https://t3.codes).
+Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/juraj-hrivnak/Pakku), with commands to build, test and profile each of them. New packs start on Minecraft 1.21.1 with NeoForge, for CurseForge and Modrinth, client and server.
 
-Default agentic workspace configured with [agnostic-ai](https://agnostic-ai.org/):
+> Building, testing and profiling work on a small trial pack with three mods. `just server`, `just client` and `just inspect` have not been run yet. See the [plan](docs/plans/workspace-setup.md).
+
+## Setup
+
+Linux x64 only. You need [mise](https://mise.jdx.dev), [just](https://just.systems), Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+
+1. Run `just setup` to install the pinned Pakku, HeadlessMC and Java.
+2. Get a key from the [CurseForge developer console](https://console.curseforge.com), copy it, and pipe it in so it stays out of your shell history: `wl-paste | scripts/set-curseforge-key.sh`
+
+## Make a pack
+
+```bash
+just new my-pack
+bin/pakku my-pack add jei
+just check my-pack
+```
+
+The archives end up in `packs/my-pack/build/`.
+
+To start from an existing pack, import its `.mrpack` or CurseForge `.zip`:
+
+```bash
+just import my-pack ~/Downloads/some-pack.mrpack
+```
+
+This takes over the versions, mods, configs and scripts. It lists what it left out, such as jars bundled in the archive. The original platform keeps the exact mod versions; the other one gets the latest, and `just check` shows where they differ.
+
+## Config files
+
+| Where in `packs/<slug>/` | Who gets it |
+|---|---|
+| `config/`, `defaultconfigs/`, `kubejs/` | Client and server |
+| `.pakku/overrides/` | Client and server, for loose files |
+| `.pakku/server-overrides/` | Server only, such as `server.properties` |
+| `.pakku/client-overrides/` | Client only, such as `options.txt` |
+
+To ship another folder, add its name to `overrides` in `pakku.json`. `just check` points out folders that are in no export.
+
+## Memory and Java options
+
+New packs allow the server and the client 10 GB each. Change that, or add other Java options, in the pack:
+
+| File in `packs/<slug>/` | Used by |
+|---|---|
+| `.pakku/server-overrides/user_jvm_args.txt` | Every server run here, and people who install your server pack |
+| `client_jvm_args.txt` | `just client` and the client tests. Exports cannot contain it, so players set their own memory |
+
+To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just test my-pack`. Tests refuse to start when the allowed memory is not free.
+
+## Test and play
+
+| Command | What it does |
+|---|---|
+| `just check <slug>` | Download, export and verify the archives |
+| `just test <slug>` | Export, start and stop the server, then start the client and load a new world. `--only server` or `--only client` picks one |
+| `just test-all` | Check and test every pack |
+| `just server <slug>` | Run the server in this terminal |
+| `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
+| `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
+| `just prism-launch <slug>` | Play it in Prism, as last imported |
+| `just profile <slug>` | Measure tick times and memory. `--save-baseline` keeps the result to compare with |
+| `just profile-compare <slug>` | Show what changed since the baseline |
+| `just inspect <slug>` | Keep a server running to question with `bin/questy <slug>`, or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
+| `just inspect-stop <slug>` | Stop that server |
+| `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
+| `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
+| `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
+
+The client test opens a normal game window on your desktop, uses your graphics card and closes by itself. Log in once with `bin/hmc account login`: without a login, HeadlessMC turns rendering off and the test fails. No client joins the server, so check that by hand if the server and client get different mod versions.
+
+The client starts with the pack's default options, if it has the Default Options mod, but with a short view distance and no sound. The output lists the chat messages of that run, and `results.json` keeps them.
+
+Only one client runs at a time: `just test`, `just client`, `just prism-launch` and `bin/hmc launch` refuse while any Minecraft client is open, also one from another launcher.
+
+These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
+
+Profiling uses the newest Questy jar found in `~/.t3/projects/questy`. Set `QUESTY_DIR` if it is elsewhere.
+
+Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
+
+### Prism Launcher
+
+`just client` is quickest while you edit a pack. Use Prism to get what players get, with your own account and worlds:
+
+```bash
+just prism my-pack
+just prism-launch my-pack
+```
+
+`just prism` runs `just check` and opens the `.mrpack` in Prism. Click OK there, and the next time also "Update existing instance". Keep the name it suggests: Prism uses it to find the instance to update. You can rename the instance afterwards.
+
+An update keeps your worlds and the mods you added yourself. It replaces the pack's mods and every other file the pack ships, so copy config changes you made in Prism into the pack first. If a pack ships `options.txt` or `servers.dat`, each update resets your settings or server list.
+
+Prism is found on the `PATH` or as `~/Applications/PrismLauncher*.AppImage`. Set `PRISM_BIN` to use another command, and `PRISM_DIR` if its data is not in `~/.local/share/PrismLauncher`. Memory and Java options come from Prism's own settings.
+
+## Agent setup
+
+Agentic workspace configured with [agnostic-ai](https://agnostic-ai.org/):
 
 - Targets: Codex, OpenCode, Pi, Claude Code
 - Shared instructions: edit `.agnostic-ai/AGNOSTIC_AI.md` and `.agnostic-ai/`, then run `agnostic-ai sync`

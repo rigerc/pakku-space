@@ -1,0 +1,37 @@
+{
+  "title": "A Mild Breeze",
+  "icon": "create:windmill_bearing",
+  "description": [
+    "No river nearby? Glue at least eight sails around a windmill bearing and let the sky do the work. More sails give more power."
+  ],
+  "x": 2,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/andesite_alloy"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:windmill"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "create:white_sail",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_alloy",
+      "count": 8
+    }
+  ]
+}

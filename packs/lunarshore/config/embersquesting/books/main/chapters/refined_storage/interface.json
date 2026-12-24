@@ -1,0 +1,37 @@
+{
+  "title": "Interface to the World",
+  "icon": "refinedstorage:interface",
+  "description": [
+    "Import and export in a single block. It holds a set stock for other machines and takes back whatever they return."
+  ],
+  "x": 16,
+  "y": 4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/exporter"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:interface_to_the_world"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:machine_casing",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:quartz_enriched_iron",
+      "count": 32
+    }
+  ]
+}

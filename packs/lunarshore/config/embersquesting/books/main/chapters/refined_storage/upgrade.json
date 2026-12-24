@@ -1,0 +1,36 @@
+{
+  "title": "A Little Extra",
+  "icon": "refinedstorage:upgrade",
+  "description": [
+    "A blank upgrade does nothing yet, but every improvement starts with one. Speed is the best first choice for importers and exporters."
+  ],
+  "x": 18,
+  "y": 2,
+  "deps": {
+    "all": [
+      "refined_storage/exporter"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:upgrading"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:speed_upgrade",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "minecraft:sugar",
+      "count": 16
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.movement_speed",
+  "amount": 0.10,
+  "operation": "add_multiplied_base",
+  "name": "Swiftstep",
+  "description": "Natural elven speed increased by 10% without auto-jumping."
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:walk_on_fluid",
+  "fluid": "lava",
+  "name": "Magma Stride",
+  "description": "Walk smoothly across the surface of molten lava oceans."
+}

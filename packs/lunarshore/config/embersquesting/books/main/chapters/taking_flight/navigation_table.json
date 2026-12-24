@@ -1,0 +1,37 @@
+{
+  "title": "Thataway!",
+  "icon": "simulated:navigation_table",
+  "description": [
+    "An autopilot starts here. Put a compass in the table and it gives redstone towards the target, strongest when you point straight at it. It takes a precision mechanism."
+  ],
+  "x": 20,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/gyroscopic_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:thataway"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "minecraft:compass",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "create:redstone_link",
+      "count": 4
+    }
+  ]
+}

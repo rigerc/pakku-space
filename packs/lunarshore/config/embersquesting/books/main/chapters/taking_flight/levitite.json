@@ -1,0 +1,43 @@
+{
+  "title": "Unidentified Floating Object",
+  "icon": "aeronautics:levitite",
+  "description": [
+    "The crystal that keeps a ship in the air without burning anything. Mix the powder with zinc nuggets and water over a fuelled blaze burner, pour the blend out where you want it and touch it with a torch. It cannot climb by itself, so keep your propellers."
+  ],
+  "x": 24,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "taking_flight/end_stone_powder"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "aeronautics:unidentified_floating_object"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 3000
+    },
+    {
+      "type": "item",
+      "item": "aeronautics:end_stone_powder",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "create:brass_casing",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_block",
+      "count": 8
+    }
+  ]
+}

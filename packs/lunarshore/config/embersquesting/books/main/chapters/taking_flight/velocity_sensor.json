@@ -1,0 +1,37 @@
+{
+  "title": "Speed is Key",
+  "icon": "simulated:velocity_sensor",
+  "description": [
+    "How fast are you really going? Place this sensor on your craft and it turns speed into a redstone signal."
+  ],
+  "x": 16,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/propeller_bearing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:speed_is_key"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "minecraft:redstone",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:electron_tube",
+      "count": 4
+    }
+  ]
+}

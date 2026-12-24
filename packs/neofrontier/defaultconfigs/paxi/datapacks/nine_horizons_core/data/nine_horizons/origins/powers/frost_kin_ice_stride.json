@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.movement_speed",
+  "amount": 0.03,
+  "operation": "add_value",
+  "name": "Permafrost Stride",
+  "description": "Increased movement speed and agility across ice and snow."
+}

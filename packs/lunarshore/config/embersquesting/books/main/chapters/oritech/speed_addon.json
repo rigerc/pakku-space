@@ -1,0 +1,38 @@
+{
+  "title": "Overclocked",
+  "icon": "oritech:machine_speed_addon",
+  "description": [
+    "Attach this to a machine for half as much speed again, at the price of some extra power. Several addons stack, and other kinds save energy or raise yield."
+  ],
+  "x": 18,
+  "y": -3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/plastic"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:machine_speed_addon",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "oritech:plastic_sheet",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "oritech:magnetic_coil",
+      "count": 8
+    }
+  ]
+}

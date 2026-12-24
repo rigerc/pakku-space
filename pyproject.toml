@@ -1,0 +1,32 @@
+[project]
+name = "packtools"
+version = "0.1.0"
+description = "Builds, tests and profiles the modpacks in packs/"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["mypy", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+src = ["scripts"]
+include = ["scripts/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+allowed-confusables = ["×"]
+
+[tool.mypy]
+mypy_path = "scripts"
+packages = ["packtools"]
+strict = true
+warn_return_any = false
+disallow_any_generics = false

@@ -1,0 +1,180 @@
+{
+    "target": "multiplatform",
+    "mc_versions": [
+        "1.21.1"
+    ],
+    "loaders": {
+        "neoforge": "21.1.268"
+    },
+    "projects": [
+        {
+            "pakku_id": "PLy53Ub0cc4zFYOf",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "ferrite-core"
+            },
+            "name": {
+                "modrinth": "FerriteCore"
+            },
+            "id": {
+                "modrinth": "uXXizFIs"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "ferritecore-7.0.3-neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
+                    "id": "x7kQWVju",
+                    "parent_id": "uXXizFIs",
+                    "hashes": {
+                        "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+                        "sha1": "9563692efb708b6b568df27a01ec52f6311928ef"
+                    },
+                    "required_dependencies": [],
+                    "size": 121559,
+                    "date_published": "2026-01-25T12:59:45.271417Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "hFblW3QC33SixYRl",
+            "pakku_links": [
+                "KaiFThWJ4Ro0aOsZ"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "jei",
+                "modrinth": "jei"
+            },
+            "name": {
+                "curseforge": "Just Enough Items (JEI)",
+                "modrinth": "Just Enough Items (JEI)"
+            },
+            "id": {
+                "curseforge": "238222",
+                "modrinth": "u6dRKJwZ"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "jei-1.21.1-neoforge-19.76.1.484.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9882/346/jei-1.21.1-neoforge-19.76.1.484.jar",
+                    "id": "9882346",
+                    "parent_id": "238222",
+                    "hashes": {
+                        "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de",
+                        "md5": "b8a4a89d4b759188577967ce13f40082"
+                    },
+                    "required_dependencies": [
+                        "1689768"
+                    ],
+                    "size": 7104181,
+                    "date_published": "2026-11-29T02:46:18.817Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "jei-1.21.1-neoforge-19.76.1.484.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar",
+                    "id": "Eynzc0hl",
+                    "parent_id": "u6dRKJwZ",
+                    "hashes": {
+                        "sha512": "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8",
+                        "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de"
+                    },
+                    "required_dependencies": [
+                        "7tEfOcA7"
+                    ],
+                    "size": 7104181,
+                    "date_published": "2026-11-29T02:47:05.998845Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "KaiFThWJ4Ro0aOsZ",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "mezzconfig",
+                "modrinth": "mezzconfig"
+            },
+            "name": {
+                "curseforge": "MezzConfig",
+                "modrinth": "MezzConfig"
+            },
+            "id": {
+                "curseforge": "1689768",
+                "modrinth": "7tEfOcA7"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/10459/378/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+                    "id": "10459378",
+                    "parent_id": "1689768",
+                    "hashes": {
+                        "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd",
+                        "md5": "dea8c4999355b1b5bf4745ff041d1c12"
+                    },
+                    "required_dependencies": [],
+                    "size": 347841,
+                    "date_published": "2026-12-20T03:03:01.477Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+                    "id": "SRjy4ICI",
+                    "parent_id": "7tEfOcA7",
+                    "hashes": {
+                        "sha512": "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396",
+                        "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd"
+                    },
+                    "required_dependencies": [],
+                    "size": 347841,
+                    "date_published": "2026-12-20T03:03:20.374259Z"
+                }
+            ]
+        }
+    ],
+    "lockfile_version": 2
+}

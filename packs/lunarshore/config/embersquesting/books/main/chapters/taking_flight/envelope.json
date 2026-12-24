@@ -1,0 +1,37 @@
+{
+  "title": "Hold Your Breath",
+  "icon": "aeronautics:white_envelope",
+  "description": [
+    "A balloon is a bag of hot air, and envelope is the bag. Wool and sticks are enough at a crafting table; a deployer gets three from each wool instead of two."
+  ],
+  "x": 8,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/wheels"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "tag": "aeronautics:envelope",
+      "count": 64
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:white_wool",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:stick",
+      "count": 32
+    }
+  ]
+}

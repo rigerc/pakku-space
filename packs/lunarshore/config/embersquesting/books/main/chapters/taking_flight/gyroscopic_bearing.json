@@ -1,0 +1,39 @@
+{
+  "title": "Steady Hands",
+  "icon": "aeronautics:gyroscopic_propeller_bearing",
+  "description": [
+    "A helicopter on normal bearings tips over. This one keeps its propeller upright while the craft leans, and facing down it steadies a build that is too heavy on top."
+  ],
+  "x": 20,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "taking_flight/gyroscopic_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "aeronautics:gyroscopic_propeller_bearing",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "create:white_sail",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:brass_casing",
+      "count": 4
+    }
+  ]
+}

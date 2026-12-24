@@ -1,0 +1,37 @@
+{
+  "title": "Sand and Quartz",
+  "icon": "oritech:silicon",
+  "description": [
+    "Fluid pipes and chips start with silicon. Pulverize Nether quartz, mix the dust with sand and smelt the result."
+  ],
+  "x": 8,
+  "y": -1,
+  "deps": {
+    "all": [
+      "oritech/pulverizer"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "tag": "c:silicon",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "minecraft:quartz",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:sand",
+      "count": 32
+    }
+  ]
+}

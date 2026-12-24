@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:flying_speed",
+  "amount": 0.35,
+  "operation": "add_multiplied_base",
+  "name": "Valkyrie Agility",
+  "description": "+35% Flying and gliding velocity."
+}

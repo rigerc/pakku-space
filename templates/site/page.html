@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_blank">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<script>
+document.documentElement.classList.add('js');
+// Before the first paint, so that a remembered compact list does not jump. Storage can be blocked.
+try { document.documentElement.classList.toggle('compact', localStorage.getItem('pack-pages-rows') === 'compact'); } catch {}
+</script>
+<style>
+{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#main" target="_self">Skip to the list</a>
+{{mesh}}
+<div class="intro">
+{{home}}
+<h1>{{pack_name}}</h1>
+{{summary}}
+<p class="facts">{{facts}}</p>
+{{about}}
+</div>
+<header class="head" id="head">
+{{search}}
+{{tabs}}
+</header>
+{{network}}
+<main id="main" tabindex="-1">
+<p class="vh" id="status" role="status"></p>
+<div class="theme chosen" id="chosen" hidden>
+<h2 class="pill" tabindex="-1"><span></span> <span class="n"></span></h2>
+<button type="button">Show all mods</button>
+</div>
+{{tools}}
+{{sections}}
+<div class="empty" id="empty" hidden>
+<p id="emptyText"></p>
+<button type="button" id="clearFilters">Clear filters</button>
+<span id="elsewhere"></span>
+<button type="button" id="clearSearch">Clear search</button>
+</div>
+<div class="also" id="also" hidden></div>
+</main>
+<footer class="foot">{{source}}</footer>
+<script type="application/json" id="lines">{{lines}}</script>
+<script>
+{{script}}</script>
+</body>
+</html>

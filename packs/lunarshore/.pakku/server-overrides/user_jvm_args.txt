@@ -1,0 +1,7 @@
+# Java options for the server, part of the server pack. -Xmx is the most memory it may use.
+-Xmx10G
+# Room for compiled code. The default 240 MB is almost full with this many mods.
+-XX:ReservedCodeCacheSize=512m
+# Use the ZGC garbage collector, which pauses the game less than Java's default. Java 21 needs both options.
+-XX:+UseZGC
+-XX:+ZGenerational

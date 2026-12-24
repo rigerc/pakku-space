@@ -1,0 +1,37 @@
+{
+  "title": "Full of Hot Air",
+  "icon": "aeronautics:adjustable_burner",
+  "description": [
+    "This is what fills the balloon. Place the burner under the opening and power it with redstone: a stronger signal gives more hot air, and the panel on it sets the maximum."
+  ],
+  "x": 10,
+  "y": 0,
+  "deps": {
+    "all": [
+      "taking_flight/envelope"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "aeronautics:adjustable_burner",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:coal_block",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "minecraft:lever",
+      "count": 4
+    }
+  ]
+}

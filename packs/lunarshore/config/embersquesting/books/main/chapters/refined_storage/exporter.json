@@ -1,0 +1,36 @@
+{
+  "title": "Out for Delivery",
+  "icon": "refinedstorage:exporter",
+  "description": [
+    "The other direction. Tell an exporter what to send and it keeps a furnace or machine supplied from storage."
+  ],
+  "x": 16,
+  "y": 2,
+  "deps": {
+    "all": [
+      "refined_storage/importer"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:exporting"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:cable",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:construction_core",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "The Sturdiest Rocks",
+  "icon": "create:sturdy_sheet",
+  "description": [
+    "Trains need something stronger than iron. Crush obsidian to powder, soak it with lava under a spout and press it twice."
+  ],
+  "x": 22,
+  "y": -1,
+  "deps": {
+    "all": [
+      "create/crushing_wheels",
+      "create/spout"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:sturdy_sheet"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "minecraft:obsidian",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:brass_casing",
+      "count": 8
+    }
+  ]
+}

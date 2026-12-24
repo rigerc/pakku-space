@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.movement_speed",
+  "amount": -0.15,
+  "operation": "add_multiplied_base",
+  "name": "Towering Sluggishness",
+  "description": "Your massive stone and bone mass reduces your movement and sprint speed by 15%."
+}

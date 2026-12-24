@@ -1,0 +1,37 @@
+{
+  "title": "Not Gonna Sugarcoat It",
+  "icon": "simulated:honey_glue",
+  "description": [
+    "Super Glue sometimes grabs more than you meant. Honey Glue only holds simulated builds, and Ctrl-scroll resizes the glued area. Fill an iron sheet with honey under a spout."
+  ],
+  "x": 6,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/wheels"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "simulated:not_gonna_sugarcoat_it"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:honey_bottle",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:iron_sheet",
+      "count": 8
+    }
+  ]
+}

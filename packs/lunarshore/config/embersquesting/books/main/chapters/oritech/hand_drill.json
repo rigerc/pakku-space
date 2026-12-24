@@ -1,0 +1,38 @@
+{
+  "title": "Drill Sergeant",
+  "icon": "oritech:hand_drill",
+  "description": [
+    "One tool that digs both stone and dirt, and never breaks. Pulverize an ender pearl for the enderic compound, and keep the drill charged or it slows to a crawl."
+  ],
+  "x": 12,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/assembler"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:hand_drill",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "oritech:charger_block",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:ender_pearl",
+      "count": 4
+    }
+  ]
+}

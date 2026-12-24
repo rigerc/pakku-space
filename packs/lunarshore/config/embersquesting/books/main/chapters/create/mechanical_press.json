@@ -1,0 +1,36 @@
+{
+  "title": "Bonk!",
+  "icon": "create:mechanical_press",
+  "description": [
+    "The press stamps ingots into sheets, and most later parts need them. Hang it one block above a depot, power it and drop an ingot underneath."
+  ],
+  "x": 8,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/andesite_casing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:mechanical_press"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:gold_ingot",
+      "count": 16
+    }
+  ]
+}

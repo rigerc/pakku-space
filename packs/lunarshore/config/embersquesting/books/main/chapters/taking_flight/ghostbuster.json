@@ -1,0 +1,37 @@
+{
+  "title": "Ghostbuster",
+  "icon": "minecraft:phantom_membrane",
+  "description": [
+    "Phantoms finally have something to fear. Stay up a few nights without sleeping and shoot one down with the mounted cannon."
+  ],
+  "x": 16,
+  "y": 4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/mounted_cannon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "aeronautics:ghostbuster"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1000
+    },
+    {
+      "type": "item",
+      "item": "minecraft:golden_apple",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "minecraft:phantom_membrane",
+      "count": 8
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "The Whole Warehouse",
+  "icon": "refinedstorage:64k_storage_disk",
+  "description": [
+    "Sixty-four thousand items in a slot the size of a biscuit. Let your autocrafter make the parts, because there are a lot of them."
+  ],
+  "x": 14,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/storage_16k"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "refinedstorage:64k_storage_disk",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 2000
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:64k_storage_disk",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_block",
+      "count": 8
+    }
+  ]
+}

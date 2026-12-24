@@ -1,0 +1,37 @@
+{
+  "title": "Bottled Lightning",
+  "icon": "oritech:energite_ingot",
+  "description": [
+    "Nickel soaked in fluxite holds an enormous charge. Melt the two together in the foundry for advanced batteries and reactor rods."
+  ],
+  "x": 26,
+  "y": -1,
+  "deps": {
+    "all": [
+      "oritech/fluxite"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:energite_ingot",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "oritech:nickel_ingot",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "oritech:steel_ingot",
+      "count": 16
+    }
+  ]
+}

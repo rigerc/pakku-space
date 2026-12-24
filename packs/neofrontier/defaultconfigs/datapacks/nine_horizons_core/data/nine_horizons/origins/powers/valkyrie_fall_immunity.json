@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:prevent_action",
+  "action": "FALL_DAMAGE",
+  "name": "Feathered Descent",
+  "description": "You take zero fall damage regardless of height."
+}

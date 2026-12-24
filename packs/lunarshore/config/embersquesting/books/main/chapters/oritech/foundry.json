@@ -1,0 +1,39 @@
+{
+  "title": "Melt Down",
+  "icon": "oritech:foundry_block",
+  "description": [
+    "The foundry makes alloys for half the metal a crafting table needs. Set steel and electrum going first, because everything after this eats both."
+  ],
+  "x": 8,
+  "y": 1,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/machine_cores"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:foundry_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "minecraft:gold_ingot",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:redstone",
+      "count": 64
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Heavy Metal",
+  "icon": "oritech:duratium_ingot",
+  "description": [
+    "Duratium is the densest alloy Oritech has. The first ingot costs platinum and netherite in the foundry; an atomic forge can later swap the netherite for reinforced carbon."
+  ],
+  "x": 28,
+  "y": 1,
+  "deps": {
+    "all": [
+      "oritech/flux_gate"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:duratium_ingot",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1200
+    },
+    {
+      "type": "item",
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "oritech:platinum_ingot",
+      "count": 8
+    }
+  ]
+}

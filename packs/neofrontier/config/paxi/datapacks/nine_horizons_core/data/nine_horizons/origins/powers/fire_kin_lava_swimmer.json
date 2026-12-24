@@ -1,0 +1,14 @@
+{
+  "type": "neoorigins:persistent_effect",
+  "effects": [
+    {
+      "effect": "minecraft:fire_resistance",
+      "amplifier": 0,
+      "ambient": true,
+      "show_particles": false,
+      "show_icon": false
+    }
+  ],
+  "name": "Magma Stride",
+  "description": "Swim smoothly through boiling lava oceans."
+}

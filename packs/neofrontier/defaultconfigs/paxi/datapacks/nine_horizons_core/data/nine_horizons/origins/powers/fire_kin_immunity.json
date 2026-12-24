@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:prevent_action",
+  "action": "fire",
+  "name": "Infernal Physiology",
+  "description": "Complete immunity to fire, lava, and thermal burn damage."
+}

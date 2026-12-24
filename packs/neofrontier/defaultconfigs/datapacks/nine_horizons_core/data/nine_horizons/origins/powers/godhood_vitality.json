@@ -1,0 +1,8 @@
+{
+  "type": "neoorigins:attribute_modifier",
+  "attribute": "minecraft:generic.max_health",
+  "amount": 20.0,
+  "operation": "add_value",
+  "name": "Cosmic Vitality",
+  "description": "+10 Hearts of divine health from the sap of the World Tree."
+}

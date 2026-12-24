@@ -1,0 +1,37 @@
+# Radius in chunks of the spread sample around the scan origin.
+# Range: 1 to 512. Default: 32
+scan_radius_chunks = 32
+
+# Chunks sampled in a small cluster around each located biome position.
+# Range: 0 to 64. Default: 4
+biome_cluster_size = 4
+
+# Maximum number of chunks sampled in a single scan.
+# Range: 16 to 131072. Default: 2048
+chunk_budget = 2048
+
+# How often, in seconds, scan progress is posted to the command sender.
+# Range: 1 to 60. Default: 1
+progress_update_interval_seconds = 1
+
+# Biomes with fewer sampled columns than this are flagged low-confidence.
+# Range: 0 to 4096. Default: 8
+low_confidence_sample_threshold = 8
+
+# Permission level required for /ods scan, cancel, clear and reload; 0 lets every player use them with no cheats enabled.
+# Range: 0 to 4. Default: 0
+scan_permission_level = 0
+
+# Extra block ids to count as ores, such as "minecraft:obsidian".
+# Default: []
+ore_whitelist = []
+
+# Block ids never counted, even when an ore tag includes them.
+# Default: []
+ore_blacklist = []
+
+
+[updates]
+# Once per start, reads https://alkeari.com/updates/ore-distribution-scanner.json and says in chat only when a newer version of this mod is out for this Minecraft version and loader; nothing else is sent.
+# Default: true
+check_for_updates = false

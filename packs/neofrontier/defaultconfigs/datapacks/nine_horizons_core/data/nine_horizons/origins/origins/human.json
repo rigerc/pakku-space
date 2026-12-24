@@ -1,0 +1,11 @@
+{
+  "name": "Human (Midgard)",
+  "description": "All-around balanced mortal. Great starting pick with no drawbacks.\n\n(+) +1 Max Heart (+2 HP)\n(+) +15% Mining and tool harvest speed\n(-) No special elemental abilities",
+  "icon": "minecraft:apple",
+  "impact": "none",
+  "order": 1,
+  "powers": [
+    "nine_horizons:human_vitality",
+    "nine_horizons:human_ingenuity"
+  ]
+}

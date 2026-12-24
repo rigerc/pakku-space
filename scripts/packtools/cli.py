@@ -1,0 +1,185 @@
+"""The command line behind the justfile."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import signal
+import sys
+from pathlib import Path
+from types import FrameType
+
+from . import build, clients, importer, levels, perf, prism, process, quests, site_pages
+from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
+
+TARGETS = ["multiplatform", "modrinth", "curseforge"]
+
+
+def main(arguments: list[str]) -> int:
+    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(number, _on_signal)
+    options = _parser().parse_args(arguments)
+    try:
+        return _run(options)
+    except CheckFailed as error:
+        print(f"FAILED: {error}", file=sys.stderr)
+        return 1
+    except SetupError as error:
+        print(f"Cannot run: {error}", file=sys.stderr)
+        return 2
+    except Cancelled:
+        print("Interrupted.", file=sys.stderr)
+        return 130
+    finally:
+        process.kill_all()
+
+
+def _on_signal(number: int, frame: FrameType | None) -> None:
+    raise Cancelled
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="just", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    new = commands.add_parser("new", help="create a pack")
+    new.add_argument("slug")
+    new.add_argument("--mc", default=build.DEFAULT_MC)
+    new.add_argument("--loader", default=build.DEFAULT_LOADER, metavar="NAME=VERSION")
+    new.add_argument("--target", default=build.DEFAULT_TARGET, choices=TARGETS)
+
+    source = commands.add_parser("import", help="make a pack from a .mrpack or CurseForge .zip")
+    source.add_argument("slug")
+    source.add_argument("file", type=Path)
+    source.add_argument("--target", default=build.DEFAULT_TARGET, choices=TARGETS)
+
+    for name in ("fetch", "check", "export", "client", "prism", "prism-launch"):
+        commands.add_parser(name).add_argument("slug")
+
+    server = commands.add_parser("server")
+    server.add_argument("slug")
+    server.add_argument("--port", type=int, default=25565)
+
+    test = commands.add_parser("test")
+    test.add_argument("slug")
+    test.add_argument("--only", choices=levels.TESTS)
+
+    commands.add_parser("test-all")
+
+    profile = commands.add_parser("profile")
+    profile.add_argument("slug")
+    profile.add_argument("--seconds", type=int, default=60, help="length of each measurement, 5 to 300")
+    profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
+    profile.add_argument("--save-baseline", action="store_true")
+
+    for name in ("profile-compare", "inspect-stop", "quests-pull"):
+        commands.add_parser(name).add_argument("slug")
+
+    inspect = commands.add_parser("inspect")
+    inspect.add_argument("slug")
+    inspect.add_argument("--questpack", metavar="ID", help="the Boundless questpack to edit; a new ID starts one")
+    inspect.add_argument("--fresh-quests", action="store_true", help="drop quest edits of the last session")
+
+    questy = commands.add_parser("questy")
+    questy.add_argument("slug")
+    questy.add_argument("tool", nargs="?")
+    questy.add_argument("arguments", nargs="?", default="{}", help="JSON, or @file.json")
+    questy.add_argument("--schema", metavar="TOOL", help="show a tool's arguments")
+    questy.add_argument("--skill", metavar="NAME", help="show a guide that Questy ships")
+
+    page = commands.add_parser("site", help="write a public page for players")
+    page.add_argument("slug")
+    page.add_argument("--output", type=Path)
+    page.add_argument("--refresh-meta", action="store_true")
+    page.add_argument("--refresh-names", action="store_true", help="read item names for quests from the mods")
+
+    index = commands.add_parser("site-index", help="write the front page and the page of every listed pack")
+    index.add_argument("--refresh-meta", action="store_true")
+    index.add_argument("--refresh-names", action="store_true", help="read item names for quests from the mods")
+    return parser
+
+
+def _run(options: argparse.Namespace) -> int:
+    match options.command:
+        case "new":
+            build.new(options.slug, options.mc, options.loader, options.target)
+        case "import":
+            importer.import_pack(options.slug, options.file, options.target)
+        case "fetch":
+            build.fetch(Pack(options.slug))
+        case "check":
+            build.static(Pack(options.slug))
+        case "export":
+            build.export(Pack(options.slug))
+        case "server":
+            return levels.play_server(Pack(options.slug), options.port)
+        case "client":
+            return levels.play_client(Pack(options.slug))
+        case "prism":
+            prism.import_pack(Pack(options.slug))
+        case "prism-launch":
+            prism.launch(Pack(options.slug))
+        case "test":
+            wanted = [options.only] if options.only else levels.TESTS
+            return 0 if levels.run_tests(Pack(options.slug), wanted, export=True) else 1
+        case "test-all":
+            return _test_all()
+        case "profile":
+            if not 5 <= options.seconds <= 300 or options.load < 1:
+                raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
+            perf.profile(Pack(options.slug), options.seconds, options.load, options.save_baseline)
+        case "profile-compare":
+            perf.compare(Pack(options.slug))
+        case "inspect":
+            return perf.inspect(Pack(options.slug), options.questpack, options.fresh_quests)
+        case "inspect-stop":
+            perf.stop_inspect(Pack(options.slug))
+        case "quests-pull":
+            quests.pull(Pack(options.slug))
+        case "questy" if options.schema:
+            perf.show_schema(Pack(options.slug), options.schema)
+        case "questy" if options.skill:
+            perf.show_skill(Pack(options.slug), options.skill)
+        case "questy":
+            perf.call_tool(Pack(options.slug), options.tool, options.arguments)
+        case "site":
+            site_pages.write_page(
+                options.slug,
+                options.output,
+                refresh_meta=options.refresh_meta,
+                refresh_names=options.refresh_names,
+            )
+        case "site-index":
+            site_pages.write_index(refresh_meta=options.refresh_meta, refresh_names=options.refresh_names)
+    return 0
+
+
+def _test_all() -> int:
+    slugs = sorted(path.parent.name for path in PACKS.glob("*/pakku-lock.json"))
+    if not slugs:
+        raise SetupError("There are no packs yet. Create one with: just new <slug>")
+    levels.require_display()
+    clients.require_no_client()
+    # Static checks mostly wait for downloads. Games need too much memory to run side by side.
+    results = dict(zip(slugs, asyncio.run(_static_checks(slugs)), strict=True))
+    for slug in slugs:
+        if results[slug]:
+            results[slug] = levels.run_tests(Pack(slug))
+    say("\n" + "\n".join(f"{'PASSED' if passed else 'FAILED'}  {slug}" for slug, passed in results.items()))
+    return 0 if all(results.values()) else 1
+
+
+async def _static_checks(slugs: list[str]) -> list[bool]:
+    limit = asyncio.Semaphore(4)
+
+    async def one(slug: str) -> bool:
+        async with limit:
+            child = await asyncio.create_subprocess_exec(
+                sys.executable, "-m", "packtools", "check", slug,
+                cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+            )  # fmt: skip
+            output, _ = await child.communicate()
+        say(output.decode(errors="replace").rstrip())
+        return child.returncode == 0
+
+    return await asyncio.gather(*(one(slug) for slug in slugs))

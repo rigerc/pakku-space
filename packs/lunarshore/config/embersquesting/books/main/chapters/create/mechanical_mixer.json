@@ -1,0 +1,36 @@
+{
+  "title": "Mixing It Up",
+  "icon": "create:mechanical_mixer",
+  "description": [
+    "A mixer above a basin combines ingredients, and makes andesite alloy for half the price. It only starts when it turns fast enough, so gear it up with large cogwheels."
+  ],
+  "x": 10,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:mechanical_mixer"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "create:andesite_alloy",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:basin",
+      "count": 2
+    }
+  ]
+}

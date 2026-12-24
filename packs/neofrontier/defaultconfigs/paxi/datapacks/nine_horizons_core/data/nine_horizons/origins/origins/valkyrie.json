@@ -1,0 +1,16 @@
+{
+  "name": "Valkyrie (Asgard)",
+  "description": "Winged warrior of Asgard gifted with celestial grace and martial prowess.\n\n(+) Radiant golden wings permanently unfurled on your back\n(+) Natural gliding flight from high peaks and soaring leaps\n(+) Press Primary Active to soar skyward with Valkyrie Ascension (15s cooldown)\n(+) Complete immunity to fall and kinetic wall-crash damage\n(+) Deal +25% bonus melee damage when striking enemies from the air\n(-) -2 Natural Armor and mortal fireworks cannot propel divine wings",
+  "icon": "minecraft:feather",
+  "impact": "medium",
+  "order": 4,
+  "powers": [
+    "nine_horizons:valkyrie_wings",
+    "nine_horizons:valkyrie_ascension",
+    "nine_horizons:valkyrie_fall_immunity",
+    "nine_horizons:valkyrie_kinetic_immunity",
+    "nine_horizons:valkyrie_sky_strike",
+    "nine_horizons:valkyrie_hollow_bones",
+    "nine_horizons:valkyrie_no_fireworks"
+  ]
+}

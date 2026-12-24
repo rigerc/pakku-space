@@ -1,0 +1,45 @@
+{
+  "title": "Promethean Fire",
+  "icon": "oritech:prometheum_ingot",
+  "description": [
+    "Steal fire from the gods. Feed the atomic forge a compensator and two overcharged crystals, which are amethyst wrapped in superconductors and advanced batteries."
+  ],
+  "x": 36,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/compensator",
+      "oritech/superconductor"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:prometheum_ingot",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 3000
+    },
+    {
+      "type": "item",
+      "item": "oritech:heisenberg_compensator",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "oritech:superconductor",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_block",
+      "count": 8
+    }
+  ]
+}

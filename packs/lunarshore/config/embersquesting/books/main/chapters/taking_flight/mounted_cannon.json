@@ -1,0 +1,37 @@
+{
+  "title": "Heavier Artillery",
+  "icon": "aeronautics:mounted_potato_cannon",
+  "description": [
+    "The skies are not friendly. Build this potato cannon with mechanical crafters and load it with vegetables. Turning its shaft charges it, and a redstone signal fires it."
+  ],
+  "x": 16,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "taking_flight/propeller_bearing"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "aeronautics:heavier_artillery"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "minecraft:potato",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:baked_potato",
+      "count": 32
+    }
+  ]
+}

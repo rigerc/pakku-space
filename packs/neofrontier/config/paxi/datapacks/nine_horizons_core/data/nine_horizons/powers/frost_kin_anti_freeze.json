@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:prevent_action",
+  "action": "freeze",
+  "name": "Sub-Zero Blood",
+  "description": "Immune to sub-zero freezing, powdered snow shivering, and hypothermia."
+}

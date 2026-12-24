@@ -1,0 +1,42 @@
+{
+  "title": "Conductor Instructor",
+  "icon": "create:schedule",
+  "description": [
+    "Let someone else do the driving. Seat a mob or a blaze burner at the controls and hand it a schedule with your stops."
+  ],
+  "x": 28,
+  "y": 0,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/train"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:conductor"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1500
+    },
+    {
+      "type": "item",
+      "item": "create:track_signal",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "create:track_station",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_block",
+      "count": 4
+    }
+  ]
+}

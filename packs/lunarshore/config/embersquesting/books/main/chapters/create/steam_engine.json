@@ -1,0 +1,43 @@
+{
+  "title": "The Powerhouse",
+  "icon": "create:steam_engine",
+  "description": [
+    "Steam beats any wheel or windmill. Heat a big fluid tank from below, keep water flowing in and attach engines to its sides."
+  ],
+  "x": 14,
+  "y": -4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/pump",
+      "create/blaze_burner"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:steam_engine"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "create:fluid_tank",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_block",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:blaze_cake",
+      "count": 4
+    }
+  ]
+}

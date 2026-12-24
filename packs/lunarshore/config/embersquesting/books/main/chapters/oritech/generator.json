@@ -1,0 +1,39 @@
+{
+  "title": "Power Up",
+  "icon": "oritech:basic_generator_block",
+  "description": [
+    "Time for electricity. The basic generator burns any furnace fuel, and pushes its power into energy pipes and the machines beside it."
+  ],
+  "x": 4,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/magnetic_coil"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:basic_generator_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "oritech:energy_pipe",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:coal",
+      "count": 64
+    }
+  ]
+}

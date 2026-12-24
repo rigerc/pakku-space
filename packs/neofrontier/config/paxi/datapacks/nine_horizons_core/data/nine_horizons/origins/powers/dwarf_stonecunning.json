@@ -1,0 +1,6 @@
+{
+  "type": "neoorigins:break_speed_modifier",
+  "multiplier": 1.3,
+  "name": "Stonecunning",
+  "description": "+30% mining speed when breaking subterranean rock."
+}

@@ -1,0 +1,37 @@
+{
+  "title": "First Circuits",
+  "icon": "refinedstorage:basic_processor",
+  "description": [
+    "Processors come in three grades: iron, gold and diamond. Craft a raw one with silicon, redstone and processor binding, then smelt it."
+  ],
+  "x": 2,
+  "y": -1,
+  "deps": {
+    "all": [
+      "refined_storage/silicon"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "refinedstorage:basic_processor",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:processor_binding",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:redstone",
+      "count": 32
+    }
+  ]
+}

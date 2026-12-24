@@ -1,0 +1,38 @@
+{
+  "title": "Real Alloys",
+  "icon": "create:brass_ingot",
+  "description": [
+    "Brass opens up the clever half of Create: filters, robots and precision parts. Mix copper and zinc in a basin on top of a fuelled blaze burner."
+  ],
+  "x": 14,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "create/blaze_burner"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:brass"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 450
+    },
+    {
+      "type": "item",
+      "item": "create:zinc_ingot",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_ingot",
+      "count": 32
+    }
+  ]
+}

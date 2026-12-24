@@ -1,0 +1,43 @@
+{
+  "title": "Zero Resistance",
+  "icon": "oritech:superconductor",
+  "description": [
+    "Superconductors carry far more power than pipes, and the final machines are wired with them. Each batch needs a dubious container, a safe box for unsafe things made of adamant, plastic and enderic compound."
+  ],
+  "x": 28,
+  "y": -1,
+  "deps": {
+    "all": [
+      "oritech/energite",
+      "oritech/flux_gate"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:superconductor",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1200
+    },
+    {
+      "type": "item",
+      "item": "oritech:enderic_compound",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "oritech:adamant_ingot",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "oritech:energite_ingot",
+      "count": 8
+    }
+  ]
+}

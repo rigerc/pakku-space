@@ -1,0 +1,116 @@
+{
+  "rolls": {
+    "min": 2.0,
+    "max": 4.0,
+    "type": "minecraft:uniform"
+  },
+  "bonus_rolls": 0.0,
+  "name": "tombstone:abandoned_grave",
+  "entries": [
+    {
+      "functions": [
+        {
+          "function": "tombstone:check_enabled"
+        }
+      ],
+      "name": "tombstone:essence_of_undeath",
+      "weight": 15,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "function": "tombstone:delayed_nbt_loot"
+        }
+      ],
+      "name": "tombstone:receptacle_of_familiar",
+      "weight": 50,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "function": "tombstone:delayed_nbt_loot"
+        }
+      ],
+      "name": "tombstone:magic_scroll",
+      "weight": 250,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "function": "tombstone:delayed_nbt_loot"
+        },
+        {
+          "components": {
+            "tombstone:tb_ancient": true
+          },
+          "function": "minecraft:set_components"
+        }
+      ],
+      "name": "tombstone:magic_scroll",
+      "weight": 60,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "function": "minecraft:enchant_randomly"
+        }
+      ],
+      "name": "minecraft:book",
+      "weight": 150,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "type": "weapon",
+          "enchanted_chance": 35,
+          "random_enchantability": 20,
+          "function": "tombstone:enchanted_equipment"
+        }
+      ],
+      "name": "minecraft:book",
+      "weight": 80,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "type": "tool",
+          "enchanted_chance": 35,
+          "random_enchantability": 20,
+          "function": "tombstone:enchanted_equipment"
+        }
+      ],
+      "name": "minecraft:book",
+      "weight": 80,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "type": "armor",
+          "enchanted_chance": 35,
+          "random_enchantability": 20,
+          "function": "tombstone:enchanted_equipment"
+        }
+      ],
+      "name": "minecraft:book",
+      "weight": 150,
+      "type": "minecraft:item"
+    },
+    {
+      "functions": [
+        {
+          "function": "tombstone:random_potion"
+        }
+      ],
+      "name": "minecraft:potion",
+      "weight": 400,
+      "type": "minecraft:item"
+    }
+  ]
+}
