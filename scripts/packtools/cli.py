@@ -21,6 +21,7 @@ from . import (
     prism,
     process,
     quests,
+    readme,
     site_pages,
     spark,
     spark_perf,
@@ -119,6 +120,9 @@ def _parser() -> argparse.ArgumentParser:
     packops.add_argument("--schema", metavar="TOOL", help="show a tool's arguments")
     packops.add_argument("--skill", metavar="NAME", help="show a guide that Packops ships")
 
+    short = commands.add_parser("readme", help="write the README.md of a pack, or of every pack")
+    short.add_argument("slug", nargs="?")
+
     page = commands.add_parser("site", help="write a public page for players")
     page.add_argument("slug")
     page.add_argument("--output", type=Path)
@@ -197,6 +201,10 @@ def _run(options: argparse.Namespace) -> int:
             perf.show_skill(Pack(options.slug), options.skill)
         case "packops":
             perf.call_tool(Pack(options.slug), options.tool, options.arguments)
+        case "readme" if options.slug:
+            readme.write(Pack(options.slug))
+        case "readme":
+            readme.write_all()
         case "site":
             site_pages.write_page(
                 options.slug,

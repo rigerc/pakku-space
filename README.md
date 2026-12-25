@@ -57,7 +57,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 
 | Command | What it does |
 |---|---|
-| `just check <slug>` | Download, export and verify the archives |
+| `just check <slug>` | Download, export and verify the archives, and update the pack's `README.md` |
 | `just test <slug>` | Export, start and stop the server, then start the client and load a new world. `--only server` or `--only client` picks one |
 | `just test-all` | Check and test every pack |
 | `just server <slug>` | Run the server in this terminal |
@@ -74,6 +74,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just keymap <slug>` | Draw the keys of the client of `just prepare --packops`, next to the pack's own, as an HTML page |
+| `just readme [slug]` | Write the short `README.md` of a pack, or of every pack. `just new`, `just import` and `just check` do it too. Write decisions, licence warnings and test results in the pack's `NOTES.md`, and a line about the pack as `tagline` in its `site.json` |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
 | `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
 | `just sites` | Does `just site-index`, then removes `site/<slug>` for every slug that is no longer a pack in `packs/`. It deletes only the page and font files it writes, and keeps a folder that holds anything else. Takes the same `--refresh-*` options |

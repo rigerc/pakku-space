@@ -1,6 +1,6 @@
-# New modpack
+# Notes
 
-One or two sentences on what this pack is about.
+What the generated README.md cannot say about this pack.
 
 ## Decisions
 

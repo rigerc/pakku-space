@@ -1,6 +1,6 @@
 # Plan: test-pack, LunarShore's optimization mods with three content mods
 
-Status: steps 1 to 4 done on 2026-12-25. In step 5 the server passed and is 28 % faster per tick; the client test still needs a login (`bin/hmc account login`), and nothing was tried by hand. Step 6 is not started. Decided by the owner: no Distant Horizons and no shaders. Results are in the [pack's README](../../packs/test-pack/README.md).
+Status: steps 1 to 4 done on 2026-12-25. In step 5 the server passed and is 28 % faster per tick; the client test still needs a login (`bin/hmc account login`), and nothing was tried by hand. Step 6 is not started. Decided by the owner: no Distant Horizons and no shaders. Results are in the [pack's notes](../../packs/test-pack/NOTES.md).
 
 ## Goal
 
@@ -138,14 +138,14 @@ If a start fails, remove the mods of one area from the table above at a time, ch
 
 ### 6. Settings, only if they help
 
-Start with every mod's defaults and the 10 GB of the template. LunarShore changes ModernFix (`config/modernfix-mixins.properties`), C2ME's `maxConcurrentChunkLoads` and the garbage collector. Its README says that the effect of the last one was never measured. Copy one at a time, and keep it only if `just profile-compare` shows a gain.
+Start with every mod's defaults and the 10 GB of the template. LunarShore changes ModernFix (`config/modernfix-mixins.properties`), C2ME's `maxConcurrentChunkLoads` and the garbage collector. Its `NOTES.md` says that the effect of the last one was never measured. Copy one at a time, and keep it only if `just profile-compare` shows a gain.
 
 ### 7. Record it
 
-Fill in the pack's `README.md`: the mods left out, the ones on one platform, the licence warning and the results. Commit `pakku.json` and `pakku-lock.json` together.
+Fill in the pack's `NOTES.md`: the mods left out, the ones on one platform, the licence warning and the results. Commit `pakku.json` and `pakku-lock.json` together.
 
 ## Done when
 
 - `just check test-pack` and `just test test-pack` pass.
 - The three content mods work in the world tried by hand.
-- The comparison of step 5 is in the README, also if it shows no gain.
+- The comparison of step 5 is in `NOTES.md`, also if it shows no gain.

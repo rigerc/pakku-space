@@ -29,12 +29,12 @@ The page is generated from the pack's own lock file, so it lists exactly what th
 
 ## Capabilities and Constraints
 
-- Pages must look finished from generated data alone. `site.json` (tagline, description, links, configs) is optional, and no pack has one yet.
+- Pages must look finished from generated data alone. `site.json` (tagline, description, links, configs) is optional, and few packs have one.
 - Data per project: name, type, side, platform links, and from Modrinth a one-line description, icon and categories. Projects without Modrinth metadata have none of those three. The lock file also says which projects a mod cannot run without, as far as its author declared it.
 - Pack sizes on 2026-12-23: 3, 81, 104 and 373 projects.
 - No screenshots and no pack artwork exist. The only descriptions of gameplay are the quests of packs with Ember's Questing.
 - Quests are the one kind of config file whose contents are published: title, description, tasks, rewards, whether it is optional, and what comes before it. Hidden quests, commands, answers and the contents of closed reward tables are never published, and neither are the paths of quest files.
-- Never publish other config file contents, jar names, hashes, internal IDs, licence notes or `README.md`. Config file paths are published.
+- Never publish other config file contents, jar names, hashes, internal IDs, licence notes, `README.md` or `NOTES.md`. Config file paths are published.
 - A dependency that is not in the pack is not shown: most are met by an equivalent project, so "missing" would often be false.
 - `side` says where a project is required. Label it Client or Server, never "server only", and say on the page that no label means both.
 - No runtime API calls. Output has no timestamps, and repeated runs give identical bytes.

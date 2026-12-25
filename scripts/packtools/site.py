@@ -144,7 +144,7 @@ class _Site:
 
 def load_page(pack: Pack, *, refresh_meta: bool = False, refresh_names: bool = False) -> Page:
     """Collects the page data from the pack, its optional site.json and cached Modrinth metadata."""
-    site = _load_site_json(pack)
+    site = load_site_json(pack)
     config_groups, inventory = _inventory_configs(pack)
     highlights = _validate_config_highlights(site.configs, inventory, pack.slug)
 
@@ -191,7 +191,7 @@ def load_page(pack: Pack, *, refresh_meta: bool = False, refresh_names: bool = F
     )
 
 
-def _load_site_json(pack: Pack) -> _Site:
+def load_site_json(pack: Pack) -> _Site:
     path = pack.dir / "site.json"
     if not path.is_file():
         return _Site(None, (), (), ())

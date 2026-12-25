@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 from typing import Any, cast
 
+from . import readme
 from .core import PACKS, ROOT, TEMPLATE, TYPE_PATHS, Pack, Project, SetupError, check, check_slug, file_hash, say
 
 DEFAULT_MC = "1.21.1"
@@ -26,6 +27,7 @@ def new(slug: str, mc: str, loader: str, target: str) -> None:
     if not separator:
         raise SetupError(f"Give the loader with its version, such as {DEFAULT_LOADER}, not '{loader}'.")
     create(slug, mc, (loader_name, loader_version), target, name=slug, version="0.1.0")
+    readme.write(Pack(slug))
     say(f"Add mods with: bin/pakku {slug} add <mod>")
 
 
@@ -58,7 +60,9 @@ def create(slug: str, mc: str, loader: tuple[str, str], target: str, *, name: st
 
 
 def static(pack: Pack) -> None:
-    """Downloads, exports and verifies the pack."""
+    """Updates the readme, then downloads, exports and verifies the pack."""
+    # First, so that a pack whose checks fail has a readme too.
+    readme.write(pack)
     notes = verify_lock(pack)
     fetch(pack)
     export(pack)

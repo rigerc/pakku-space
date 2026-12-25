@@ -24,7 +24,7 @@ import slug file *options:
 fetch slug:
     @python3 -m packtools fetch "$@"
 
-# Download, export and verify a pack
+# Download, export and verify a pack, and update its README.md
 check slug:
     @python3 -m packtools check "$@"
 
@@ -82,6 +82,10 @@ quests-pull slug:
 # Draw the keys of the running client of `just prepare --packops`, next to the pack's own, as an HTML page
 keymap slug:
     @python3 -m packtools keymap "$@"
+
+# Write the short README.md of a pack, or of every pack: just readme [my-pack]
+readme *slug:
+    @python3 -m packtools readme "$@"
 
 # Write a public player page for a pack [--output PATH] [--refresh-meta] [--refresh-names]
 site slug *options:

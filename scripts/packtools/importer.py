@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from . import readme
 from .build import create, lock_findings
 from .core import TYPE_PATHS, CheckFailed, Pack, SetupError, check, inside, say, unpack
 from .jvm import CLIENT_FILE, DEFAULT_HEAP, SERVER_FILE, heap_mb
@@ -91,6 +92,7 @@ def import_pack(slug: str, file: Path, target: str) -> None:
         except BaseException:
             shutil.rmtree(pack.dir)
             raise
+    readme.write(Pack(slug))
     _report(Pack(slug), source, copied, bundled)
 
 
