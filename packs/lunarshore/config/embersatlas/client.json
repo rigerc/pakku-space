@@ -1,0 +1,9 @@
+{
+  "shape": "CIRCLE",
+  "size": 104,
+  "showTime": true,
+  "showFps": true,
+  "showDay": true,
+  "pointerSize": 50,
+  "markerIconSize": 4
+}

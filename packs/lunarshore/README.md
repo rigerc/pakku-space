@@ -29,8 +29,10 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - New players start in a window at 60 FPS with GUI scale 3 and shaders off. F6 turns shaders on. These defaults are in `config/defaultoptions` and `config/iris.properties`.
 - Alex's Caves has `biome_ambient_light_coloring` off, as the [Distant Horizons wiki](https://gitlab.com/distant-horizons-team/distant-horizons/-/wikis/1-user-guide/1-frequently-asked-questions/4-mod-support/Mod-Support) advises. Otherwise distant terrain does not render.
 - Distant Horizons has `showModCompatibilityWarningsOnStartup` off, because it keeps asking for that Alex's Caves change. This also hides its warnings about mods added later.
+- Distant Horizons has horizontal and vertical quality on HIGH (the mod's default is MEDIUM) and 6 threads instead of 4. Both cost more GPU, memory and CPU, so lower them in its settings on a weaker machine.
 - `config/defaultoptions/keybindings.txt` keeps one general action on each busy key and moves the others. Actions for a held tool or a vehicle still share keys. Lantern debug keys and Punchy's sword inspect keys are unbound.
 - Ember's Atlas uses the keys that Xaero's maps had: M for the map, U for markers, Insert for a new marker, Y for settings. Its own defaults clash with the backpack (B), the stock ticker (=), the cyberware menu (-) and Let It Walk (Z).
+- Ember's Atlas has a round minimap of 104 px that shows the time, the FPS and the day, with a smaller pointer and smaller marker icons. These defaults are in `config/embersatlas/client.json`.
 - Horse actions that shared a key with a menu need Ctrl, like the mod's own rider panel (Ctrl+E). Effortless Building uses Ctrl+Z and Ctrl+Y.
 
 ## Servers
