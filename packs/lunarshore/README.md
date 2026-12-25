@@ -25,7 +25,6 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 
 ## Configs
 
-- Create: Pillagers Arise has a factor of 1 in `sparsestructures.json5`. It already spaces its structures 130 to 600 chunks apart, and the global factor of 3 made them almost impossible to find.
 - New players start in a window at 60 FPS with GUI scale 3 and shaders off. F6 turns shaders on. These defaults are in `config/defaultoptions` and `config/iris.properties`.
 - Alex's Caves has `biome_ambient_light_coloring` off, as the [Distant Horizons wiki](https://gitlab.com/distant-horizons-team/distant-horizons/-/wikis/1-user-guide/1-frequently-asked-questions/4-mod-support/Mod-Support) advises. Otherwise distant terrain does not render.
 - Distant Horizons has `showModCompatibilityWarningsOnStartup` off, because it keeps asking for that Alex's Caves change. This also hides its warnings about mods added later.

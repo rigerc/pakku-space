@@ -34,47 +34,6 @@
       "structure": "minecraft:villages",
       "factor": 4.5
     },
-    // Create: Pillagers Arise already spaces its structures 130 to 600 chunks apart, so they keep their own distances
-    {
-      "structure": "create_pillagers_arise:cathedral_create",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createchinatower",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillagerblimp",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillagercamp",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillagerfortgate",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillagerhousesmall",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillageroutpost",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillagersmallhouse",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:createpillagervillage",
-      "factor": 1
-    },
-    {
-      "structure": "create_pillagers_arise:pillagercreatetower",
-      "factor": 1
-    },
     // add the structures you want to modify in the format:
     // (don't forget to remove "//", and use dots for decimal numbers)
     //
