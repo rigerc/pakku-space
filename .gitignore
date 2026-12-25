@@ -42,6 +42,8 @@
 /agnostic-ai.local.yaml
 /opencode.json
 /opencode.json.bak
+# Committed although generated (gitignore.allow):
+!/.agnostic-ai/packs/
 # <<< agnostic-ai (managed) <<<
 # Local runtime logs and session secrets
 /logs/

@@ -1,0 +1,10 @@
+command: bash "$CLAUDE_PROJECT_DIR/.agnostic-ai/packs/agent-pack/scripts/bash-vuln.sh"
+description: Warns about dependency vulnerabilities on PostToolUse for Bash.
+event: PostToolUse
+matcher: Bash
+name: posttooluse-bash-bash-vuln
+targets: [claude, opencode, codex]
+timeout: 3
+x-opencode:
+  plugin-api: v2
+  matcher: shell

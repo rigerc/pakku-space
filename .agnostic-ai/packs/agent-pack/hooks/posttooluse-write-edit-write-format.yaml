@@ -1,0 +1,10 @@
+command: bash "$CLAUDE_PROJECT_DIR/.agnostic-ai/packs/agent-pack/scripts/write-format.sh"
+description: Auto-formats written or edited files on PostToolUse for Write|Edit.
+event: PostToolUse
+matcher: Write|Edit
+name: posttooluse-write-edit-write-format
+targets: [claude, opencode, codex]
+timeout: 15
+x-opencode:
+  plugin-api: v2
+  matcher: "write|edit|patch"

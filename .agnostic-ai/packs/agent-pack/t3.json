@@ -1,0 +1,15 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Check pack",
+      "icon": "test",
+      "command": "agnostic-ai packs check ."
+    },
+    {
+      "name": "Validate pack",
+      "icon": "lint",
+      "command": "agnostic-ai validate"
+    }
+  ]
+}

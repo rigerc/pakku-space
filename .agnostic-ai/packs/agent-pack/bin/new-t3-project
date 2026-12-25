@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Create a new project from the template-workspace GitHub template, install the
+# agent pack at its newest commit, generate the tool files and push.
+#
+# Usage: new-t3-project <name> [--public]
+#
+# Environment:
+#   T3_PROJECTS_DIR   where the project is cloned (default: ~/.t3/projects)
+#   T3_TEMPLATE_REPO  template repository (default: rigerc/template-workspace)
+#
+# Afterwards add the folder in T3 Code (Add project), or ask an agent to
+# register it.
+set -euo pipefail
+
+usage() {
+    echo "Usage: new-t3-project <name> [--public]" >&2
+    exit 1
+}
+
+name=""
+visibility="--private"
+for arg in "$@"; do
+    case "$arg" in
+        --public) visibility="--public" ;;
+        -h | --help) usage ;;
+        -*) echo "Unknown option: $arg" >&2; usage ;;
+        *) [ -z "$name" ] || usage; name="$arg" ;;
+    esac
+done
+[ -n "$name" ] || usage
+if ! [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+    echo "Project name may only contain letters, digits, '.', '_' and '-'." >&2
+    exit 1
+fi
+
+for tool in gh git agnostic-ai; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
+done
+
+projects_dir="${T3_PROJECTS_DIR:-$HOME/.t3/projects}"
+template="${T3_TEMPLATE_REPO:-rigerc/template-workspace}"
+dir="$projects_dir/$name"
+[ ! -e "$dir" ] || { echo "Already exists: $dir" >&2; exit 1; }
+
+owner=$(gh api user --jq .login)
+repo="$owner/$name"
+
+echo "Creating $repo from $template ($visibility)..."
+gh repo create "$repo" "$visibility" --template "$template" >/dev/null
+
+# GitHub copies the template asynchronously; wait until main exists.
+for _ in $(seq 1 30); do
+    if git ls-remote --exit-code --heads "https://github.com/$repo.git" main >/dev/null 2>&1; then
+        break
+    fi
+    sleep 2
+done
+mkdir -p "$projects_dir"
+git clone --quiet "https://github.com/$repo.git" "$dir"
+cd "$dir"
+
+# Give the README the project's own title.
+if [ -f README.md ]; then
+    sed -i "0,/^# .*/s//# $name/" README.md
+fi
+
+agnostic-ai packs update --latest --quiet
+agnostic-ai sync --quiet
+agnostic-ai install-hook >/dev/null
+
+git add -A
+if ! git diff --cached --quiet; then
+    git commit --quiet -m "chore: initialize $name from template"
+    git push --quiet
+fi
+
+echo "Created $dir"
+echo "Next: add it in T3 Code (Add project), import the actions from t3.json, and trust the Codex hooks in /hooks."

@@ -1,0 +1,10 @@
+command: bash "$CLAUDE_PROJECT_DIR/.agnostic-ai/packs/agent-pack/scripts/write-guard.sh"
+description: Blocks writes to protected files and detects secrets on PreToolUse for Write|Edit.
+event: PreToolUse
+matcher: Write|Edit
+name: pretooluse-write-edit-write-guard
+targets: [claude, opencode, codex]
+timeout: 3
+x-opencode:
+  plugin-api: v2
+  matcher: "write|edit|patch"

@@ -1,0 +1,10 @@
+command: bash "$CLAUDE_PROJECT_DIR/.agnostic-ai/packs/agent-pack/scripts/bash-guard.sh"
+description: Blocks dangerous bash commands on PreToolUse for Bash.
+event: PreToolUse
+matcher: Bash
+name: pretooluse-bash-bash-guard
+targets: [claude, opencode, codex]
+timeout: 3
+x-opencode:
+  plugin-api: v2
+  matcher: shell

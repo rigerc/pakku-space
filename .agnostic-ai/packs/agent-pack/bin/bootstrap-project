@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Bootstrap a project with the template-workspace (agnostic-ai + t3.json actions).
+#
+# Safe to run as a T3 global default action (runOnWorktreeCreate): it does
+# nothing when agnostic-ai.yaml already exists, unless --force is given.
+#
+# Usage: bootstrap-project [--force] [dir]
+#   dir defaults to the current directory.
+#
+# Environment:
+#   T3_TEMPLATE_URL  template git URL (default: https://github.com/rigerc/template-workspace.git)
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.t3/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+force=0
+dir=""
+for arg in "$@"; do
+    case "$arg" in
+        --force) force=1 ;;
+        -h|--help)
+            sed -n '2,12p' "$0"
+            exit 0
+            ;;
+        -*) echo "Unknown option: $arg" >&2; exit 2 ;;
+        *) dir="$arg" ;;
+    esac
+done
+
+template_url="${T3_TEMPLATE_URL:-https://github.com/rigerc/template-workspace.git}"
+repo=$(cd "${dir:-.}" && pwd)
+
+if [ ! -d "$repo/.git" ] && [ ! -f "$repo/agnostic-ai.yaml" ]; then
+    echo "bootstrap-project: $repo is not a git repo and has no agnostic-ai.yaml; skipping" >&2
+    exit 0
+fi
+
+if [ -f "$repo/agnostic-ai.yaml" ] && [ "$force" -ne 1 ]; then
+    echo "bootstrap-project: already initialized ($repo/agnostic-ai.yaml exists); skipping"
+    exit 0
+fi
+
+for tool in git agnostic-ai; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
+done
+
+cd "$repo"
+echo "Bootstrapping $repo from $template_url"
+
+git fetch --quiet --depth 1 "$template_url" main
+
+# Preserve T3/UI-generated README and icon when present.
+restore_readme=0
+restore_icon=0
+if [ -f README.md ]; then
+    cp README.md /tmp/opencode/t3-bootstrap-README.$$ 2>/dev/null || cp README.md "${TMPDIR:-/tmp}/t3-bootstrap-README.$$"
+    restore_readme=1
+fi
+if [ -f assets/icon.svg ]; then
+    cp assets/icon.svg /tmp/opencode/t3-bootstrap-icon.$$ 2>/dev/null || cp assets/icon.svg "${TMPDIR:-/tmp}/t3-bootstrap-icon.$$"
+    restore_icon=1
+fi
+
+git checkout FETCH_HEAD -- .
+
+if [ "$restore_readme" -eq 1 ]; then
+    tmp_readme="/tmp/opencode/t3-bootstrap-README.$$"
+    [ -f "$tmp_readme" ] || tmp_readme="${TMPDIR:-/tmp}/t3-bootstrap-README.$$"
+    cp "$tmp_readme" README.md
+    rm -f "$tmp_readme"
+    # Append template notes if they aren't already there.
+    if ! grep -q "Default agentic workspace configured with" README.md; then
+        {
+            echo
+            git show FETCH_HEAD:README.md | sed -n '/^Default agentic workspace/,/^## New projects from this template/p' | sed '$d'
+        } >> README.md
+    fi
+fi
+if [ "$restore_icon" -eq 1 ]; then
+    tmp_icon="/tmp/opencode/t3-bootstrap-icon.$$"
+    [ -f "$tmp_icon" ] || tmp_icon="${TMPDIR:-/tmp}/t3-bootstrap-icon.$$"
+    mkdir -p assets
+    cp "$tmp_icon" assets/icon.svg
+    rm -f "$tmp_icon"
+fi
+
+agnostic-ai packs update --latest --quiet
+agnostic-ai sync --quiet
+agnostic-ai install-hook >/dev/null 2>&1 || true
+
+echo "bootstrap-project: done ($repo)"

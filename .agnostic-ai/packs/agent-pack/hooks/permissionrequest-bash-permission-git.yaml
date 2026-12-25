@@ -1,0 +1,7 @@
+command: bash "$CLAUDE_PROJECT_DIR/.agnostic-ai/packs/agent-pack/scripts/permission-git.sh"
+description: Warns about destructive Git operations on PermissionRequest for Bash.
+event: PermissionRequest
+matcher: Bash
+name: permissionrequest-bash-permission-git
+targets: [claude, codex]
+timeout: 2

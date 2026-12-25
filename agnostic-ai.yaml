@@ -14,3 +14,6 @@ on-unsupported: warn
 
 gitignore:
   enabled: true
+  # Commit the installed packs so the pre-commit check (staged files only) can see them.
+  allow:
+    - "!/.agnostic-ai/packs/"

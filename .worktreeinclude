@@ -27,4 +27,6 @@
 /CLAUDE.md
 /agnostic-ai.local.yaml
 /opencode.json
+# Not copied into worktrees:
+!/.agnostic-ai/packs/
 # <<< agnostic-ai (managed) <<<
