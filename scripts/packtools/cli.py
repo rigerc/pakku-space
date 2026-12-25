@@ -128,6 +128,10 @@ def _parser() -> argparse.ArgumentParser:
     index = commands.add_parser("site-index", help="write the front page and the page of every listed pack")
     index.add_argument("--refresh-meta", action="store_true")
     index.add_argument("--refresh-names", action="store_true", help="read item names for quests from the mods")
+
+    sites = commands.add_parser("sites", help="write the pages of every pack and remove those of packs that are gone")
+    sites.add_argument("--refresh-meta", action="store_true")
+    sites.add_argument("--refresh-names", action="store_true", help="read item names for quests from the mods")
     return parser
 
 
@@ -202,6 +206,8 @@ def _run(options: argparse.Namespace) -> int:
             )
         case "site-index":
             site_pages.write_index(refresh_meta=options.refresh_meta, refresh_names=options.refresh_names)
+        case "sites":
+            site_pages.write_sites(refresh_meta=options.refresh_meta, refresh_names=options.refresh_names)
     return 0
 
 

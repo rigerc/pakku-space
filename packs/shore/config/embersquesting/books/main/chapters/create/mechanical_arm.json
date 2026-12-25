@@ -1,0 +1,37 @@
+{
+  "title": "Busy Hands",
+  "icon": "create:mechanical_arm",
+  "description": [
+    "One arm can serve a whole room of machines. Before placing it, right-click the blocks it should take from and give to."
+  ],
+  "x": 22,
+  "y": 1,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/precision_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:mechanical_arm"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "create:brass_ingot",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:brass_funnel",
+      "count": 4
+    }
+  ]
+}

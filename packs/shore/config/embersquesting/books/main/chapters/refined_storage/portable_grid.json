@@ -1,0 +1,37 @@
+{
+  "title": "Storage to Go",
+  "icon": "refinedstorage:portable_grid",
+  "description": [
+    "A grid and a disk in your pocket, no network needed. Handy for mining trips, as long as you keep it charged."
+  ],
+  "x": 10,
+  "y": 4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/grid"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:portable_storage"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:4k_storage_disk",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:golden_carrot",
+      "count": 8
+    }
+  ]
+}

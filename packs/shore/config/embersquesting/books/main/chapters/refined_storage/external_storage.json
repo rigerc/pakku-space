@@ -1,0 +1,37 @@
+{
+  "title": "Keep the Chest",
+  "icon": "refinedstorage:external_storage",
+  "description": [
+    "Not ready to part with your old storage? Put this against a chest and its contents show up in the network."
+  ],
+  "x": 12,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "refined_storage/grid"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:storing_externally"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:chest",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:cable",
+      "count": 16
+    }
+  ]
+}

@@ -317,6 +317,33 @@ def write_index(*, refresh_meta: bool = False, refresh_names: bool = False) -> P
     return destination
 
 
+def write_sites(*, refresh_meta: bool = False, refresh_names: bool = False) -> Path:
+    """Writes the front page and every listed page, then removes the pages of packs that no longer exist."""
+    destination = write_index(refresh_meta=refresh_meta, refresh_names=refresh_names)
+    remove_stale_sites()
+    return destination
+
+
+def remove_stale_sites() -> list[Path]:
+    """Removes site/<slug> for every slug that is not a pack. Deletes only what this module writes."""
+    folder = _site_folder()
+    removed: list[Path] = []
+    for page in sorted(folder.glob("*/index.html")):
+        stale = page.parent
+        if (core.PACKS / stale.name / "pakku-lock.json").exists():
+            continue
+        for name in ("index.html", "index.html.tmp", *FONT_FILES):
+            (stale / name).unlink(missing_ok=True)
+        try:
+            stale.rmdir()
+        except OSError:
+            say(f"Kept {stale}: it holds other files")
+        else:
+            say(f"Removed {stale}")
+        removed.append(stale)
+    return removed
+
+
 def _site_folder() -> Path:
     return core.PACKS.parent / "site"
 

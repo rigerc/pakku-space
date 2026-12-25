@@ -1,0 +1,36 @@
+{
+  "title": "Workbench Included",
+  "icon": "refinedstorage:crafting_grid",
+  "description": [
+    "Craft straight from your storage. The grid refills its own crafting table and works with recipes you pick in JEI."
+  ],
+  "x": 14,
+  "y": 0,
+  "deps": {
+    "all": [
+      "refined_storage/grid"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:upgrading_your_grid"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:advanced_processor",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "minecraft:glass",
+      "count": 16
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Deep Thought",
+  "icon": "oritech:advanced_computing_engine",
+  "description": [
+    "These chips are too fine for an assembler. Forge silicon wafers from silicon and carbon fibre, then fuse them with a processing unit."
+  ],
+  "x": 32,
+  "y": 1,
+  "deps": {
+    "all": [
+      "oritech/atomic_forge"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:advanced_computing_engine",
+      "count": 2
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1500
+    },
+    {
+      "type": "item",
+      "item": "oritech:processing_unit",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "oritech:carbon_fibre_strands",
+      "count": 16
+    }
+  ]
+}

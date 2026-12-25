@@ -1,0 +1,32 @@
+{
+  "title": "Quartz in the Mix",
+  "icon": "refinedstorage:quartz_enriched_iron",
+  "description": [
+    "Nearly every block of the system has a shell of enriched iron. One quartz stretches three ingots into four."
+  ],
+  "x": 0,
+  "y": 1,
+  "tasks": [
+    {
+      "type": "item",
+      "item": "refinedstorage:quartz_enriched_iron",
+      "count": 16
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 100
+    },
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "minecraft:quartz",
+      "count": 16
+    }
+  ]
+}

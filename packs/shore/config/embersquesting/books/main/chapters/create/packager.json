@@ -1,0 +1,37 @@
+{
+  "title": "Post Production",
+  "icon": "create:packager",
+  "description": [
+    "Turn a chest into a post office. The packager boxes up what is inside an inventory, ready to travel by belt or chain."
+  ],
+  "x": 14,
+  "y": 4,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/belt"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:packager"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "create:cardboard",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "create:item_vault",
+      "count": 2
+    }
+  ]
+}

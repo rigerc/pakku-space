@@ -1,0 +1,37 @@
+{
+  "title": "Supercharged",
+  "icon": "create:electron_tube",
+  "description": [
+    "Electron tubes make machines smart. Charge quartz with redstone into rose quartz, polish it with sandpaper and put it on an iron sheet."
+  ],
+  "x": 16,
+  "y": 0,
+  "deps": {
+    "all": [
+      "create/brass"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "create:electron_tube",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 450
+    },
+    {
+      "type": "item",
+      "item": "minecraft:quartz",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:redstone",
+      "count": 64
+    }
+  ]
+}

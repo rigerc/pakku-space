@@ -91,6 +91,10 @@ site slug *options:
 site-index *options:
     @python3 -m packtools site-index "$@"
 
+# Write the front page and every pack's page, and remove the pages of packs that are gone [--refresh-meta] [--refresh-names]
+sites *options:
+    @python3 -m packtools sites "$@"
+
 # Check the scripts themselves
 lint:
     uv run ruff format --check .

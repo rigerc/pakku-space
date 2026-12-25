@@ -1,0 +1,49 @@
+{
+  "title": "All Aboard!",
+  "icon": "create:controls",
+  "description": [
+    "Everything you learned comes together here. Put a station on your track, build a train on its bogeys with controls and a seat, and assemble it from the station's screen."
+  ],
+  "x": 26,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "create/tracks",
+      "create/precision_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:train"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 3000
+    },
+    {
+      "type": "item",
+      "item": "create:track",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "create:railway_casing",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:schedule",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_block",
+      "count": 8
+    }
+  ]
+}

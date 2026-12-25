@@ -1,0 +1,37 @@
+{
+  "title": "Great Scott",
+  "icon": "oritech:fluxite",
+  "description": [
+    "Amethyst struck by the laser turns into fluxite. Aim at a budding amethyst: the beam speeds up its growth and harvests the clusters without breaking the block."
+  ],
+  "x": 24,
+  "y": 0,
+  "deps": {
+    "all": [
+      "oritech/laser"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:fluxite",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 700
+    },
+    {
+      "type": "item",
+      "item": "oritech:fluxite",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:amethyst_block",
+      "count": 16
+    }
+  ]
+}

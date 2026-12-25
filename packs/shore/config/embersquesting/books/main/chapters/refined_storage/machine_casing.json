@@ -1,0 +1,37 @@
+{
+  "title": "Empty Shell",
+  "icon": "refinedstorage:machine_casing",
+  "description": [
+    "Wrap stone in enriched iron for the frame that machines are built into."
+  ],
+  "x": 2,
+  "y": 1,
+  "deps": {
+    "all": [
+      "refined_storage/enriched_iron"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "refinedstorage:machine_casing",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:machine_casing",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:quartz_enriched_iron",
+      "count": 16
+    }
+  ]
+}

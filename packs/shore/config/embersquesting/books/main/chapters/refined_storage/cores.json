@@ -1,0 +1,42 @@
+{
+  "title": "Give and Take",
+  "icon": "refinedstorage:construction_core",
+  "description": [
+    "These two cores teach a machine to put things out and take things in. Grids, importers and exporters are all built around them."
+  ],
+  "x": 10,
+  "y": -3,
+  "deps": {
+    "all": [
+      "refined_storage/basic_processor"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "refinedstorage:construction_core",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:destruction_core",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "minecraft:glowstone_dust",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:quartz",
+      "count": 16
+    }
+  ]
+}

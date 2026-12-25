@@ -1,0 +1,38 @@
+{
+  "title": "Heart of Steel",
+  "icon": "oritech:exo_chestplate",
+  "description": [
+    "This powered chestplate charges the electric tools you carry. The other pieces add night vision, faster running and freedom from fall damage."
+  ],
+  "x": 26,
+  "y": -3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/energite"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:exo_chestplate",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "oritech:machine_plating_block",
+      "count": 24
+    },
+    {
+      "type": "item",
+      "item": "oritech:enderic_lens",
+      "count": 1
+    }
+  ]
+}

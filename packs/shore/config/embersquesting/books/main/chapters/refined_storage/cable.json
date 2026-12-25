@@ -1,0 +1,36 @@
+{
+  "title": "Connecting",
+  "icon": "refinedstorage:cable",
+  "description": [
+    "Cables join machines to the controller. Machines that touch each other are connected too, so a compact build saves a lot of cable."
+  ],
+  "x": 8,
+  "y": 1,
+  "deps": {
+    "all": [
+      "refined_storage/controller"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:connecting"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:cable",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:quartz_enriched_iron",
+      "count": 16
+    }
+  ]
+}

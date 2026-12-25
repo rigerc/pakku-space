@@ -1,0 +1,44 @@
+{
+  "title": "Autocrafting",
+  "icon": "refinedstorage:autocrafter",
+  "description": [
+    "Put patterns in here and order the result from your grid. If you also teach it the parts, it will work out every step on its own."
+  ],
+  "x": 18,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "refined_storage/pattern_grid"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "tag": "refinedstorage:autocrafters",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:pattern",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:construction_core",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:destruction_core",
+      "count": 4
+    }
+  ]
+}

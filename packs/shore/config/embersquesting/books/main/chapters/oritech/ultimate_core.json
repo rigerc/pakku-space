@@ -1,0 +1,43 @@
+{
+  "title": "The Ultimate Machine",
+  "icon": "oritech:machine_core_7",
+  "description": [
+    "There is no better core. It takes eight ingots of prometheum, and it lets a machine carry a ridiculous number of addons."
+  ],
+  "x": 38,
+  "y": 0,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/prometheum"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:machine_core_7",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 5000
+    },
+    {
+      "type": "item",
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond_block",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 8
+    }
+  ]
+}

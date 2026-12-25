@@ -1,0 +1,38 @@
+{
+  "title": "Open the Gates",
+  "icon": "oritech:flux_gate",
+  "description": [
+    "Flux gates steer more power than ordinary circuits can survive. The fragment forge, the atomic forge and superconductors all need them, so automate them if you can."
+  ],
+  "x": 26,
+  "y": 1,
+  "deps": {
+    "all": [
+      "oritech/fluxite",
+      "oritech/platinum"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:flux_gate",
+      "count": 2
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 900
+    },
+    {
+      "type": "item",
+      "item": "oritech:fluxite",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "oritech:processing_unit",
+      "count": 4
+    }
+  ]
+}

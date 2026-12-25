@@ -1,0 +1,39 @@
+{
+  "title": "Assembly Line",
+  "icon": "oritech:assembler_block",
+  "description": [
+    "Coils and motors are wasteful to make by hand. The assembler builds them from far less, and it is the only way to make the electronics ahead."
+  ],
+  "x": 12,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/adamant"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:assembler_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:copper_ingot",
+      "count": 64
+    },
+    {
+      "type": "item",
+      "item": "oritech:steel_ingot",
+      "count": 32
+    }
+  ]
+}

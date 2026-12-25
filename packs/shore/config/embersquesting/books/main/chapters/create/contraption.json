@@ -1,0 +1,42 @@
+{
+  "title": "Moving with Purpose",
+  "icon": "create:mechanical_drill",
+  "description": [
+    "Glue blocks together, set them on a bearing, piston or cart, and the whole build moves. Add drills, saws or harvesters and it goes to work for you."
+  ],
+  "x": 8,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:contraption_actors"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 500
+    },
+    {
+      "type": "item",
+      "item": "create:super_glue",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:portable_storage_interface",
+      "count": 2
+    },
+    {
+      "type": "item",
+      "item": "minecraft:slime_ball",
+      "count": 4
+    }
+  ]
+}

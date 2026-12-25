@@ -1,0 +1,36 @@
+{
+  "title": "Room for Disks",
+  "icon": "refinedstorage:disk_drive",
+  "description": [
+    "Your items will live on disks, and a drive holds eight of them. Put it anywhere on the network."
+  ],
+  "x": 8,
+  "y": -1,
+  "deps": {
+    "all": [
+      "refined_storage/controller"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "refinedstorage:drives"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "refinedstorage:storage_housing",
+      "count": 4
+    },
+    {
+      "type": "item",
+      "item": "minecraft:glass",
+      "count": 16
+    }
+  ]
+}

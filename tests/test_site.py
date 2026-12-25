@@ -755,6 +755,35 @@ def test_index_lists_packs_and_links_both_ways(make_pack: MakePack) -> None:
     assert site_pages.write_index().read_text() == first
 
 
+def test_sites_removes_pages_of_packs_that_are_gone(make_pack: MakePack) -> None:
+    make_pack(project("jei"))
+    folder = core.PACKS.parent / "site"
+    gone = folder / "gone"
+    gone.mkdir(parents=True)
+    (gone / "index.html").write_text("old")
+    (gone / "cabin.woff2").write_text("font")
+    kept = folder / "kept"
+    kept.mkdir()
+    (kept / "index.html").write_text("old")
+    (kept / "notes.txt").write_text("mine")
+
+    site_pages.write_sites()
+
+    assert (folder / "index.html").exists() and (folder / "demo" / "index.html").exists()
+    assert not gone.exists()
+    assert (kept / "notes.txt").exists() and not (kept / "index.html").exists()
+
+
+def test_sites_removes_nothing_without_packs(make_pack: MakePack) -> None:
+    write_site(make_pack(project("jei")), {"listed": False})
+    stale = core.PACKS.parent / "site" / "gone"
+    stale.mkdir(parents=True)
+    (stale / "index.html").write_text("old")
+    with pytest.raises(SetupError):
+        site_pages.write_sites()
+    assert (stale / "index.html").exists()
+
+
 def test_long_lists_have_letters() -> None:
     names = ["3D", "?", "[Let's Do] Vinery", "lantern", "Éclair", *(f"b{number}" for number in range(40))]
     projects = sorted((entry(name) for name in names), key=lambda item: site.sort_key(item.name))

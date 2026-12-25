@@ -1,0 +1,42 @@
+{
+  "title": "Crushing It",
+  "icon": "oritech:pulverizer_block",
+  "description": [
+    "Crushed ore gives more metal than smelting it raw. The pulverizer also grinds coal, quartz and ender pearls into dusts you need later, so give it a permanent spot."
+  ],
+  "x": 6,
+  "y": -1,
+  "deps": {
+    "all": [
+      "oritech/generator"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:pulverizer_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 250
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_iron",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_copper",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_gold",
+      "count": 16
+    }
+  ]
+}

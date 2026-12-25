@@ -1,0 +1,37 @@
+{
+  "title": "Kitted Out",
+  "icon": "create:goggles",
+  "description": [
+    "Goggles show how much stress your machines put on the network, which explains most sudden stops. The wrench turns blocks, and picks them up when you sneak."
+  ],
+  "x": 8,
+  "y": -2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:wrench_goggles"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "create:stressometer",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "create:speedometer",
+      "count": 1
+    }
+  ]
+}

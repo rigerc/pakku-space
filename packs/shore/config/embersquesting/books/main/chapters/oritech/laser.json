@@ -1,0 +1,40 @@
+{
+  "title": "Laser Focus",
+  "icon": "oritech:laser_arm_block",
+  "description": [
+    "This arm mines at up to 128 blocks and beams power into machines that no cable can feed. Aim it with a target designator, and mind what stands in the way: it burns through almost everything but glass."
+  ],
+  "x": 22,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.3,
+  "deps": {
+    "all": [
+      "oritech/processing_unit",
+      "oritech/enderic_lens"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "item",
+      "item": "oritech:laser_arm_block",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "oritech:target_designator",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "item": "minecraft:glass",
+      "count": 8
+    }
+  ]
+}

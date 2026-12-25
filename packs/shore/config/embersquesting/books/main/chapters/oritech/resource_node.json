@@ -1,0 +1,42 @@
+{
+  "title": "Glittering Prizes",
+  "icon": "oritech:resource_node_iron",
+  "description": [
+    "An ore boulder on the surface marks an endless vein in the bedrock below it. Dig straight down beside the boulder and stand on the node, then remember the spot for a bedrock extractor."
+  ],
+  "x": 0,
+  "y": 2,
+  "optional": true,
+  "deps": {
+    "all": [
+      "oritech/nickel"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "minecraft:oritech/resource_node"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 400
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_iron",
+      "count": 32
+    },
+    {
+      "type": "item",
+      "item": "minecraft:raw_gold",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ]
+}

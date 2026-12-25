@@ -1,0 +1,40 @@
+{
+    "name": "Shore",
+    "version": "0.1.0",
+    "overrides": [
+        "config",
+        "defaultconfigs",
+        "kubejs",
+        "journeymap"
+    ],
+    "projects": {
+        "controlify": {
+            "side": "CLIENT"
+        },
+        "create-aeronautics-explosion-physics-simulated": {
+            "export": false
+        },
+        "chunky": {
+            "redistributable": true
+        },
+        "construction-wands-revived": {
+            "update_strategy": "NONE"
+        },
+        "coroutil": {
+            "update_strategy": "NONE"
+        },
+        "create-lift-n-load": {
+            "update_strategy": "NONE"
+        },
+        "create-rubberworks": {
+            "update_strategy": "NONE"
+        },
+        "disenchant-anvil": {
+            "update_strategy": "NONE"
+        },
+        "synaxis": {
+            "update_strategy": "NONE"
+        }
+    },
+    "export_server_side_projects_to_client": true
+}

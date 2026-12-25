@@ -1,0 +1,37 @@
+{
+  "title": "Fine-Tuned",
+  "icon": "create:rotation_speed_controller",
+  "description": [
+    "Pick any speed you like instead of stacking gears. Place a large cogwheel on top of the controller and set the number."
+  ],
+  "x": 22,
+  "y": 3,
+  "optional": true,
+  "deps": {
+    "all": [
+      "create/precision_mechanism"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:speed_controller"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 800
+    },
+    {
+      "type": "item",
+      "item": "create:electron_tube",
+      "count": 8
+    },
+    {
+      "type": "item",
+      "item": "create:large_cogwheel",
+      "count": 2
+    }
+  ]
+}

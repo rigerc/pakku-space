@@ -76,6 +76,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just keymap <slug>` | Draw the keys of the client of `just prepare --packops`, next to the pack's own, as an HTML page |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
 | `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
+| `just sites` | Does `just site-index`, then removes `site/<slug>` for every slug that is no longer a pack in `packs/`. It deletes only the page and font files it writes, and keeps a folder that holds anything else. Takes the same `--refresh-*` options |
 
 The client test opens a normal game window on your desktop, uses your graphics card and closes by itself. Log in once with `bin/hmc account login`: without a login, HeadlessMC turns rendering off and the test fails. No client joins the server, so check that by hand if the server and client get different mod versions.
 

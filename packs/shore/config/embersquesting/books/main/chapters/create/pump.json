@@ -1,0 +1,36 @@
+{
+  "title": "Under Pressure",
+  "icon": "create:mechanical_pump",
+  "description": [
+    "Copper keeps water in its place. Pipes only carry a fluid as far as a pump can push it, and a faster pump pushes further."
+  ],
+  "x": 12,
+  "y": -2,
+  "deps": {
+    "all": [
+      "create/mechanical_press"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "create:mechanical_pump_0"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    },
+    {
+      "type": "item",
+      "item": "create:fluid_pipe",
+      "count": 16
+    },
+    {
+      "type": "item",
+      "item": "create:fluid_tank",
+      "count": 4
+    }
+  ]
+}

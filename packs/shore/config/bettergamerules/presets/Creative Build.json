@@ -1,0 +1,14 @@
+{
+  "doDaylightCycle": "false",
+  "doWeatherCycle": "false",
+  "doMobSpawning": "false",
+  "doPatrolSpawning": "false",
+  "doTraderSpawning": "false",
+  "doWardenSpawning": "false",
+  "disableRaids": "true",
+  "doInsomnia": "false",
+  "mobGriefing": "false",
+  "doFireTick": "false",
+  "keepInventory": "true",
+  "announceAdvancements": "false"
+}
