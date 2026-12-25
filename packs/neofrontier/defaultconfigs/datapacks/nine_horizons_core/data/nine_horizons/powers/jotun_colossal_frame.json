@@ -1,8 +1,0 @@
-{
-  "type": "neoorigins:attribute_modifier",
-  "attribute": "minecraft:generic.max_health",
-  "amount": 10.0,
-  "operation": "add_value",
-  "name": "Colossal Vitality",
-  "description": "+5 Hearts (+10 HP) base health from your gigantic stature."
-}

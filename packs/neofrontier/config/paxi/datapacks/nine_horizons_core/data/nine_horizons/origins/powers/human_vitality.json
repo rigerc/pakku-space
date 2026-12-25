@@ -1,8 +1,0 @@
-{
-  "type": "neoorigins:attribute_modifier",
-  "attribute": "minecraft:generic.max_health",
-  "amount": 2.0,
-  "operation": "add_value",
-  "name": "Midgardian Vitality",
-  "description": "+1 Heart of maximum health and natural vigor."
-}

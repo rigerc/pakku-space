@@ -1,8 +1,0 @@
-{
-  "type": "neoorigins:attribute_modifier",
-  "attribute": "minecraft:generic.max_health",
-  "amount": -4.0,
-  "operation": "add_value",
-  "name": "Delicate Frame",
-  "description": "-2 Hearts maximum health due to a slender physique."
-}

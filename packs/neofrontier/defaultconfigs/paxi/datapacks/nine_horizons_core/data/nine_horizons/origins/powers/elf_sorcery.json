@@ -1,8 +1,0 @@
-{
-  "type": "neoorigins:attribute_modifier",
-  "attribute": "irons_spellbooks:spell_power",
-  "amount": 0.15,
-  "operation": "add_multiplied_base",
-  "name": "Arcane Affinity",
-  "description": "+15% Spell Power across all magic schools."
-}

@@ -1,8 +1,0 @@
-{
-  "type": "neoorigins:attribute_modifier",
-  "attribute": "minecraft:generic.movement_speed",
-  "amount": -0.01,
-  "operation": "add_value",
-  "name": "Sluggish Bulk",
-  "description": "Massive bulk slightly reduces sprint agility."
-}

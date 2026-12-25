@@ -1,2 +1,0 @@
-# Java options for the server, part of the server pack. -Xmx is the most memory it may use.
--Xmx10G

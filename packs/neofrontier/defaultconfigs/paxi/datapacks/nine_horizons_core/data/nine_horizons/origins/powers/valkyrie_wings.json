@@ -1,7 +1,0 @@
-{
-  "type": "neoorigins:natural_glide",
-  "render_elytra": "always",
-  "texture_location": "nine_horizons:textures/entity/valkyrie_wings.png",
-  "name": "Celestial Wings",
-  "description": "Radiant golden wings bestowed by Asgard. Allows graceful soaring and natural gliding."
-}
