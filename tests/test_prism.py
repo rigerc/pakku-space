@@ -25,7 +25,7 @@ def started(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     commands: list[list[str]] = []
     monkeypatch.setattr(prism, "_start", commands.append)
     # Not the real ones: a game may be running while the tests run.
-    monkeypatch.setattr(clients, "RUN", tmp_path)
+    monkeypatch.setattr(clients, "CACHE", tmp_path)
     monkeypatch.setattr(clients, "running_clients", list)
     return commands
 

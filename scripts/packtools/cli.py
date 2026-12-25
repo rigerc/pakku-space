@@ -11,6 +11,7 @@ from types import FrameType
 
 from . import (
     build,
+    clean,
     client_perf,
     clients,
     importer,
@@ -120,6 +121,14 @@ def _parser() -> argparse.ArgumentParser:
     packops.add_argument("--schema", metavar="TOOL", help="show a tool's arguments")
     packops.add_argument("--skill", metavar="NAME", help="show a guide that Packops ships")
 
+    leftovers = commands.add_parser("clean", help="list what can be made again, and delete it with --yes")
+    leftovers.add_argument("slug", nargs="?")
+    leftovers.add_argument("--yes", action="store_true", help="delete it")
+
+    removal = commands.add_parser("remove", help="remove a pack and its leftovers")
+    removal.add_argument("slug")
+    removal.add_argument("--yes", action="store_true", help="do it, instead of listing what would go")
+
     short = commands.add_parser("readme", help="write the README.md of a pack, or of every pack")
     short.add_argument("slug", nargs="?")
 
@@ -204,6 +213,10 @@ def _run(options: argparse.Namespace) -> int:
             perf.show_skill(Pack(options.slug), options.skill)
         case "packops":
             perf.call_tool(Pack(options.slug), options.tool, options.arguments)
+        case "clean":
+            clean.clean(options.slug, options.yes)
+        case "remove":
+            clean.remove(options.slug, options.yes)
         case "readme" if options.slug:
             readme.write(Pack(options.slug))
         case "readme":

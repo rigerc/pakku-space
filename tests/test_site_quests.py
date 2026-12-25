@@ -309,7 +309,7 @@ def put_jars(pack: Pack) -> None:
     )
     outer = make_jar({"META-INF/jarjar/create.jar": inner, "assets/broken/lang/en_us.json": b"no json"})
     vanilla = make_jar({"assets/minecraft/lang/en_us.json": {"item.minecraft.redstone": "Redstone Dust"}})
-    server = core.RUN / "other/test/server/libraries/net/minecraft/server/1.21.1-1/server-1.21.1-1-extra.jar"
+    server = core.CACHE / "servers/neoforge/libraries/net/minecraft/server/1.21.1-1/server-1.21.1-1-extra.jar"
     for path, content in ((pack.dir / "mods" / "create.jar", outer), (server, vanilla)):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)

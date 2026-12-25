@@ -1,0 +1,26 @@
+---
+name: pack-profiling
+description: Measure the speed and memory of a Minecraft modpack in packs/ with just profile, compare with a baseline, and find slow mods with spark. Use for lag, FPS, TPS, tick times, memory or Java options of a pack.
+---
+
+# Pack profiling
+
+**Done when** the user has the numbers, what they were compared with, and what was not measured.
+
+| Command | Measures |
+|---|---|
+| `just profile <slug>` | The server's tick times and memory, in a fixed scene |
+| `just profile <slug> --client` | The FPS and memory of the client. Opens a window for several minutes, so run it only when asked. Look at the screenshot next to its report |
+| `... --save-baseline` | The same, and keeps it to compare with |
+| `just profile-compare <slug> [--client]` | What changed since the baseline |
+| `... --spark` | The time per mod, in a run of its own, without a baseline. Also with `--client` |
+| `... --world <folder>` | A copy of a played world instead of the fixed scene |
+| `just spark-report <slug> [file] [--client]` | The time per mod from a `.sparkprofile` |
+
+- Measure before and after a change, with nothing else running. One run of each is a hint, not proof.
+- spark costs time itself. Confirm a suspect by running `just profile` without the mod and without `--spark`.
+- For a situation that only a player can cause, record a profile as in the `game-client` skill. When you save one
+  yourself, always use `profiler stop --save-to-file`: without it, spark publishes the profile.
+- Add Java options only when `just profile` shows that they help. Record the result in the pack's `NOTES.md`.
+- If too little memory is free, tell the user. `PACK_SERVER_MEMORY=4G` or `PACK_CLIENT_MEMORY=6G` allows less for
+  one run.

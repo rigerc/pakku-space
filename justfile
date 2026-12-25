@@ -83,6 +83,14 @@ quests-pull slug:
 keymap slug:
     @python3 -m packtools keymap "$@"
 
+# List what the other commands left behind and can make again, and delete it with --yes: just clean [my-pack] [--yes]
+clean *options:
+    @python3 -m packtools clean "$@"
+
+# Remove a pack, with its downloads and test folders. Lists them first, and does it with --yes
+remove slug *options:
+    @python3 -m packtools remove "$@"
+
 # Write the short README.md of a pack, or of every pack: just readme [my-pack]
 readme *slug:
     @python3 -m packtools readme "$@"

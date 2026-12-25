@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import IO
 
-from .core import RUN, SetupError
+from .core import CACHE, SetupError
 from .instance import locked
 
 # Every launcher gives the client one of these. Prism sends the other arguments through stdin.
@@ -54,7 +54,10 @@ def require_no_client() -> None:
 @contextlib.contextmanager
 def only_client() -> Iterator[IO[str]]:
     """Holds the one place for a client, also while it is still being installed."""
-    with locked(RUN / ".client.lock", "Another command is testing or running a client. Wait until it is done.") as lock:
+    # In the shared cache, so that it also counts for the other worktrees.
+    with locked(
+        CACHE / ".playing.lock", "Another command is testing or running a client. Wait until it is done."
+    ) as lock:
         require_no_client()
         yield lock
 

@@ -60,6 +60,14 @@ def prepare(folder: Path, fresh: bool) -> None:
     (folder / MARKER).write_text("Made by scripts/packtools. Safe to delete.\n")
 
 
+def discard(folder: Path) -> None:
+    """Deletes a folder these scripts made. Does nothing if there is none."""
+    if folder.exists():
+        check(folder.is_relative_to(RUN) and not folder.is_symlink(), f"Not a run folder: {folder}")
+        check((folder / MARKER).is_file(), f"{folder} was not made by these scripts; not deleting it.")
+        shutil.rmtree(folder)
+
+
 # --- Java ----------------------------------------------------------------------------------------
 
 

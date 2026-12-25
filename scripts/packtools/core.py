@@ -15,10 +15,23 @@ from functools import cached_property
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+
+def main_checkout(root: Path) -> Path:
+    """The checkout that a Git worktree belongs to, or root itself. bin/ asks Git for the same."""
+    link = root / ".git"
+    if link.is_file():
+        # The file says "gitdir: <main>/.git/worktrees/<name>".
+        folder = (root / link.read_text().partition("gitdir:")[2].strip()).resolve()
+        if folder.parent.name == "worktrees" and folder.parents[1].name == ".git":
+            return folder.parents[2]
+    return root
+
+
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = ROOT / "packs"
 RUN = ROOT / ".run"
-CACHE = ROOT / ".cache"
+# Worktrees share the downloads, the installed games and the login of the main checkout.
+CACHE = main_checkout(ROOT) / ".cache"
 PERF = ROOT / ".perf"
 TEMPLATE = ROOT / "templates" / "pack"
 PINNED_MODS = ROOT / "testing" / "mods.json"

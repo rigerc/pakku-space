@@ -33,6 +33,7 @@ def make_pack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[..., 
     monkeypatch.setattr(core, "PACKS", tmp_path / "packs")
     monkeypatch.setattr(build, "PACKS", tmp_path / "packs")
     monkeypatch.setattr(core, "RUN", tmp_path / "run")
+    monkeypatch.setattr(core, "CACHE", tmp_path / "cache")
     monkeypatch.setattr(instance, "RUN", tmp_path / "run")
 
     def make(*projects: dict[str, Any], lock: dict[str, Any] | None = None, **config: Any) -> core.Pack:

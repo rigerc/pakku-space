@@ -13,9 +13,10 @@ from pathlib import Path
 from types import TracebackType
 from typing import IO, Any, Self
 
-from .core import CACHE, ROOT, CheckFailed, check, tail
+from .core import ROOT, CheckFailed, check, tail
 
-FILES = CACHE / "headlessmc-mcp"
+# Not shared between worktrees: it maps the name of a pack to one folder, which each checkout has for itself.
+FILES = ROOT / ".cache" / "headlessmc-mcp"
 COMMAND = [str(ROOT / "bin" / "hmc-mcp")]
 PROTOCOL = "2025-06-18"
 

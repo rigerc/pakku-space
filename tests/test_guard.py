@@ -18,7 +18,7 @@ RUN_GUARD = """
 import sys
 from pathlib import Path
 from packtools import clients, guard
-clients.RUN = Path(sys.argv[1])
+clients.CACHE = Path(sys.argv[1])
 clients.running_clients = list
 guard.start(sys.argv[2], sys.argv[3:])
 """
@@ -32,7 +32,7 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (folder / "client_jvm_args.txt").write_text("-Xmx1M\n-XX:+UseZGC\n")
     (folder / "user_jvm_args.txt").write_text("-Xmx1M\n")
     monkeypatch.chdir(folder)
-    monkeypatch.setattr(clients, "RUN", tmp_path)
+    monkeypatch.setattr(clients, "CACHE", tmp_path)
     monkeypatch.setattr(clients, "running_clients", list)
     for variable in ("PACK_CLIENT_MEMORY", "PACK_SERVER_MEMORY"):
         monkeypatch.delenv(variable, raising=False)

@@ -100,9 +100,10 @@ def _jars(pack: Pack) -> list[Path]:
     mods = sorted((pack.dir / pack.folder("MOD")).glob("*.jar"))
     if not mods:
         raise SetupError(f"packs/{pack.slug} has no mods to read names from. Run: just check {pack.slug}")
-    # Any pack's test server of this Minecraft version will do.
+    # The installed server that the packs share, or any pack's server of this Minecraft version.
     server = f"libraries/net/minecraft/server/{pack.mc_version}-*/server-*.jar"
-    found = sorted([*core.RUN.glob(f"*/*/{server}"), *core.RUN.glob(f"*/*/server/{server}")])
+    places = (core.CACHE / "servers").glob(f"*/{server}"), core.RUN.glob(f"*/*/{server}")
+    found = [path for place in places for path in sorted(place)]
     minecraft = next((path for path in found if _has_language(path)), None)
     if minecraft is None:
         raise SetupError(
