@@ -57,6 +57,9 @@
 /.cache/
 /.perf/
 
+# Public pages, built by just sites and by .github/workflows/site.yml
+/site/
+
 # Python tooling
 /.venv/
 __pycache__/

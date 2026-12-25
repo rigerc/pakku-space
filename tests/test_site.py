@@ -839,6 +839,18 @@ def test_index_needs_a_listed_pack(make_pack: MakePack) -> None:
         site_pages.write_index()
 
 
+@pytest.mark.parametrize("command", [["site", "demo"], ["site-index"], ["sites"]])
+def test_required_metadata_keeps_the_old_page(make_pack: MakePack, command: list[str]) -> None:
+    make_pack(project("jei"))
+    page = core.PACKS.parent / "site" / "demo" / "index.html"
+    page.parent.mkdir(parents=True)
+    page.write_text("old page")
+    assert cli.main([*command, "--require-meta"]) == 1
+    assert page.read_text() == "old page"
+    assert cli.main(command) == 0
+    assert page.read_text() != "old page"
+
+
 def test_cli_site_options() -> None:
     options = cli._parser().parse_args(["site", "demo", "--output", "out/index.html", "--refresh-meta"])
     assert options.command == "site"

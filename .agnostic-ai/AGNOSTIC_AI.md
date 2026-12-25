@@ -16,6 +16,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - `just quests-pull <slug>`: saves the quests edited on that server as a patch, and never changes the pack. For any work on quests, use the `questline-authoring` skill.
 - `just keymap <slug>`: draws the keys of the client of `just prepare --packops`, next to the pack's own, in `.run/<slug>/keys/keymap.html`. The client has to be running. For any work on a pack's keys, use the `pack-keybinds` skill.
 - `just readme [slug]`: write the short `README.md` of a pack, or of every pack, without the checks.
+- `just sites`: write the public pages to `site/`, which is not in Git, to look at them. A push to `main` publishes them at <https://rigerc.github.io/pakku-space/>.
 - `just prism <slug>`: check a pack and import it into the user's Prism Launcher, or update it there. The user has to confirm in Prism. `just prism-launch <slug>` plays it. Both open windows on the user's desktop, so run them only when asked.
 - `just lint`: run it after changing `scripts/` or `tests/`.
 
@@ -35,6 +36,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - Run one game client at a time. `just test`, `just client`, `just prism-launch`, `bin/hmc launch` and `launch_client` refuse while any Minecraft client is running, also one from another launcher. When they refuse, do not stop that game or work around the check: it may be the user's own. Tell the user, or use `just test <slug> --only server`.
 - Packops and the test mods belong only in `.run/`, never in a pack. Packops is private and must not be published.
 - Never print, copy or commit `.env`: it holds the CurseForge key.
+- Every pack without `"listed": false` in its `site.json` is on the public site after a push to `main`: its mods, config file paths and visible quests. New packs are listed by default, so ask the user before pushing one.
 - Release tags are per pack: `<slug>-v1.2.0`.
 
 ## Agent configuration

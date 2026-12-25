@@ -286,7 +286,12 @@ def render_index(pages: Sequence[Page]) -> str:
 
 
 def write_page(
-    slug: str, output: Path | None = None, *, refresh_meta: bool = False, refresh_names: bool = False
+    slug: str,
+    output: Path | None = None,
+    *,
+    refresh_meta: bool = False,
+    require_meta: bool = False,
+    refresh_names: bool = False,
 ) -> Path:
     """Loads, renders and atomically writes a pack's page, then prints its path."""
     pack = Pack(slug)
@@ -294,17 +299,20 @@ def write_page(
     destination = folder / pack.slug / "index.html" if output is None else output.expanduser()
     if destination.is_dir():
         raise SetupError(f"{destination} is a folder. Give a file name, such as {destination / 'index.html'}")
-    page = load_page(pack, refresh_meta=refresh_meta, refresh_names=refresh_names)
+    page = load_page(pack, refresh_meta=refresh_meta, require_meta=require_meta, refresh_names=refresh_names)
     # Links to the front page only where it exists, so that a page published alone has no dead link.
     home_link = output is None and page.listed and (folder / "index.html").is_file()
     _write(destination, render_page(page, home_link=home_link))
     return destination
 
 
-def write_index(*, refresh_meta: bool = False, refresh_names: bool = False) -> Path:
+def write_index(*, refresh_meta: bool = False, require_meta: bool = False, refresh_names: bool = False) -> Path:
     """Writes the front page and the page of every pack that it links to."""
     slugs = sorted(path.parent.name for path in core.PACKS.glob("*/pakku-lock.json"))
-    loaded = [load_page(Pack(slug), refresh_meta=refresh_meta, refresh_names=refresh_names) for slug in slugs]
+    loaded = [
+        load_page(Pack(slug), refresh_meta=refresh_meta, require_meta=require_meta, refresh_names=refresh_names)
+        for slug in slugs
+    ]
     pages = [page for page in loaded if page.listed]
     if not pages:
         raise SetupError("There are no packs to list. Create one with: just new <slug>")
@@ -317,9 +325,9 @@ def write_index(*, refresh_meta: bool = False, refresh_names: bool = False) -> P
     return destination
 
 
-def write_sites(*, refresh_meta: bool = False, refresh_names: bool = False) -> Path:
+def write_sites(*, refresh_meta: bool = False, require_meta: bool = False, refresh_names: bool = False) -> Path:
     """Writes the front page and every listed page, then removes the pages of packs that no longer exist."""
-    destination = write_index(refresh_meta=refresh_meta, refresh_names=refresh_names)
+    destination = write_index(refresh_meta=refresh_meta, require_meta=require_meta, refresh_names=refresh_names)
     remove_stale_sites()
     return destination
 

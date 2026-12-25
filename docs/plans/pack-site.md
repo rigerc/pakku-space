@@ -18,7 +18,7 @@ The page describes what players get: the pack name, version, summary, Minecraft 
 - **Icons and descriptions:** included from cached build-time Modrinth metadata (description + icon URL per project), with a CSS monogram fallback and "No description available" when missing. Icons lazy-load from the platform CDN; the page makes no runtime API calls and shows attribution in the colophon. CurseForge-only enrichment is optional and deferred.
 - **Category filters:** a single-select category filter built from Modrinth `categories` metadata, combined with search, type and side using AND. Desktop shows a `Category` trigger beside the Side select that opens an anchored 420px popover with chips; mobile replaces the inline Side select with a `Filters` button (active count badge) that opens a bottom sheet containing Side and Category chips plus a “Show N projects” apply button. Chips are sorted by count descending then alphabetically; labels replace hyphens with spaces and title-case each word (`game-mechanics` → “Game Mechanics”). Counts are faceted against search, type and side (ignoring the active category); zero-count chips are hidden unless active. Projects without category metadata remain visible under “All categories” and never match a specific category.
 - **Output:** `site/<slug>/index.html` at the repository root by default, with `--output PATH` to write elsewhere. The pack's `build/` folder is already ignored and holds only the metadata cache (`build/site-meta.json`).
-- **Publishing:** separate work. Generated HTML is not committed unless a site deployment later needs it.
+- **Publishing:** `.github/workflows/site.yml` builds the pages on a push to `main` and publishes them on GitHub Pages. Generated HTML is not committed.
 
 ## Inputs
 
@@ -57,7 +57,7 @@ Rules for the optional file:
 - It stays repository-only and is not added to exported folders.
 - Reject unknown keys, wrong types and URLs that are not `https`.
 - `configs` entries: `name` and `description` are required non-empty strings; `tags` is an optional list of short non-empty strings; `file` is optional. A `file` must be a relative path that resolves inside one of the pack's override folders and exists on disk (reject absolute paths, `..` traversal and missing files). Limit description/tag lengths so cards stay compact.
-- Never render `README.md`; it holds internal decisions and licensing notes.
+- Never render `NOTES.md`; it holds internal decisions and licensing notes.
 - Without `site.json`, fall back to the pack name, generated metadata and the automatic config inventory. The page still works.
 
 ## Data rules
@@ -151,5 +151,4 @@ just site my-pack --output /tmp/my-pack.html
 - Downloaded/resized icons embedded for fully offline icon display.
 - Filtering the included config-file browser and linking config highlights to external docs.
 - An index page at `site/index.html` listing all generated packs.
-- A deployment workflow that publishes generated pages.
 - Per-project name or description overrides in `site.json` if platform text proves unsuitable.

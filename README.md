@@ -95,6 +95,14 @@ Without `--world`, the terrain is Minecraft's normal one, always from the same s
 
 Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
 
+### Public pages
+
+The pack pages are at <https://rigerc.github.io/pakku-space/>. A push to `main` that changes a pack or the page generator builds and publishes them again, with `.github/workflows/site.yml`. To publish without such a change, start the "Site" workflow by hand: `gh workflow run site.yml`.
+
+`site/` is not in Git: `just sites` writes it for you to look at before you push. The workflow uses `--require-meta`, so when Modrinth cannot be reached it fails and the published pages stay as they are.
+
+The site is public although this repository is private. It shows the mods, the config file paths and the visible quests of every pack without `"listed": false` in its `site.json`.
+
 ### Let an agent play
 
 Ask an agent, for example: "Launch my-pack and show me the title screen." It runs `just prepare my-pack` and then uses [headlessmc-mcp](https://github.com/headlesshq/headlessmc-mcp), which launches the game, reads its screens, clicks, types and takes screenshots. The commands here only do what headlessmc-mcp is bad at, such as exporting, testing and comparing.

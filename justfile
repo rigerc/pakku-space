@@ -87,15 +87,15 @@ keymap slug:
 readme *slug:
     @python3 -m packtools readme "$@"
 
-# Write a public player page for a pack [--output PATH] [--refresh-meta] [--refresh-names]
+# Write a public player page for a pack [--output PATH] [--refresh-meta] [--require-meta] [--refresh-names]
 site slug *options:
     @python3 -m packtools site "$@"
 
-# Write the front page and the page of every listed pack [--refresh-meta] [--refresh-names]
+# Write the front page and the page of every listed pack [--refresh-meta] [--require-meta] [--refresh-names]
 site-index *options:
     @python3 -m packtools site-index "$@"
 
-# Write the front page and every pack's page, and remove the pages of packs that are gone [--refresh-meta] [--refresh-names]
+# Write the front page and every pack's page, and remove the pages of packs that are gone [--refresh-meta] [--require-meta] [--refresh-names]
 sites *options:
     @python3 -m packtools sites "$@"
 

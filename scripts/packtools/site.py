@@ -142,7 +142,9 @@ class _Site:
     listed: bool = True
 
 
-def load_page(pack: Pack, *, refresh_meta: bool = False, refresh_names: bool = False) -> Page:
+def load_page(
+    pack: Pack, *, refresh_meta: bool = False, require_meta: bool = False, refresh_names: bool = False
+) -> Page:
     """Collects the page data from the pack, its optional site.json and cached Modrinth metadata."""
     site = load_site_json(pack)
     config_groups, inventory = _inventory_configs(pack)
@@ -158,6 +160,7 @@ def load_page(pack: Pack, *, refresh_meta: bool = False, refresh_names: bool = F
             pack.dir / "build" / "site-meta.json",
             modrinth_ids,
             refresh=refresh_meta,
+            required=require_meta,
         )
 
     entries = [(_project_entry(project, meta), project) for project in exported]

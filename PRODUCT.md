@@ -23,7 +23,7 @@ The page is generated from the pack's own lock file, so it lists exactly what th
 
 ## Operating Context
 
-- The maintainer runs one command per pack. Publishing is separate work.
+- A push to `main` builds the pages and publishes them on GitHub Pages, for anyone to read. The maintainer can build them locally first.
 - Readers open the page in a browser, on a desktop or a phone.
 - Packs live in `packs/<slug>/` and are independent of each other.
 

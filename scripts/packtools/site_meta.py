@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .core import USER_AGENT, say
+from .core import USER_AGENT, CheckFailed, say
 
 API = "https://api.modrinth.com/v2/projects"
 BATCH_SIZE = 100
@@ -118,9 +118,13 @@ def resolve_meta(
     ids: Iterable[str],
     *,
     refresh: bool = False,
+    required: bool = False,
     fetcher: Callable[[list[str]], dict[str, ProjectMeta]] | None = None,
 ) -> dict[str, ProjectMeta]:
-    """Merges cached metadata with Modrinth, fetching only what is missing unless refreshed."""
+    """Merges cached metadata with Modrinth, fetching only what is missing unless refreshed.
+
+    A failed lookup is a warning, or an error if the metadata is required.
+    """
     wanted = sorted({project_id for project_id in ids if project_id})
     cached = read_cache(cache_file)
     if not wanted:
@@ -133,6 +137,8 @@ def resolve_meta(
         try:
             fetched = fetcher(needed)
         except (OSError, ValueError) as error:
+            if required:
+                raise CheckFailed(str(error)) from error
             if any(project_id in cached for project_id in wanted):
                 say(f"Warning: {error}; using cached Modrinth metadata.")
             else:
