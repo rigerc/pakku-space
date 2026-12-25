@@ -1,0 +1,58 @@
+# Checks the scripts, the generated agent files and the actions in t3.json.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.60.0"
+      - run: just lint
+        env:
+          UV_LOCKED: "1"
+      - run: python3 scripts/sync-t3-scripts.py --check
+
+  agent-files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version in agnostic-ai.yaml. Its checksum is in the release's checksums.txt.
+      - name: Install agnostic-ai
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/agnostic-ai.tar.gz" \
+            "https://github.com/Chemaclass/agnostic-ai/releases/download/v$VERSION/agnostic-ai_linux_amd64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/agnostic-ai.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/agnostic-ai.tar.gz" -C "$RUNNER_TEMP/bin" agnostic-ai
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+        env:
+          VERSION: 0.106.0
+          SHA256: c7ebd512596ef330090e83d76c494118827ba0bc32f4583097300be455e8157f
+      - run: agnostic-ai validate
+      - run: agnostic-ai project --check --against HEAD
