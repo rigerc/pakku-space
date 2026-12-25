@@ -1893,6 +1893,63 @@
             ]
         },
         {
+            "pakku_id": "vYG4zorUygDrSlrn",
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "modrinth": "bettermodmenu"
+            },
+            "name": {
+                "modrinth": "BetterModmenu"
+            },
+            "id": {
+                "modrinth": "zGTvjtP7"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "BetterModmenu-1.0.2.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1",
+                        "1.21.2",
+                        "1.21.3",
+                        "1.21.4",
+                        "1.21.5",
+                        "1.21.6",
+                        "1.21.7",
+                        "1.21.8",
+                        "1.21.9",
+                        "1.21.10",
+                        "1.21.11",
+                        "26.1",
+                        "26.1.1",
+                        "26.1.2",
+                        "26.2",
+                        "26.3",
+                        "26.4",
+                        "26.4.1"
+                    ],
+                    "loaders": [
+                        "fabric",
+                        "forge",
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/zGTvjtP7/versions/tyCT9GFq/BetterModmenu-1.0.2.jar",
+                    "id": "tyCT9GFq",
+                    "parent_id": "zGTvjtP7",
+                    "hashes": {
+                        "sha512": "2f3c1033586599878340cbe9bba219105cf320197bfe438eee66b50668b55e6ce26b964d1a4af7efb1e59e14b39e82d405ba54b073e3655638b457a345391c5a",
+                        "sha1": "2ee0277a51310c8d967c442e42adb326cf8e46b1"
+                    },
+                    "required_dependencies": [],
+                    "size": 14687040,
+                    "date_published": "2026-12-21T12:32:12.227688Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "CvLUqWInJ1Ap3Zon",
             "type": "MOD",
             "side": "SERVER",
@@ -7967,6 +8024,145 @@
             ]
         },
         {
+            "pakku_id": "ZySQoS16gbu9bd5P",
+            "pakku_links": [
+                "ppSzjDoYgppTRKTT"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "create-power-chip",
+                "modrinth": "create-power-chip"
+            },
+            "name": {
+                "curseforge": "Create: Power Chip",
+                "modrinth": "Create: Power chip"
+            },
+            "id": {
+                "curseforge": "1614619",
+                "modrinth": "xjCy9IA8"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "powerchip-2.1.2.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9297/214/powerchip-2.1.2.jar",
+                    "id": "9297214",
+                    "parent_id": "1614619",
+                    "hashes": {
+                        "sha1": "3e7367d5f15561294cdfc9b0cd5836f80f017000",
+                        "md5": "ee0c574b20416bf9b18848153f8956cb"
+                    },
+                    "required_dependencies": [
+                        "1321420"
+                    ],
+                    "size": 154683,
+                    "date_published": "2026-10-23T12:06:40.790Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "powerchip-2.1.2.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/xjCy9IA8/versions/YIxQG5Q4/powerchip-2.1.2.jar",
+                    "id": "YIxQG5Q4",
+                    "parent_id": "xjCy9IA8",
+                    "hashes": {
+                        "sha512": "e760d02207048eece835f4e8f600b5ba8a995029905fa86d9b34a1910ceaa3c108fdca33a0e75ab01e0ea6fef4517e3a069c2faa7d038802a751e8c36bdd49ca",
+                        "sha1": "3e7367d5f15561294cdfc9b0cd5836f80f017000"
+                    },
+                    "required_dependencies": [
+                        "eWiBLJ9R"
+                    ],
+                    "size": 154683,
+                    "date_published": "2026-10-23T12:06:41.382303Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "ppSzjDoYgppTRKTT",
+            "pakku_links": [
+                "ROnYMKywyXjuRnd2",
+                "LRCvXpXjr5UzaFHj"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "power-grid",
+                "modrinth": "power-grid"
+            },
+            "name": {
+                "curseforge": "Create: Power Grid",
+                "modrinth": "Create: Power Grid"
+            },
+            "id": {
+                "curseforge": "1321420",
+                "modrinth": "eWiBLJ9R"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "powergrid-mc1.21.1-0.6.2.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8880/715/powergrid-mc1.21.1-0.6.2.jar",
+                    "id": "8880715",
+                    "parent_id": "1321420",
+                    "hashes": {
+                        "sha1": "e09452dac8202e31f282149d45c49dcdb218bd54",
+                        "md5": "b962c042ffcaabd55f026e5baa71998b"
+                    },
+                    "required_dependencies": [
+                        "419699",
+                        "328085"
+                    ],
+                    "size": 5738480,
+                    "date_published": "2026-09-14T16:06:36.370Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "powergrid-mc1.21.1-0.6.2.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/eWiBLJ9R/versions/jCkPHjmP/powergrid-mc1.21.1-0.6.2.jar",
+                    "id": "jCkPHjmP",
+                    "parent_id": "eWiBLJ9R",
+                    "hashes": {
+                        "sha512": "60307e23a27526d22bf753d387edef5a2f2a063a04a47b69e98b7f71bbad32fdf17e05f9838008e47a5999a60e5e77a91f0695215d0ab57694f0034fde9873ca",
+                        "sha1": "e09452dac8202e31f282149d45c49dcdb218bd54"
+                    },
+                    "required_dependencies": [
+                        "lhGA9TYQ",
+                        "LNytGWDc"
+                    ],
+                    "size": 5738480,
+                    "date_published": "2026-09-14T16:06:36.984405Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "bAg8K4M0PLIW7e2s",
             "pakku_links": [
                 "LRCvXpXjr5UzaFHj",
@@ -9591,7 +9787,10 @@
             ]
         },
         {
-            "pakku_id": "xAQCCOuHPrIQS9AQ",
+            "pakku_id": "GUUtFmo4oW92LT7l",
+            "pakku_links": [
+                "KzP1sTjvYmFFxGEl"
+            ],
             "type": "MOD",
             "side": "BOTH",
             "slug": {
@@ -10137,6 +10336,67 @@
                     ],
                     "size": 82648,
                     "date_published": "2026-08-20T17:25:23.653Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "Uez6KMTtIyeT9IMm",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "ender-io",
+                "modrinth": "enderio"
+            },
+            "name": {
+                "curseforge": "Ender IO",
+                "modrinth": "Ender IO"
+            },
+            "id": {
+                "curseforge": "64578",
+                "modrinth": "49ZofO4f"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "enderio-8.2.15-beta.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/10311/53/enderio-8.2.15-beta.jar",
+                    "id": "10311053",
+                    "parent_id": "64578",
+                    "hashes": {
+                        "sha1": "4a1e75fa24a68132c75a4a505aaed03c2650f9cd",
+                        "md5": "b4613f96f377b4fc4e2aea08c5008a2d"
+                    },
+                    "required_dependencies": [],
+                    "size": 6681895,
+                    "date_published": "2026-12-14T19:53:22.033Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "enderio-8.2.15-beta.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/49ZofO4f/versions/Lh2nXYYM/enderio-8.2.15-beta.jar",
+                    "id": "Lh2nXYYM",
+                    "parent_id": "49ZofO4f",
+                    "hashes": {
+                        "sha512": "75ef1bdc2a3af70adb616839dc7c2377e198ba0fef85f0f08d9181ccb5db7e96fa32fd77d726e79773e9e9cf099e56fe13f3b4f654d7d8b44275dd2d6d42b5ac",
+                        "sha1": "4a1e75fa24a68132c75a4a505aaed03c2650f9cd"
+                    },
+                    "required_dependencies": [],
+                    "size": 6681895,
+                    "date_published": "2026-12-14T19:53:20.677106Z"
                 }
             ]
         },
@@ -20860,6 +21120,74 @@
             ]
         },
         {
+            "pakku_id": "KzP1sTjvYmFFxGEl",
+            "pakku_links": [
+                "GUUtFmo4oW92LT7l"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "turbo-for-distant-horizons",
+                "modrinth": "turbo-for-distant-horizons"
+            },
+            "name": {
+                "curseforge": "Turbo for Distant Horizons",
+                "modrinth": "Turbo for Distant Horizons"
+            },
+            "id": {
+                "curseforge": "1734835",
+                "modrinth": "hPK04GEA"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "dhturbo-neoforge-1.21.1-1.7.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10594/390/dhturbo-neoforge-1.21.1-1.7.1.jar",
+                    "id": "10594390",
+                    "parent_id": "1734835",
+                    "hashes": {
+                        "sha1": "f1e61955101ec8e3cb1eceddb35ae779105a9ba3",
+                        "md5": "f65a9a7d82fc8f3dfbfc2488ad86c442"
+                    },
+                    "required_dependencies": [
+                        "508933"
+                    ],
+                    "size": 788658,
+                    "date_published": "2026-12-25T06:30:43.340Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "dhturbo-neoforge-1.21.1-1.7.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/hPK04GEA/versions/xFbPyDo8/dhturbo-neoforge-1.21.1-1.7.1.jar",
+                    "id": "xFbPyDo8",
+                    "parent_id": "hPK04GEA",
+                    "hashes": {
+                        "sha512": "47c8e1f2ff22ac30d12c56e4f57e0cc89210830a6229fd5ea15ee5f159e55647628b8ef8de0321d875d1de77b20bb2171ad6763b16bc43d33665e67a138f1db7",
+                        "sha1": "f1e61955101ec8e3cb1eceddb35ae779105a9ba3"
+                    },
+                    "required_dependencies": [
+                        "uCdwusMi"
+                    ],
+                    "size": 788658,
+                    "date_published": "2026-12-25T06:30:46.078117Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "EBBn5aPtgu25pULk",
             "type": "MOD",
             "side": "CLIENT",
@@ -21043,6 +21371,44 @@
                     "required_dependencies": [],
                     "size": 2087630,
                     "date_published": "2026-12-15T13:03:02.993Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "yHANGEvSrpsv1OMK",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "warp-book"
+            },
+            "name": {
+                "modrinth": "Warp Book"
+            },
+            "id": {
+                "modrinth": "SMWqKykB"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "warp_book-neoforge-1.21-4.2.1.jar",
+                    "mc_versions": [
+                        "1.21.1",
+                        "1.21"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/SMWqKykB/versions/GeyGDm9L/warp_book-neoforge-1.21-4.2.1.jar",
+                    "id": "GeyGDm9L",
+                    "parent_id": "SMWqKykB",
+                    "hashes": {
+                        "sha512": "3c4795397371067894f066296a86168be24f5e000763f7258b4bc88df3f915fe2abc603fce5aff8a47da32d785625a9c8ebbc56258a8d38d171e02ec03f76101",
+                        "sha1": "c9902b5a1d7c956b26204610217330fdd0a97d69"
+                    },
+                    "required_dependencies": [],
+                    "size": 754676,
+                    "date_published": "2026-12-24T08:40:06.130915Z"
                 }
             ]
         },
