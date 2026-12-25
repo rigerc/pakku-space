@@ -4,6 +4,8 @@
 
 Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/juraj-hrivnak/Pakku), with commands to build, test and profile each of them. New packs start on Minecraft 1.21.1 with NeoForge, for CurseForge and Modrinth, client and server.
 
+**[Browse the packs](https://rigerc.github.io/pakku-space/)**: the mods, config files and quests of each public pack.
+
 > Building, testing and profiling work on a small trial pack with three mods. `just server` and `just client` have not been run yet. See the [plan](docs/plans/workspace-setup.md).
 
 ## Setup
