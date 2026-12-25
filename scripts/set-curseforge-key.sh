@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Stores the CurseForge API key from stdin in .env, readable only by you.
-# Only bin/pakku and the export checks load that file.
+# Only bin/pakku loads that file. A Git worktree uses the .env of the checkout that it belongs to.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+common="$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)"
+root="$(dirname "$common")"
 IFS= read -r key || [ -n "${key:-}" ]
 key="${key//[$'\r\n\t ']/}"
 if [ -z "$key" ]; then
@@ -27,4 +29,4 @@ if [ -f "$root/.env" ]; then
 fi
 printf "CURSEFORGE_API_KEY='%s'\n" "$key" >> "$tmp"
 mv "$tmp" "$root/.env"
-echo "Saved the CurseForge key to .env."
+echo "Saved the CurseForge key to $root/.env."

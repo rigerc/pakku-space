@@ -6,8 +6,6 @@ Several Minecraft modpacks in one repo, managed with [Pakku](https://github.com/
 
 **[Browse the packs](https://rigerc.github.io/pakku-space/)**: the mods, config files and quests of each public pack.
 
-> Building, testing and profiling work on a small trial pack with three mods. `just server` and `just client` have not been run yet. See the [plan](docs/plans/workspace-setup.md).
-
 ## Setup
 
 Linux x64 only. You need [mise](https://mise.jdx.dev), [just](https://just.systems), Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
@@ -76,6 +74,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
 | `just quests-pull <slug>` | Save the quests edited on that server as a patch for the pack |
 | `just keymap <slug>` | Draw the keys of the client of `just prepare --packops`, next to the pack's own, as an HTML page |
+| `just clean [slug]` | List what the other commands left behind and can make again. `--yes` deletes it. See [Disk space](#disk-space) |
+| `just remove <slug>` | List what removing a pack would delete. `--yes` does it, and leaves the change in Git for you to commit |
 | `just readme [slug]` | Write the short `README.md` of a pack, or of every pack. `just new`, `just import` and `just check` do it too. Write decisions, licence warnings and test results in the pack's `NOTES.md`, and a line about the pack as `tagline` in its `site.json` |
 | `just site <slug>` | Write a public player page to `site/<slug>/index.html`, with its font next to it. `--output PATH` writes elsewhere; `--refresh-meta` refetches Modrinth metadata, including the download counts that decide which mods come first on the page. Run it once for a pack whose `build/site-meta.json` is from before 2026-12-24. A pack with Ember's Questing gets a Quests tab: after changing its quests, add `--refresh-names` once, which reads new item names from the mods into the pack's `site-names.json`. Commit that file |
 | `just site-index` | Write the front page to `site/index.html`, and the page of every pack on it. `"listed": false` in a pack's `site.json` leaves the pack out. Readers can switch every page to compact rows |
@@ -103,7 +103,7 @@ The pack pages are at <https://rigerc.github.io/pakku-space/>. A push to `main` 
 
 `site/` is not in Git: `just sites` writes it for you to look at before you push. The workflow uses `--require-meta`, so when Modrinth cannot be reached it fails and the published pages stay as they are.
 
-The site is public although this repository is private. It shows the mods, the config file paths and the visible quests of every pack without `"listed": false` in its `site.json`.
+The site shows the mods, the config file paths and the visible quests of every pack without `"listed": false` in its `site.json`.
 
 ### Let an agent play
 
@@ -118,7 +118,13 @@ Ask an agent, for example: "Launch my-pack and show me the title screen." It run
 
 The server of `just prepare --server`, or the client of `just prepare --packops`, is also the MCP server `packops`, at `http://127.0.0.1:8766/mcp`. It only answers while that game runs, so an agent that was started earlier may have to reconnect. If the port is taken, `just prepare` uses another one and says so; `bin/packops <slug>` always finds the right server. `PACKOPS_PORT` changes the port of the server, but not the address agents use, which is in `.agnostic-ai/mcps/packops.yaml`.
 
-Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores.
+### Disk space
+
+Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores. A test that passes deletes its server and client again, and keeps the logs. After a failure they stay, to look into.
+
+`just clean` finds the rest: Pakku's copies of the exports, exports of older versions, the folders of tests and profiles, and the downloads of packs that are no longer in Git. It never touches your worlds, quest edits, keys, measurements, login or shared downloads. It names what only you can judge, such as `.pakku/shelf`, where `just check` puts files that are not in the lock file.
+
+Git worktrees share the CurseForge key, the login, the downloads and the installed games of the main checkout. Their packs and test folders are their own, and go when you remove the worktree.
 
 ### Prism Launcher
 
@@ -142,21 +148,10 @@ Agentic workspace configured with [agnostic-ai](https://agnostic-ai.org/):
 - Targets: Codex, OpenCode, Pi, Claude Code
 - Shared instructions: edit `.agnostic-ai/AGNOSTIC_AI.md` and `.agnostic-ai/`, then run `agnostic-ai sync`
 - Built-ins: `autosync` (sync on session start) and `handoff`
-- T3 actions: `t3.json` includes worktree setup (`agnostic-ai packs update` then `agnostic-ai sync --keep-edits --quiet`)
+- T3 actions: `t3.json` includes worktree setup (`agnostic-ai packs update` then `agnostic-ai sync --keep-edits --quiet`). T3 Code runs it only after you import that action: without it, agents in new worktrees have no instructions, hooks, permissions or MCP servers
 - Workflow rule: `agnostic-ai-workflow` (from agent-pack) tells agents to edit sources, never generated files, and run sync
-- Guardrails: `agnostic-ai install-hook` adds the pre-commit check
+- Guardrails: `agnostic-ai install-hook` adds the pre-commit check. `.github/workflows/check.yml` runs `just lint` and the same check on GitHub
 - Shared specs: installed from the [agent-pack](https://github.com/rigerc/agent-pack) pack (skills, agents, rules, hooks, commands, Claude permissions). Pull its latest version with `agnostic-ai packs update --latest && agnostic-ai sync` (T3 action "Update agent pack"). Override one spec for this project by adding a spec with the same name under `.agnostic-ai/`.
 - Project files: `.agnostic-ai/AGNOSTIC_AI.md` (project instructions) and `.agnostic-ai/overlays/` (Claude settings overlay and hook-event order)
 
-Generated tool files and installed packs are gitignored. Run `agnostic-ai packs update && agnostic-ai sync` after cloning; `new-t3-project` does this for you. Import the actions from `t3.json` in T3 Code's actions menu once per project, and trust the generated Codex hooks in `/hooks`.
-
-## New projects from this template
-
-This repo is a GitHub template. Create a project with the helper from agent-pack:
-
-```bash
-new-t3-project my-project          # private repo, cloned into ~/.t3/projects/my-project
-new-t3-project my-project --public
-```
-
-Then add the folder in T3 Code, import the `t3.json` actions, and trust the Codex hooks in `/hooks`.
+Generated tool files are gitignored; the installed packs in `.agnostic-ai/packs/` are committed. Run `agnostic-ai packs update && agnostic-ai sync` after cloning. Import the actions from `t3.json` in T3 Code's actions menu once per project, and trust the generated Codex hooks in `/hooks`.

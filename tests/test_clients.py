@@ -29,14 +29,14 @@ def test_ignores_servers_and_other_programs(tmp_path: Path) -> None:
 
 
 def test_refuses_while_a_client_runs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(clients, "RUN", tmp_path)
+    monkeypatch.setattr(clients, "CACHE", tmp_path)
     monkeypatch.setattr(clients, "running_clients", lambda: ["process 1 in /games/1"])
     with pytest.raises(SetupError, match="process 1"), clients.only_client():
         pass
 
 
 def test_only_one_command_can_hold_the_client(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(clients, "RUN", tmp_path)
+    monkeypatch.setattr(clients, "CACHE", tmp_path)
     monkeypatch.setattr(clients, "running_clients", list)
     with clients.only_client(), pytest.raises(SetupError, match="Another command"), clients.only_client():
         pass

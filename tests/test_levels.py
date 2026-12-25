@@ -67,7 +67,7 @@ def test_a_refused_test_leaves_the_exports_alone(
     exported: list[str] = []
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.setattr(levels.build, "export", lambda pack: exported.append(pack.slug))
-    monkeypatch.setattr(clients, "RUN", tmp_path)
+    monkeypatch.setattr(clients, "CACHE", tmp_path)
     monkeypatch.setattr(clients, "running_clients", lambda: ["process 1 in /games/1"])
     with pytest.raises(SetupError, match="process 1"):
         levels.run_tests(make_pack(), export=True)

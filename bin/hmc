@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Runs the pinned HeadlessMC with its files in .cache/, apart from any other launcher.
+# Runs the pinned HeadlessMC with its files in .cache/ of the main checkout, apart from any other launcher.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# In a Git worktree, the checkout that it belongs to. It has the login and the installed games.
+common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$root/.git")"
+main="$(dirname "$common")"
 export MISE_TRUSTED_CONFIG_PATHS="$root"
 launcher="$(mise -C "$root" where github:headlesshq/headlessmc)/headlessmc-launcher"
 java="$(mise -C "$root" where java)"
 
-export HMC_FILES_LOCATION="$root/.cache/headlessmc"
+export HMC_FILES_LOCATION="$main/.cache/headlessmc"
 mkdir -p "$HMC_FILES_LOCATION"
 if [ ! -f "$HMC_FILES_LOCATION/config.properties" ]; then
     cat > "$HMC_FILES_LOCATION/config.properties" <<EOF

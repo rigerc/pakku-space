@@ -15,7 +15,7 @@ from pathlib import Path
 from . import build, keybinds
 from .clients import only_client, running_clients
 from .core import ROOT, CheckFailed, Pack, SetupError, check, pinned_mod, say, tail
-from .instance import add_client_profile, install_client, install_server, locked
+from .instance import add_client_profile, discard, install_client, install_server, locked
 from .jvm import CLIENT_FILE, CLIENT_MEMORY, read_options, require_free_memory
 from .process import Game, Server, free_port
 
@@ -99,6 +99,9 @@ def run_tests(pack: Pack, wanted: Collection[str] = TESTS, *, export: bool = Fal
                 results[name]["chat"] = report_chat(logs / "client.log")
                 if outcome == "passed":
                     results[name]["keys"] = keybinds.report_arrival(pack.run_dir("test", "client"))
+            if outcome == "passed":
+                # The next test installs it again. After a failure it stays, to look into.
+                discard(pack.run_dir("test", name))
 
     passed = all(result["result"] != "failed" for result in results.values())
     report = {"pack": pack.slug, "version": pack.version, "passed": passed, "tests": results}

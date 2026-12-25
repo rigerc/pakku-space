@@ -4,13 +4,16 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# In a Git worktree, the checkout that it belongs to. It has the login and the sounds and textures.
+common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$root/.git")"
+main="$(dirname "$common")"
 export MISE_TRUSTED_CONFIG_PATHS="$root"
 server="$(mise -C "$root" where github:headlesshq/headlessmc-mcp)/headlessmc-mcp"
 PACKTOOLS_JAVA="$(mise -C "$root" where java)"
 export PACKTOOLS_JAVA
 
 files="$root/.cache/headlessmc-mcp"
-shared="$root/.cache/headlessmc"
+shared="$main/.cache/headlessmc"
 mkdir -p "$files/minecraft" "$shared/.auth" "$shared/minecraft/assets"
 # The same login and the same sounds and textures as bin/hmc.
 ln -sfn "$shared/.auth" "$files/.auth"
