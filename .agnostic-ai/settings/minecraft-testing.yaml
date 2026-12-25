@@ -18,6 +18,11 @@ permissions:
     - shell(just prepare:*)
     - shell(just quests-pull:*)
     - shell(just keymap:*)
+    - shell(just readme:*)
+    - shell(just site:*)
+    - shell(just site-index:*)
+    - shell(just sites:*)
+    - shell(just lint:*)
     - mcp:headlessmc/launch_client
     - mcp:headlessmc/start_server
     - mcp:headlessmc/stop_instance
