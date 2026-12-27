@@ -15,7 +15,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import IO
+from typing import IO, Any
 
 from .build import archive_path, wanted
 from .busy import hold
@@ -25,6 +25,7 @@ from .core import (
     RUN,
     USER_AGENT,
     Pack,
+    Project,
     SetupError,
     check,
     download,
@@ -249,8 +250,19 @@ def _curseforge_files(pack: Pack) -> dict[str, ClientFile]:
         file_info = project.file_on("curseforge")
         if file_info and wanted(pack, project, "curseforge"):
             path = f"{pack.folder(project.type)}/{file_info['file_name']}"
-            files[path] = ClientFile(file_hash(pack.dir / path, "sha1"), partial(place, pack.dir / path))
+            source = _fetched(pack, project, file_info)
+            files[path] = ClientFile(file_hash(source, "sha1"), partial(place, source))
     return files
+
+
+def _fetched(pack: Pack, project: Project, file_info: dict[str, Any]) -> Path:
+    """Pakku can save a file under the name that it has on the other platform."""
+    folder, sha1 = pack.dir / pack.folder(project.type), (file_info.get("hashes") or {}).get("sha1")
+    same = [file for file in project.files if sha1 and (file.get("hashes") or {}).get("sha1") == sha1]
+    path = next((folder / f["file_name"] for f in (file_info, *same) if (folder / f["file_name"]).is_file()), None)
+    if path is None:
+        raise SetupError(f"{file_info['file_name']} is not downloaded. Run: just check {pack.slug}")
+    return path
 
 
 def _bundled(archive: zipfile.ZipFile, prefix: str) -> dict[str, ClientFile]:
