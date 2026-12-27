@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import urllib.request
 import zipfile
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import IO
 
-from .build import archive_path
+from .build import archive_path, wanted
 from .busy import hold
 from .core import (
     CACHE,
@@ -30,6 +33,7 @@ from .core import (
     inside,
     place,
     say,
+    unpack,
 )
 from .jvm import SERVER_FILE
 
@@ -196,29 +200,66 @@ def install_client(pack: Pack, folder: Path, *, fresh: bool, mods: Iterable[Path
 
 def _install_client(pack: Pack, folder: Path, fresh: bool, mods: Iterable[Path]) -> None:
     prepare(folder, fresh)
-    if "modrinth" in pack.platforms:
-        archive = archive_path(pack, "modrinth")
-        check(archive.is_file(), f"{pack.slug} has no export yet. Run: just export {pack.slug}")
-        with zipfile.ZipFile(archive) as content:
-            for entry in json.loads(content.read("modrinth.index.json"))["files"]:
-                if (entry.get("env") or {}).get("client") != "unsupported":
-                    file = download(entry["downloads"][0], "sha512", entry["hashes"]["sha512"])
-                    place(file, inside(folder, entry["path"]))
-            extract(content, "overrides/", folder)
-            extract(content, "client-overrides/", folder)
-    else:
-        # A CurseForge zip only names files by id. Their contents are the ones Pakku fetched.
-        archive = archive_path(pack, "curseforge")
-        check(archive.is_file(), f"{pack.slug} has no export yet. Run: just export {pack.slug}")
-        for project in pack.projects:
-            file_info = project.file_on("curseforge")
-            if project.exported and project.side != "SERVER" and file_info:
-                path = Path(pack.folder(project.type)) / file_info["file_name"]
-                place(pack.dir / path, folder / path)
-        with zipfile.ZipFile(archive) as content:
-            extract(content, "overrides/", folder)
+    with client_files(pack) as files:
+        for path, file in files.items():
+            file.write(inside(folder, path))
     for mod in mods:
         place(mod, folder / "mods" / f"packtools-{mod.name.removesuffix('.jar')[:40]}.jar")
+
+
+@dataclass(frozen=True)
+class ClientFile:
+    """One file that the exported pack installs in a client."""
+
+    sha1: str
+    # Downloads or unpacks the file to this path, only when it is needed.
+    write: Callable[[Path], None]
+
+
+@contextlib.contextmanager
+def client_files(pack: Pack) -> Iterator[dict[str, ClientFile]]:
+    """What the exported pack installs in a client, by path. They can be written while the context is open."""
+    kind = "modrinth" if "modrinth" in pack.platforms else "curseforge"
+    archive = archive_path(pack, kind)
+    check(archive.is_file(), f"{pack.slug} has no export yet. Run: just export {pack.slug}")
+    with zipfile.ZipFile(archive) as content:
+        if kind == "modrinth":
+            files = modrinth_files(content)
+        else:
+            files = _curseforge_files(pack) | _bundled(content, "overrides/")
+        yield files
+
+
+def modrinth_files(archive: zipfile.ZipFile) -> dict[str, ClientFile]:
+    files = {}
+    for entry in json.loads(archive.read("modrinth.index.json"))["files"]:
+        if (entry.get("env") or {}).get("client") != "unsupported":
+            files[entry["path"]] = ClientFile(entry["hashes"]["sha1"], partial(_download_to, entry))
+    return files | _bundled(archive, "overrides/") | _bundled(archive, "client-overrides/")
+
+
+def _download_to(entry: dict, target: Path) -> None:
+    place(download(entry["downloads"][0], "sha512", entry["hashes"]["sha512"]), target)
+
+
+def _curseforge_files(pack: Pack) -> dict[str, ClientFile]:
+    """A CurseForge zip only names files by id. Their contents are the ones Pakku fetched."""
+    files = {}
+    for project in pack.projects:
+        file_info = project.file_on("curseforge")
+        if file_info and wanted(pack, project, "curseforge"):
+            path = f"{pack.folder(project.type)}/{file_info['file_name']}"
+            files[path] = ClientFile(file_hash(pack.dir / path, "sha1"), partial(place, pack.dir / path))
+    return files
+
+
+def _bundled(archive: zipfile.ZipFile, prefix: str) -> dict[str, ClientFile]:
+    files = {}
+    for item in archive.infolist():
+        if not item.is_dir() and item.filename.startswith(prefix):
+            sha1 = hashlib.sha1(archive.read(item)).hexdigest()
+            files[item.filename.removeprefix(prefix)] = ClientFile(sha1, partial(unpack, archive, item))
+    return files
 
 
 def add_client_profile(pack: Pack, name: str, folder: Path) -> None:

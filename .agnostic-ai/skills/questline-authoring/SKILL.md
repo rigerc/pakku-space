@@ -171,8 +171,8 @@ never writes to the pack.
 4. Run the `git apply --check ... && git apply ...` line that it printed, from the repository root.
 5. Run `just check <slug>`, then stop the server.
 
-To look at the quests in game, the user can run `just client <slug>`, or `just prism <slug>` for their
-own launcher. Both open windows, so run them only when asked. Never put Packops in a pack.
+To look at the quests in game, the user can run `just client <slug>`, or `just prism <slug>` and then
+`just prism-launch <slug>` for their own launcher. Run them only when asked. Never put Packops in a pack.
 
 Report the questline, the quests added, changed and deleted, the validators' results, what was not tested
 in game, and whether the pack was updated. Put the same in the brief file.

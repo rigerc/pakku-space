@@ -40,11 +40,11 @@ server slug *options: (export slug)
 client slug:
     @python3 -m packtools client "$@"
 
-# Check a pack and import it into Prism Launcher, or update it there
-prism slug:
+# Check a pack and update its instance in Prism Launcher, or make it [--dry-run] [--reset config/some-file.toml]
+prism slug *options:
     @python3 -m packtools prism "$@"
 
-# Play a pack in Prism Launcher, as last imported
+# Play a pack in Prism Launcher, as last synced
 prism-launch slug:
     @python3 -m packtools prism-launch "$@"
 

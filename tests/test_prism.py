@@ -38,31 +38,6 @@ def add_instance(root: Path, folder: str, managed_name: str) -> Path:
     return path
 
 
-def test_import_uses_a_file_name_without_the_version(
-    make_pack: Callable[..., Pack], data: Path, started: list[list[str]], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def export(pack: Pack) -> None:
-        archive = prism.archive_path(pack, "modrinth")
-        archive.parent.mkdir(parents=True, exist_ok=True)
-        archive.write_text(pack.version)
-
-    monkeypatch.setattr(prism, "static", export)
-    for version in ("1.0", "2.0"):
-        pack = make_pack(version=version)
-        prism.import_pack(pack)
-        file = pack.run_dir("prism", "demo.mrpack")
-        assert file.read_text() == version
-        assert started.pop() == ["fake-prism", "--dir", str(data), "--import", str(file)]
-
-
-def test_a_pack_without_modrinth_is_refused(
-    make_pack: Callable[..., Pack], data: Path, started: list[list[str]]
-) -> None:
-    with pytest.raises(SetupError, match="no Modrinth export"):
-        prism.import_pack(make_pack(lock={"target": "curseforge"}))
-    assert not started
-
-
 def test_launch_finds_a_renamed_instance(make_pack: Callable[..., Pack], data: Path, started: list[list[str]]) -> None:
     add_instance(data / "instances", "other", "other")
     add_instance(data / "instances", "My demo", "demo")
