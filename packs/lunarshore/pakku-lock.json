@@ -21786,31 +21786,8 @@
             },
             "files": [
                 {
-                    "type": "curseforge",
-                    "file_name": "dhturbo-neoforge-1.21.1-1.7.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10594/390/dhturbo-neoforge-1.21.1-1.7.1.jar",
-                    "id": "10594390",
-                    "parent_id": "1734835",
-                    "hashes": {
-                        "sha1": "f1e61955101ec8e3cb1eceddb35ae779105a9ba3",
-                        "md5": "f65a9a7d82fc8f3dfbfc2488ad86c442"
-                    },
-                    "required_dependencies": [
-                        "508933"
-                    ],
-                    "size": 788658,
-                    "date_published": "2026-12-25T06:30:43.340Z"
-                },
-                {
                     "type": "modrinth",
-                    "file_name": "dhturbo-neoforge-1.21.1-1.7.1.jar",
+                    "file_name": "dhturbo-neoforge-1.21.1-1.7.2.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -21818,18 +21795,41 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/hPK04GEA/versions/xFbPyDo8/dhturbo-neoforge-1.21.1-1.7.1.jar",
-                    "id": "xFbPyDo8",
+                    "url": "https://cdn.modrinth.com/data/hPK04GEA/versions/rPnr3GJW/dhturbo-neoforge-1.21.1-1.7.2.jar",
+                    "id": "rPnr3GJW",
                     "parent_id": "hPK04GEA",
                     "hashes": {
-                        "sha512": "47c8e1f2ff22ac30d12c56e4f57e0cc89210830a6229fd5ea15ee5f159e55647628b8ef8de0321d875d1de77b20bb2171ad6763b16bc43d33665e67a138f1db7",
-                        "sha1": "f1e61955101ec8e3cb1eceddb35ae779105a9ba3"
+                        "sha512": "d7574b930f246a5a5a5a3f139f1b4188a00423f61cdb9f9c6caa8f71e985f7d41f381032a63e9fc58d8edd7ba0c5064c4056240dd757b5202be94c48d4f9128e",
+                        "sha1": "9f846628eae4293c489dae0e1f07652b6c91a844"
                     },
                     "required_dependencies": [
                         "uCdwusMi"
                     ],
-                    "size": 788658,
-                    "date_published": "2026-12-25T06:30:46.078117Z"
+                    "size": 793755,
+                    "date_published": "2026-12-26T23:03:36.345932Z"
+                },
+                {
+                    "type": "curseforge",
+                    "file_name": "dhturbo-neoforge-1.21.1-1.7.2.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10636/792/dhturbo-neoforge-1.21.1-1.7.2.jar",
+                    "id": "10636792",
+                    "parent_id": "1734835",
+                    "hashes": {
+                        "sha1": "9f846628eae4293c489dae0e1f07652b6c91a844",
+                        "md5": "fda8f45a2288f6d27aa61fde59901b31"
+                    },
+                    "required_dependencies": [
+                        "508933"
+                    ],
+                    "size": 793755,
+                    "date_published": "2026-12-26T23:03:34.287Z"
                 }
             ]
         },

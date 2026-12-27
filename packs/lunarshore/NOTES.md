@@ -40,7 +40,7 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - Complementary Reimagined with Euphoria Patches is the default shader and is on. F6 turns shaders off. Euphoria Patcher makes this shader's folder at startup, and its name holds both versions, so change `shaderPack` in `config/iris.properties` after updating either one.
 - Alex's Caves has `biome_ambient_light_coloring` off, as the [Distant Horizons wiki](https://gitlab.com/distant-horizons-team/distant-horizons/-/wikis/1-user-guide/1-frequently-asked-questions/4-mod-support/Mod-Support) advises. Otherwise distant terrain does not render.
 - Distant Horizons has `showModCompatibilityWarningsOnStartup` off, because it keeps asking for that Alex's Caves change. This also hides its warnings about mods added later.
-- Distant Horizons has horizontal and vertical quality on HIGH (the mod's default is MEDIUM) and 6 threads instead of 4. Both cost more GPU, memory and CPU, so lower them in its settings on a weaker machine.
+- Distant Horizons has horizontal and vertical quality on HIGH (the mod's default is MEDIUM), which costs more GPU, memory and CPU, so lower it in its settings on a weaker machine. It has 4 threads, down from 6, to leave more of the processor to the game. Distant terrain can appear more slowly; that is not measured.
 - `config/defaultoptions/keybindings.txt` keeps one general action on each busy key and moves the others. Actions for a held tool, a vehicle or a screen still share keys; `keybind-shares.json` lists each share with its reason, and the keys that mods keep in their own configs. Unbound are the lantern debug keys, Punchy's sword inspect keys, the physics goggles overlays, Synaxis's last camera, the Gadgets 'n' Gizmos tutorial and the Deep Learner in a curio slot.
 - Many always-available actions need Alt: Curios, Accessories, the marker list, the map ping, the Ender IO magnet and travel staff, and the backpack on a chest. Near a Create toolbox, Alt opens its menu first.
 - Forgematica uses the comma where it had M, because M is the map. Its two settings screens have no key of their own; its menu opens them. `config/defaultoptions/extra/config/litematica.json` holds this, and Default Options copies it only for players without that file.
@@ -49,6 +49,15 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - Ember's Atlas has a round minimap of 104 px that shows the time, the FPS and the day, with a smaller pointer and smaller marker icons. These defaults are in `config/embersatlas/client.json`.
 - Vein Miner uses the data pack's own trigger list: all ores and all log families. Trees need no special tool, and ores need a pickaxe. Logs of modded trees are not included; add them to one of the `#veinminer:family/custom_*` tags with a KubeJS tag file (`kubejs/data/veinminer/tags/block/`).
 - Horse actions that shared a key with a menu need Ctrl, like the mod's own rider panel (Ctrl+E). Effortless Building uses Ctrl+Z and Ctrl+Y.
+
+## World generation
+
+Measured on 2026-12-27 with `just profile lunarshore --worldgen` on a 6-core Ryzen 5 3600. Runs with the same settings differ by up to 8 %, so compare several, in turns.
+
+- Streams Reflowing reads the land more coarsely: `terrainAccuracyLevel=LOW` and `adaptiveGridRead=false`. Rivers, streams and lakes stay on, but their courses follow the land less closely. Four runs averaged 25.8 chunks per second, against 24.2 in seven runs without it, and the slowest part took 11.6 s instead of 13.5 s. This counts only for new worlds.
+- C2ME has its default limit on chunk loads at the same time again (`maxConcurrentChunkLoads`, 45), where the imported pack allowed 2. This is for loading chunks around a player, which the measurement does not cover.
+- Turbo for Distant Horizons has `exact_radius = 0`. With its default of 16 it generates all chunks in that radius in full in the background, in singleplayer. Without it, distant terrain just outside the render distance has less detail.
+- Tried and not used: 9 C2ME threads instead of 6 (4 to 10 % slower, 30 % more CPU per chunk), Fast Noise instead of Noisium (no faster), and `-XX:+UseTransparentHugePages` (no faster).
 
 ## Servers
 
