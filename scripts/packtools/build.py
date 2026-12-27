@@ -35,6 +35,8 @@ DEFAULT_LOADER = "neoforge=21.1.268"
 DEFAULT_TARGET = "multiplatform"
 
 EXPORTED_FOLDERS = ["config", "defaultconfigs", "kubejs"]
+# In the pack folder, but in no archive.
+NOT_EXPORTED = {"README.md", "NOTES.md"}
 MANUAL_OVERRIDES = ("overrides", "server-overrides", "client-overrides")
 
 
@@ -188,7 +190,52 @@ def export(pack: Pack) -> None:
         _export(pack)
 
 
+def export_if_changed(pack: Pack) -> None:
+    """Like export, unless the pack and its archives are the same as after the last verified export."""
+    with hold(pack.slug):
+        pack.reload()
+        record = _export_record(pack)
+        if record.is_file() and record.read_text() == _fingerprint(pack, _inputs(pack)):
+            say(f"{pack.slug}: nothing changed since the last export.")
+        else:
+            _export(pack)
+
+
+def _export_record(pack: Pack) -> Path:
+    return state_dir(pack.slug) / "exported.txt"
+
+
+def _inputs(pack: Pack) -> str:
+    """Changes with every file that an export is made from.
+
+    Size and time stand for the contents of downloads, whose hashes `fetch` checks. Reading them would take seconds.
+    """
+    downloads = {pack.dir / pack.folder(project_type) for project_type in TYPE_PATHS}
+    result = hashlib.sha256((ROOT / "mise.toml").read_bytes())  # has the version of Pakku
+    for path in sorted(pack.dir.rglob("*")):
+        name = path.relative_to(pack.dir).as_posix()
+        if name.startswith(("build/", ".pakku/shelf/")) or name in NOT_EXPORTED or not path.is_file():
+            continue
+        content = _stamp(path) if downloads.intersection(path.parents) else file_hash(path, "sha256")
+        result.update(f"{name}\0{content}\n".encode())
+    return result.hexdigest()
+
+
+def _fingerprint(pack: Pack, inputs: str) -> str:
+    archives = [archive_path(pack, kind) for kind in [*pack.platforms, "serverpack"]]
+    return "\n".join([inputs, *(f"{path.name} {_stamp(path)}" for path in archives)])
+
+
+def _stamp(path: Path) -> str:
+    if not path.is_file():
+        return "missing"
+    status = path.stat()
+    return f"{status.st_size} {status.st_mtime_ns}"
+
+
 def _export(pack: Pack) -> None:
+    before = _inputs(pack)
+    _export_record(pack).unlink(missing_ok=True)
     kinds = [*pack.platforms, "serverpack"]
     for kind in kinds:
         archive_path(pack, kind).unlink(missing_ok=True)
@@ -196,6 +243,9 @@ def _export(pack: Pack) -> None:
     for kind in kinds:
         check(archive_path(pack, kind).is_file(), f"{pack.slug}: Pakku made no {kind} archive.\n{output}")
     verify_archives(pack)
+    # A file that was edited during the export may or may not be in it.
+    if _inputs(pack) == before:
+        _export_record(pack).write_text(_fingerprint(pack, before))
     say(f"{pack.slug}: exported and verified: {', '.join(kinds)}.")
 
 

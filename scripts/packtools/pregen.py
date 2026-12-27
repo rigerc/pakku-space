@@ -99,7 +99,7 @@ def pregen(pack: Pack, name: str, seed: str | None, radius: int, dimensions: Seq
                 f"This may take {needed / 1e9:.1f} GB and leaves {SPARE_BYTES / 1e9:.1f} GB spare, "
                 f"but only {free / 1e9:.1f} GB is free. Choose a smaller --radius, or free some space."
             )
-        build.export(pack)
+        build.export_if_changed(pack)
         install_server(pack, folder, free_port(), server_settings(seed), fresh=False)
         write_record(folder, {"pack": pack.slug, "version": pack.version, "seed": seed})
         turn_off_turbo(folder / TURBO_CONFIG)

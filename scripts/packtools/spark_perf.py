@@ -1,4 +1,6 @@
-"""Times per mod under the load of `just profile`, recorded by spark. client_perf.py uses the client's half.
+"""Times per mod under the load of `just profile`, which spark records after the normal measurement.
+
+client_perf.py uses the client's half.
 
 headlessmc-mcp runs the game and passes every command on, as it does for an agent. See spark.py for the results.
 """
@@ -13,10 +15,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import perf, prepare, spark, worlds
-from .build import export
+from . import perf, prepare, spark
+from .build import export_if_changed
 from .clients import game_in, require_unused
-from .core import ROOT, CheckFailed, Pack, check, say, tail
+from .core import ROOT, Pack, check, say, tail
 from .instance import install_server, locked
 from .instance import prepare as prepare_folder
 from .jvm import SERVER_FILE, SERVER_MEMORY, read_options, write_options
@@ -39,18 +41,18 @@ class Console:
         # Any other wait would hold up the load for that long.
         self.session.call("server_command", instance=self.game, command=command, waitSeconds=0)
 
-    def run(self, command: str, reply: str, timeout: float = 20) -> None:
+    def run(self, command: str, reply: str, timeout: float = 20, every: float = 0.25) -> None:
         """Waits for the reply in the log. `wait_for` would miss one that came before it started to look."""
-        start = len(self._text())
+        start = len(self.text())
         self.send(command)
         deadline = time.monotonic() + timeout
-        while reply not in self._text()[start:]:
+        while reply not in self.text()[start:]:
             check(game_in(self.folder), f"Command '{command}': the game stopped.\n{tail(self.log)}")
             check(time.monotonic() < deadline, f"Command '{command}': nothing after {timeout:.0f} s.\n{tail(self.log)}")
-            time.sleep(0.25)
+            time.sleep(every)
 
-    def start_spark(self) -> None:
-        self.run(f"spark {spark.START}", "Profiler is now running", 30)
+    def start_spark(self, threads: tuple[str, ...] = ()) -> None:
+        self.run(f"spark {spark.start_command(threads)}", "Profiler is now running", 30)
 
     def save_spark(self, target: Path) -> None:
         """The game's folder has to be new, so that it holds only this profile."""
@@ -67,7 +69,7 @@ class Console:
         reports = sorted((self.folder / "crash-reports").glob("*.txt"))
         check("code 0" in answer and not reports, f"The server did not stop cleanly: {answer}\n{tail(self.log)}")
 
-    def _text(self) -> str:
+    def text(self) -> str:
         return self.log.read_text(errors="replace") if self.log.is_file() else ""
 
 
@@ -79,49 +81,70 @@ class ClientConsole(Console):
         self.session.call("game_command", instance=self.game, command="/" + re.sub(r"^spark ", "sparkc ", command))
 
 
-def profile(pack: Pack, seconds: int, factor: int, world: Path | None = None) -> None:
-    played = worlds.read(world) if world else None
+def profile(pack: Pack, test: perf.Test) -> None:
+    """Records the time per mod. Measures as `just profile` does first, if spark costs nothing until it records."""
     mods = spark.mods(pack)
-    results = perf.results_folder(pack, False, world) / "spark"
+    normal = test.results(pack)
+    results = normal / "spark"
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder, name = pack.run_dir("profile-spark"), f"{pack.slug}-spark"
     with locked(pack.run_dir(".profile-spark.lock")):
         require_unused(folder)
-        export(pack)
+        phases = perf.Phases()
+        phases.start("export")
+        export_if_changed(pack)
+        phases.start("install")
         # Registering runs the NeoForge installer in the folder, so the pack's files have to come after it.
         prepare_folder(folder, fresh=True)
         prepare.register(pack, "server", name, folder)
         install_server(pack, folder, free_port(), {**perf.WORLD, "level-name": "world"}, fresh=True, mods=mods)
-        if played:
-            worlds.copy(played, folder / "world")
-            perf.say_place(pack, played)
+        test.install(pack, folder)
         jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
-        write_options(folder / SERVER_FILE, [*jvm, *spark.OPTIONS])
+        write_options(folder / SERVER_FILE, [*jvm, perf.GC_OPTION, *spark.OPTIONS])
         prepare.become_java(folder / "run.sh")
-        report: dict[str, Any] = {**perf.describe(pack, seconds, factor, played), "time": stamp, "jvm": jvm}
+        report: dict[str, Any] = {
+            **perf.describe(pack, test.format, test.settings()),
+            "time": stamp,
+            "jvm": jvm,
+            "spark": True,
+        }
 
         with Session() as session:
             say(f"[{pack.slug}] starting the server with spark...")
+            phases.start("start")
+            started = time.monotonic()
             game = session.start("start_server", name=name, timeoutSeconds=600)
+            report["start_seconds"] = round(time.monotonic() - started, 1)
             server = Console(session, game, folder)
-            load = perf.PlayedLoad(server, played) if played else perf.Load(server, factor)
-            load.prepare()
-            say(f"[{pack.slug}] warming up for {perf.WARM_UP} s, then profiling for {seconds} s...")
-            load.run(perf.WARM_UP)
-            server.start_spark()
-            load.run(seconds)
+            phases.start("scene")
+            test.prepare(server)
+            say(f"[{pack.slug}] {test.plan}...")
+            phases.start("warm-up")
+            test.warm_up(server)
+            if test.spark_is_free:
+                phases.start("measure")
+                report |= test.measure(server, folder)
+            say(f"[{pack.slug}] recording this work with spark...")
+            phases.start("record")
+            server.start_spark(test.threads)
+            work = test.record(server)
             saved = results / f"{stamp}.sparkprofile"
             server.save_spark(saved)
-            # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
-            stop_failure = None
-            try:
-                server.stop()
-            except CheckFailed as error:
-                stop_failure = error
+            phases.start("stop")
+            stop_failure = perf.stop(server)
         shutil.copyfile(server.log, results / f"{stamp}.log")
 
-    times = spark.read(saved, spark.SERVER_THREAD)
-    perf.write_report(results / f"{stamp}.json", {**report, "profile": asdict(times)})
-    spark.show(saved.relative_to(ROOT), times, client=False)
+    report["phases"] = phases.seconds()
+    perf.write_report(results / f"{stamp}.json", report)
+    if test.spark_is_free:
+        test.show(report)
+        baseline = perf.read_report(normal / "baseline.json")
+        if baseline:
+            perf.compare_with(baseline, report, test.show_comparison)
+        say("")
+    profiles = test.show_spark(saved, saved.relative_to(ROOT), work)
+    report["profile"] = {name: asdict(times) for name, times in profiles.items()}
+    perf.write_report(results / f"{stamp}.json", report)
+    perf.show_phases(report["phases"])
     if stop_failure:
         raise stop_failure

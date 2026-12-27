@@ -19,21 +19,20 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import packops, perf, prepare, spark, spark_perf, worlds
-from .build import export
+from . import packops, perf, prepare, resource_packs, scene, spark, spark_perf, worlds
+from .build import export_if_changed
 from .clients import require_no_client, require_unused
 from .core import ROOT, CheckFailed, Pack, check, say
-from .instance import install_client, install_server, locked, remove_broken_version
+from .instance import install_client, locked, remove_broken_version
 from .jvm import CLIENT_FILE, CLIENT_MEMORY, read_options, require_free_memory, write_options
 from .levels import require_display, write_client_options
 from .mcp import FILES, Session
-from .process import Server, free_port
+from .process import free_port
 
 SAVE = "packtools-profile"
 OPTIONS = {"enableVsync": "false", "maxFps": "260", "renderDistance": "12", "simulationDistance": "8"}
-VIEW_CHUNKS = 14  # a little more than renderDistance, so that no terrain is generated while measuring
-CENTRE = perf.AREA // 2
 WARM_UP = 60
+LOADING_THREADS = 48
 
 # Screens that close by themselves while a world opens.
 LOADING = re.compile(r"Loading|Receiving|Progress|GenericMessage|Connect|DatapackLoad")
@@ -48,11 +47,17 @@ LIMITED_WITHIN = 2
 
 
 def profile(
-    pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None, with_spark: bool = False
+    pack: Pack,
+    seconds: int,
+    factor: int,
+    save_baseline: bool,
+    world: Path | None = None,
+    with_spark: bool = False,
+    new_scene: bool = False,
 ) -> None:
     """Profiles the client. A slowdown is reported but does not fail the command.
 
-    With spark, it shows the time per mod instead of a comparison, because spark lowers the FPS itself.
+    With spark, it first measures as usual while spark does nothing, and then records the time per mod.
     """
     played = worlds.read(world) if world else None
     jar = packops.jar_for(pack)
@@ -64,25 +69,28 @@ def profile(
     require_no_client()
     require_free_memory(jvm)
 
-    results = perf.results_folder(pack, True, world)
-    if with_spark:
-        results /= "spark"
+    normal = perf.results_folder(pack, True, world)
+    results = normal / "spark" if with_spark else normal
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder, name = pack.run_dir("profile-client"), f"{pack.slug}-profile"
     log = folder / "logs" / "latest.log"
-    # The world is built in the folder of the server profile, so that lock covers both.
+    phases = perf.Phases()
+    # A new world is built in the folder of the server profile, so that lock covers both.
     with locked(pack.run_dir(".profile.lock")):
         require_unused(folder)
-        export(pack)
+        phases.start("export")
+        export_if_changed(pack)
+        phases.start("world")
+        kept = None if played else scene.get(pack, factor, new_scene)
+        phases.start("install")
+        install_client(pack, folder, fresh=True, mods=mods)
         if played:
-            install_client(pack, folder, fresh=True, mods=mods)
             worlds.copy(played, folder / "saves" / SAVE)
-        else:
-            say(f"[{pack.slug}] building the world...")
-            built = build_world(pack, factor)
-            install_client(pack, folder, fresh=True, mods=mods)
-            shutil.move(built, folder / "saves" / SAVE)
-        write_client_options(folder, OPTIONS)
+        elif kept:
+            worlds.copy_files(kept.world, folder / "saves" / SAVE)
+        known_packs = resource_packs.reuse(pack, folder)
+        write_client_options(folder, OPTIONS | known_packs)
+        add_loading_threads(folder)
         write_options(folder / CLIENT_FILE, [*jvm, perf.GC_OPTION, *(spark.OPTIONS if with_spark else ())])
         port = free_port()
         packops.configure(folder, port)
@@ -90,100 +98,102 @@ def profile(
         prepare.register(pack, "profile", name, folder)
 
         report: dict[str, Any] = {
-            **perf.describe(pack, seconds, factor, played),
+            **perf.describe(pack, perf.FORMAT, perf.tick_settings(seconds, factor, played)),
             "packops": packops.describe(jar),
             "time": stamp,
             "jvm": jvm,
             "options": OPTIONS,
+            "scene": kept.id if kept else None,
+            "spark": with_spark,
         }
+        phases.start("start")
         with Session() as session:
             say(f"[{pack.slug}] starting the client. Keep its window visible: a covered window can run slower.")
             started = time.monotonic()
             game = session.start("launch_client", profile=name, headless=False, offline=True, timeoutSeconds=600)
             report["start_seconds"] = round(time.monotonic() - started, 1)
             client = packops.Client(port)
+            phases.start("open world")
             started = time.monotonic()
-            open_world(client)
-            wait_for_world(lambda: read_state(session, game))
+            try:
+                open_world(client)
+                wait_for_world(lambda: read_state(session, game))
+            except CheckFailed as error:
+                # A world can need a mod that has left the pack.
+                hint = "\nIf the pack's mods changed since the world was made, try --new-scene." if kept else ""
+                raise CheckFailed(f"{error}{hint}") from error
             report["world_seconds"] = round(time.monotonic() - started, 1)
             say(f"[{pack.slug}] warming up for {WARM_UP} s, then measuring for {seconds} s...")
+            phases.start("warm-up")
             time.sleep(WARM_UP)
+            phases.start("measure")
             results.mkdir(parents=True, exist_ok=True)
             picture = results / f"{stamp}.png"
             shutil.copyfile(screenshot(session, game), picture)
             report["window"] = list(png_size(picture))
 
-            console = spark_perf.ClientConsole(session, game, folder)
-            if with_spark:
-                console.start_spark()
             memory_log = perf.MemoryLog(folder)
             samples = [read_state(session, game) for _ in every_second(seconds)]
             report["memory"] = memory_log.summary()
-            saved = results / f"{stamp}.sparkprofile"
-            if with_spark:
-                console.save_spark(saved)
             require_no_screen(samples)
-            report["fps"] = [state["metrics"]["client.fps"] for state in samples]
+            report["fps"] = fps_of(samples)
             ticks = [state["metrics"]["server.integrated"]["mspt"] for state in samples]
             report["ticks"] = {"average": round(statistics.mean(ticks), 2), "worst": round(max(ticks), 2)}
             report["entities"] = samples[-1]["metrics"]["world.entities"]
+
+            saved = results / f"{stamp}.sparkprofile"
+            if with_spark:
+                say(f"[{pack.slug}] recording for {seconds} s with spark...")
+                phases.start("record")
+                console = spark_perf.ClientConsole(session, game, folder)
+                console.start_spark()
+                samples = [read_state(session, game) for _ in every_second(seconds)]
+                console.save_spark(saved)
+                require_no_screen(samples)
+                report["spark_fps"] = fps_of(samples)
+            phases.start("stop")
             session.call("stop_instance", instance=game)
             session.call("wait_for", 70, instance=game, condition="exit", timeoutSeconds=60)
+        if not known_packs:
+            resource_packs.keep(pack, folder)
         report["graphics"] = graphics(log)
         report["shaders"] = shaders(folder)
         shutil.copyfile(log, results / f"{stamp}.log")
+    report["phases"] = phases.seconds()
 
     if with_spark:
         times = spark.read(saved, spark.CLIENT_THREAD)
-        perf.write_report(results / f"{stamp}.json", {**report, "profile": asdict(times)})
+        perf.write_report(results / f"{stamp}.json", {**report, "profile": {"client": asdict(times)}})
         show(report)
-        spark.show(saved.relative_to(ROOT), times, client=True, fps=statistics.mean(report["fps"]))
+        baseline = perf.read_report(normal / "baseline.json")
+        if baseline:
+            perf.compare_with(baseline, report, show_comparison)
+        say("")
+        spark.show(saved.relative_to(ROOT), times, client=True, fps=statistics.mean(report["spark_fps"]))
     else:
         perf.save(pack, results, report, save_baseline, show, show_comparison)
+    perf.show_phases(report["phases"])
     say(f"The scene: {picture.relative_to(ROOT)}")
 
 
 def compare(pack: Pack, world: Path | None = None) -> None:
     command = f"just profile {pack.slug} --client{perf.world_option(world)}"
-    show_comparison(*perf.compared(perf.results_folder(pack, True, world), command))
+    show_comparison(*perf.compared(perf.results_folder(pack, True, world), command, perf.FORMAT))
 
 
-# --- the scene -----------------------------------------------------------------------------------
+def add_loading_threads(folder: Path) -> None:
+    """Makes it unlikely that headlessmc-mcp loses the game.
 
-
-def build_world(pack: Pack, factor: int) -> Path:
-    """A world with the mobs of the server profile, and the player's place among them.
-
-    The server makes it, because a world that Packops creates allows no commands.
+    Its bridge stops when the thread that started it ends. On NeoForge that is one of the threads that load the mods,
+    and Java ends one of those per idle minute. With more of them, it is rarely the one that matters.
     """
-    folder = pack.run_dir("profile")
-    install_server(pack, folder, free_port(), {**perf.WORLD, "gamemode": "creative"}, fresh=True)
-    with Server(pack, folder, folder / "logs" / "world.log") as server:
-        server.wait_until_ready()
-        areas = view_areas()
-        for area in areas:
-            server.send(f"forceload add {area}")
-        # The server only answers once all of it is generated.
-        server.run("forceload query", "force loaded", 420)
-        for area in areas:
-            server.send(f"forceload remove {area}")
-        perf.Load(server, factor).prepare()
-        server.send("gamerule spawnRadius 0")
-        server.run(
-            f"execute positioned {CENTRE} 0 {CENTRE} positioned over motion_blocking run setworldspawn ~ ~ ~ 0",
-            "Set the world spawn point",
-        )
-        server.stop()
-    world = folder / "world"
-    check((world / "level.dat").is_file(), f"The server saved no world in {world}.")
-    return world
-
-
-def view_areas() -> list[str]:
-    """What the player sees, in the block coordinates of four `forceload add`, which takes 256 chunks at most."""
-    middle = CENTRE // 16
-    halves = ((middle - VIEW_CHUNKS, middle - 1), (middle, middle + VIEW_CHUNKS))
-    return [f"{x1 * 16} {z1 * 16} {x2 * 16} {z2 * 16}" for x1, x2 in halves for z1, z2 in halves]
+    file = folder / "config" / "fml.toml"
+    text = file.read_text() if file.is_file() else ""
+    line = f"maxThreads = {LOADING_THREADS}"
+    text, found = re.subn(r"(?m)^\s*maxThreads\s*=.*$", line, text)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    # A new key has to come before the first table.
+    file.write_text(text if found else f"{line}\n{text}")
 
 
 # --- the game ------------------------------------------------------------------------------------
@@ -203,12 +213,24 @@ def open_world(client: packops.Client) -> None:
         time.sleep(1)
 
 
+class GameBusy(CheckFailed):
+    """The game did not tell its state in time."""
+
+
 def wait_for_world(state: Callable[[], dict[str, Any]]) -> None:
     """Until the player is in the world and the loading screen is closed. Names a screen that waits for an answer."""
     started = since = time.monotonic()
     last = None
     while True:
-        now = state()
+        try:
+            now = state()
+        except GameBusy:
+            # A big pack can freeze for longer than headlessmc-mcp waits, while it opens the world.
+            if time.monotonic() - started > OPEN_SECONDS:
+                raise
+            time.sleep(1)
+            since = time.monotonic()
+            continue
         screen = now["screen"]
         if now["inWorld"] and screen is None:
             return
@@ -221,7 +243,16 @@ def wait_for_world(state: Callable[[], dict[str, Any]]) -> None:
 
 
 def read_state(session: Session, game: str) -> dict[str, Any]:
-    return json.loads(session.call("get_state", instance=game))
+    answer = session.call("get_state", instance=game)
+    try:
+        return json.loads(answer)
+    except json.JSONDecodeError as error:
+        # headlessmc-mcp gives up after 10 seconds, and says so in plain text.
+        raise GameBusy(f"The game did not tell its state: {answer.strip()[:500]}") from error
+
+
+def fps_of(samples: list[dict[str, Any]]) -> list[int]:
+    return [state["metrics"]["client.fps"] for state in samples]
 
 
 def require_no_screen(samples: list[dict[str, Any]]) -> None:
@@ -239,7 +270,13 @@ def every_second(seconds: int) -> Iterator[int]:
 
 
 def screenshot(session: Session, game: str) -> Path:
-    answer = session.call("game_command", instance=game, command="screenshot")
+    try:
+        answer = session.call("game_command", instance=game, command="screenshot")
+    except CheckFailed as error:
+        # The bridge of headlessmc-mcp can stop while the game runs. Only the output of the game says why.
+        output = session.call("instance_log", instance=game, lines=2000)
+        reasons = [line for line in output.splitlines() if "HMC-MCP-Bridge" in line]
+        raise CheckFailed("\n".join([str(error), *(reasons or output.splitlines()[-20:])])) from error
     found = re.search(r"Saved screenshot to (.+\.png)", answer)
     check(found is not None, f"The game saved no screenshot: {answer}")
     assert found is not None
@@ -322,6 +359,9 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
             found.append(f"{label} changed from '{before[key]}' to '{after[key]}'.")
     if before["packops"]["sha256"] != after["packops"]["sha256"]:
         found.append("the Packops build changed, so a difference may come from Packops and not the pack.")
+    # A played world is compared by perf.differences. Reports from before the world was kept do not name it.
+    if after.get("world") is None and before.get("scene") != after.get("scene"):
+        found.append("the world is not the same one, so the terrain can differ. Save a new baseline to compare with.")
     if before["options"] != after["options"]:
         found.append("the video options of the profile are not the same in both runs.")
     if is_limited(before["fps"]) or is_limited(after["fps"]):

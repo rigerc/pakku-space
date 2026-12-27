@@ -91,6 +91,10 @@ def find(slug: str, *, removed: bool | None = None) -> Iterator[Leftover]:
             for file in sorted(current.parent.glob(f"*{current.suffix}")):
                 if file != current:
                     yield Leftover(file, "export of another version")
+    for scene in sorted((core.RUN / slug).glob("scene-*")):
+        if (scene / MARKER).is_file():
+            why = "world of the client profile. The next one can differ, so its baseline needs a new run"
+            yield Leftover(scene, why, core.RUN / slug / ".profile.lock")
     for name, lock in REBUILT.items():
         if (core.RUN / slug / name / MARKER).is_file():
             yield Leftover(core.RUN / slug / name, "installed again by every run", core.RUN / slug / lock)

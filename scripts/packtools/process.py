@@ -35,6 +35,13 @@ def is_free(port: int) -> bool:
     return True
 
 
+def cpu_seconds(process: int) -> float:
+    """The CPU time that all threads of a process used so far."""
+    # The name before it is in parentheses, and can have spaces.
+    fields = Path(f"/proc/{process}/stat").read_text().rpartition(")")[2].split()
+    return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+
+
 def kill_all() -> None:
     """Last resort, for anything still running when the command ends."""
     for process in list(_running):
@@ -111,14 +118,14 @@ class Game:
     def text(self) -> str:
         return self.log.read_text(errors="replace")
 
-    def wait_for(self, words: str, timeout: float, what: str, start: int = 0) -> None:
+    def wait_for(self, words: str, timeout: float, what: str, start: int = 0, every: float = 0.25) -> None:
         """Waits until the log contains these words after position start."""
         deadline = time.monotonic() + timeout
         while words not in self.text()[start:]:
             exited = self.process.poll()
             check(exited is None, f"{what}: the game exited with code {exited}.\n{tail(self.log)}")
             check(time.monotonic() < deadline, f"{what}: nothing after {timeout:.0f} s.\n{tail(self.log)}")
-            time.sleep(0.25)
+            time.sleep(every)
 
     def wait_for_exit(self, timeout: float, what: str) -> int:
         try:
@@ -157,11 +164,11 @@ class Server(Game):
         self.wait_for("Done (", 300, "Server start")
         return time.monotonic() - started
 
-    def run(self, command: str, reply: str, timeout: float = 20) -> None:
+    def run(self, command: str, reply: str, timeout: float = 20, every: float = 0.25) -> None:
         """Runs a console command and waits for its reply."""
         start = len(self.text())
         self.send(command)
-        self.wait_for(reply, timeout, f"Command '{command}'", start)
+        self.wait_for(reply, timeout, f"Command '{command}'", start, every)
 
     def stop(self) -> None:
         """Stops with the console command and requires a clean exit."""

@@ -14,8 +14,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from . import packops, quests, worlds
-from .build import export
+from . import packops, quests, spark, worlds
+from .build import export_if_changed
 from .clients import game_in
 from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, say
 from .instance import install_server, locked
@@ -36,8 +36,6 @@ AREA = 128  # blocks; 8 by 8 chunks
 MOBS = ("cow", "sheep", "chicken", "villager", "zombie")
 MOBS_PER_LOAD = 100
 WARM_UP = 20
-NEW_CHUNK_EVERY = 0.2
-CHUNKS_KEPT = 64
 
 # Around the player's place in a played world: 15 by 15 chunks. One `forceload add` takes 256 at most.
 PLAYED_CHUNKS = 7
@@ -55,6 +53,8 @@ GC_OPTION = f"-Xlog:gc,gc+phases:file={GC_LOG}:uptimemillis"
 
 # Results before this format came from spark, and cannot be compared with these.
 FORMAT = 2
+# Until 3, the server also made new chunks in its fixed scene. Now worldgen.py measures that.
+SCENE_FORMAT = 3
 
 
 class Console(Protocol):
@@ -62,17 +62,19 @@ class Console(Protocol):
 
     def send(self, command: str) -> None: ...
 
-    def run(self, command: str, reply: str, timeout: float = 20) -> None:
-        """Waits for the reply."""
+    def run(self, command: str, reply: str, timeout: float = 20, every: float = 0.25) -> None:
+        """Waits for the reply, and looks for it this often."""
+
+    def text(self) -> str:
+        """Its log."""
 
 
 class Load:
-    """The same work in every run: a crowd of mobs, and new terrain at a steady pace."""
+    """The same work in every run: a crowd of mobs. It adds no terrain, which would hold up the ticks."""
 
     def __init__(self, server: Console, factor: int) -> None:
         self.server = server
         self.factor = factor
-        self.chunks = 0
 
     def prepare(self) -> None:
         for rule in ("doDaylightCycle", "doWeatherCycle", "doMobSpawning", "mobGriefing"):
@@ -88,20 +90,6 @@ class Load:
             )
         self.server.run("execute if entity @e[tag=packtools]", "Test passed", 60)
 
-    def run(self, seconds: float) -> None:
-        """Generates new terrain until the time is up.
-
-        One chunk at a time: the server stands still until a forced chunk is ready, so many at once would freeze it.
-        """
-        start = time.monotonic()
-        for step in range(round(seconds / NEW_CHUNK_EVERY)):
-            time.sleep(max(0.0, start + step * NEW_CHUNK_EVERY - time.monotonic()))
-            for _ in range(self.factor):
-                self.server.send(f"forceload add {new_chunk(self.chunks)}")
-                if self.chunks >= CHUNKS_KEPT:
-                    self.server.send(f"forceload remove {new_chunk(self.chunks - CHUNKS_KEPT)}")
-                self.chunks += 1
-
 
 class PlayedLoad:
     """Only what the player left behind in this world: its chunks tick, and nothing is added."""
@@ -116,14 +104,127 @@ class PlayedLoad:
         self.server.send(f"{inside} forceload add {x - distance} {z - distance} {x + distance} {z + distance}")
         self.server.run(f"{inside} forceload query {x} {z}", "is marked for force loading", 300)
 
-    def run(self, seconds: float) -> None:
-        time.sleep(seconds)
+
+class Test(Protocol):
+    """What a server is measured with. The same for a run with spark and one without."""
+
+    format: int
+    plan: str
+    threads: tuple[str, ...]  # for spark
+    spark_is_free: bool  # if it costs nothing until it records, so that a run with spark can measure too
+
+    def results(self, pack: Pack) -> Path: ...
+
+    def settings(self) -> dict[str, Any]:
+        """For the report."""
+
+    def install(self, pack: Pack, folder: Path) -> None:
+        """Before the server starts."""
+
+    def prepare(self, server: Console) -> None: ...
+
+    def warm_up(self, server: Console) -> None: ...
+
+    def measure(self, server: Console, folder: Path) -> dict[str, Any]:
+        """The results, for the report."""
+
+    def record(self, server: Console) -> int | None:
+        """The same kind of work, for spark. Returns how many chunks it made, if that is the work."""
+
+    def finish(self, folder: Path, report: dict[str, Any]) -> None:
+        """Adds to the report what can only be read after the server stopped."""
+
+    def show(self, report: dict[str, Any]) -> None: ...
+
+    def show_spark(self, file: Path, saved: Path, work: int | None) -> dict[str, spark.Profile]:
+        """Shows the time per mod, under the name of each group of threads."""
+
+    def show_comparison(self, before: dict[str, Any], after: dict[str, Any]) -> None: ...
 
 
-def new_chunk(number: int) -> str:
-    """Block coordinates of a chunk in a strip of eight chunks wide, away from the mobs."""
-    column, row = divmod(number, 8)
-    return f"{1024 + column * 16} {row * 16}"
+class TickTest:
+    """The time per tick, in the fixed scene or in a played world."""
+
+    threads: tuple[str, ...] = ()
+    # Runs with idle spark lay between those without it, for a pack of 35 mods and one of 379.
+    spark_is_free = True
+
+    def __init__(self, seconds: int, factor: int, world: Path | None = None) -> None:
+        self.seconds = seconds
+        self.factor = factor
+        self.world = world
+        self.played = worlds.read(world) if world else None
+        self.format = FORMAT if world else SCENE_FORMAT
+        self.plan = f"warming up for {WARM_UP} s, then measuring for {seconds} s"
+
+    def results(self, pack: Pack) -> Path:
+        return results_folder(pack, False, self.world)
+
+    def settings(self) -> dict[str, Any]:
+        return tick_settings(self.seconds, self.factor, self.played)
+
+    def install(self, pack: Pack, folder: Path) -> None:
+        if self.played:
+            worlds.copy(self.played, folder / "world")
+            say(
+                f"[{pack.slug}] measuring around {self.played.x} {self.played.z} in {self.played.dimension}, "
+                "where the player left."
+            )
+
+    def prepare(self, server: Console) -> None:
+        (PlayedLoad(server, self.played) if self.played else Load(server, self.factor)).prepare()
+
+    def warm_up(self, server: Console) -> None:
+        time.sleep(WARM_UP)
+
+    def measure(self, server: Console, folder: Path) -> dict[str, Any]:
+        log_start, memory_log = len(server.text()), MemoryLog(folder)
+        for _ in range(max(1, round(self.seconds / QUERY_EVERY))):
+            time.sleep(QUERY_EVERY)
+            server.run("tick query", "sample:")
+        return {"memory": memory_log.summary(), "ticks": tick_times(server.text()[log_start:])}
+
+    def record(self, server: Console) -> int | None:
+        time.sleep(self.seconds)
+        return None
+
+    def finish(self, folder: Path, report: dict[str, Any]) -> None:
+        """Everything is known already."""
+
+    def show(self, report: dict[str, Any]) -> None:
+        show(report)
+
+    def show_spark(self, file: Path, saved: Path, work: int | None) -> dict[str, spark.Profile]:
+        profile = spark.read(file, spark.SERVER_THREAD)
+        spark.show(saved, profile, client=False)
+        return {"server": profile}
+
+    def show_comparison(self, before: dict[str, Any], after: dict[str, Any]) -> None:
+        show_comparison(before, after)
+
+
+def tick_settings(seconds: int, factor: int, world: worlds.PlayedWorld | None) -> dict[str, Any]:
+    return {"seconds": seconds, "load": factor, "world": world.describe() if world else None}
+
+
+class Phases:
+    """How long each part of a run took. A part ends when the next one starts."""
+
+    def __init__(self) -> None:
+        self._starts: list[tuple[str, float]] = []
+
+    def start(self, name: str) -> None:
+        self._starts.append((name, time.monotonic()))
+
+    def seconds(self) -> dict[str, float]:
+        """Ends the last part."""
+        ends = [start for _, start in self._starts[1:]] + [time.monotonic()]
+        return {name: round(end - start, 1) for (name, start), end in zip(self._starts, ends, strict=True)}
+
+
+def show_phases(phases: dict[str, float]) -> None:
+    parts = ", ".join(f"{name} {seconds:.0f} s" for name, seconds in phases.items())
+    say(f"This run took {sum(phases.values()):.0f} s: {parts}.")
 
 
 def busy_cpus(seconds: float = 2.0) -> float:
@@ -140,55 +241,63 @@ def busy_cpus(seconds: float = 2.0) -> float:
     return round((os.cpu_count() or 1) * (1 - (later_idle - idle) / passed), 1)
 
 
-def results_folder(pack: Pack, client: bool, world: Path | None) -> Path:
-    """Each played world has results and a baseline of its own."""
-    folder = PERF / pack.slug / "client" if client else PERF / pack.slug
+def results_folder(pack: Pack, client: bool, world: Path | None, worldgen: bool = False) -> Path:
+    """Each kind of measurement, and each played world, has results and a baseline of its own."""
+    folder = PERF / pack.slug
+    if client or worldgen:
+        folder /= "client" if client else "worldgen"
     return folder / "worlds" / worlds.folder_name(world) if world else folder
 
 
-def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None) -> None:
+def profile(pack: Pack, test: Test, save_baseline: bool) -> None:
     """Profiles the server, without any extra mod. A slowdown is reported but does not fail the command."""
-    played = worlds.read(world) if world else None
-    export(pack)
-    results = results_folder(pack, False, world)
+    phases = Phases()
+    phases.start("export")
+    export_if_changed(pack)
+    phases.start("install")
+    results = test.results(pack)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder = pack.run_dir("profile")
     with locked(pack.run_dir(".profile.lock")):
         install_server(pack, folder, free_port(), {**WORLD, "level-name": "world"}, fresh=True)
-        if played:
-            worlds.copy(played, folder / "world")
-            say_place(pack, played)
+        test.install(pack, folder)
         jvm = read_options(folder / SERVER_FILE, SERVER_MEMORY)
         write_options(folder / SERVER_FILE, [*jvm, GC_OPTION])
-        report: dict[str, Any] = {**describe(pack, seconds, factor, played), "time": stamp, "jvm": jvm}
+        report: dict[str, Any] = {**describe(pack, test.format, test.settings()), "time": stamp, "jvm": jvm}
         say(f"[{pack.slug}] starting the server...")
+        phases.start("start")
         started = time.monotonic()
         with Server(pack, folder, results / f"{stamp}.log") as server:
             server.wait_until_ready()
             report["start_seconds"] = round(time.monotonic() - started, 1)
-            load = PlayedLoad(server, played) if played else Load(server, factor)
-            load.prepare()
-            say(f"[{pack.slug}] warming up for {WARM_UP} s, then measuring for {seconds} s...")
-            load.run(WARM_UP)
-            log_start, memory_log = len(server.text()), MemoryLog(folder)
-            for _ in range(max(1, round(seconds / QUERY_EVERY))):
-                load.run(QUERY_EVERY)
-                server.run("tick query", "sample:")
-            report["memory"] = memory_log.summary()
-            report["ticks"] = tick_times(server.text()[log_start:])
-            # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
-            stop_failure = None
-            try:
-                server.stop()
-            except CheckFailed as error:
-                stop_failure = error
-    save(pack, results, report, save_baseline, show, show_comparison)
+            phases.start("scene")
+            test.prepare(server)
+            say(f"[{pack.slug}] {test.plan}...")
+            phases.start("warm-up")
+            test.warm_up(server)
+            phases.start("measure")
+            report |= test.measure(server, folder)
+            phases.start("stop")
+            stop_failure = stop(server)
+        test.finish(folder, report)
+    report["phases"] = phases.seconds()
+    save(pack, results, report, save_baseline, test.show, test.show_comparison)
+    show_phases(report["phases"])
     if stop_failure:
         raise stop_failure
 
 
-def say_place(pack: Pack, world: worlds.PlayedWorld) -> None:
-    say(f"[{pack.slug}] measuring around {world.x} {world.z} in {world.dimension}, where the player left.")
+class Stops(Protocol):
+    def stop(self) -> None: ...
+
+
+def stop(server: Stops) -> CheckFailed | None:
+    """A mod that breaks the shutdown must not cost the results, so the caller fails after they are saved."""
+    try:
+        server.stop()
+    except CheckFailed as error:
+        return error
+    return None
 
 
 def tick_times(log: str) -> dict[str, float]:
@@ -252,56 +361,62 @@ def save(
     write_report(file, report)
     write_report(results / "latest.json", report)
     show(report)
-    if baseline and baseline.get("format") != FORMAT:
-        if not save_baseline:
-            say(OLD_BASELINE)
-    elif baseline:
-        show_comparison(baseline, report)
+    if baseline and not (save_baseline and baseline.get("format") != report["format"]):
+        compare_with(baseline, report, show_comparison)
     if save_baseline or not baseline:
         write_report(results / "baseline.json", report)
         say(f"[{pack.slug}] saved as the baseline.")
     say(f"Report: {file.relative_to(ROOT)}")
 
 
+def compare_with(
+    baseline: dict[str, Any], report: dict[str, Any], show_comparison: Callable[[dict[str, Any], dict[str, Any]], None]
+) -> None:
+    if baseline.get("format") == report["format"]:
+        show_comparison(baseline, report)
+    else:
+        say(OLD_BASELINE)
+
+
 OLD_BASELINE = "The baseline is from before this version of the profile, so it cannot be compared. Use --save-baseline."
 
 
-def compared(results: Path, command: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def compared(results: Path, command: str, format: int) -> tuple[dict[str, Any], dict[str, Any]]:
     """The baseline and the latest report."""
     baseline, latest = read_report(results / "baseline.json"), read_report(results / "latest.json")
     if not baseline or not latest:
         raise SetupError(f"There are no results yet. Run: {command}")
-    if baseline.get("format") != FORMAT or latest.get("format") != FORMAT:
+    if baseline.get("format") != format or latest.get("format") != format:
         raise SetupError(OLD_BASELINE)
     if baseline["time"] == latest["time"]:
         raise SetupError(f"The latest run is the baseline. Run {command} again to compare with it.")
     return baseline, latest
 
 
-def describe(pack: Pack, seconds: int, factor: int, world: worlds.PlayedWorld | None) -> dict[str, Any]:
+def describe(pack: Pack, format: int, settings: dict[str, Any]) -> dict[str, Any]:
     """What a run was made with, to compare it with another one."""
     return {
-        "format": FORMAT,
+        "format": format,
         "pack": pack.slug,
         "version": pack.version,
         "minecraft": pack.mc_version,
         "loader": " ".join(pack.loader),
         "mods": sorted(project.name for project in pack.projects),
-        "mod_files": {project.name: _file_name(project) for project in pack.projects},
-        "seconds": seconds,
-        "load": factor,
-        "world": world.describe() if world else None,
+        "mod_files": {project.name: file_name(project) for project in pack.projects},
+        **settings,
         "busy_cpus_before": busy_cpus(),
     }
 
 
-def _file_name(project: Project) -> str:
+def file_name(project: Project) -> str:
     """Stands for the version. The platforms can name the same version differently, so always take the same one."""
     return min(project.files, key=lambda file: file["type"])["file_name"] if project.files else ""
 
 
 def compare(pack: Pack, world: Path | None = None) -> None:
-    show_comparison(*compared(results_folder(pack, False, world), f"just profile {pack.slug}{world_option(world)}"))
+    command = f"just profile {pack.slug}{world_option(world)}"
+    format = FORMAT if world else SCENE_FORMAT
+    show_comparison(*compared(results_folder(pack, False, world), command, format))
 
 
 def world_option(world: Path | None) -> str:
@@ -378,11 +493,13 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
     """Reasons why these two runs may differ for another cause than the pack."""
     found = []
     for key, label in (("loader", "the loader"), ("load", "the load"), ("seconds", "the duration")):
-        if before[key] != after[key]:
+        if before.get(key) != after.get(key):
             found.append(f"{label} is not the same in both runs.")
     # Reports from before --world do not have it.
     if before.get("world") != after.get("world"):
         found.append("the world was played or replaced since the baseline, so it may hold more or less than before.")
+    if after.get("spark"):
+        found.append("spark was installed in the latest run. It did not record yet, but may cost a little time.")
     if before["jvm"] != after["jvm"]:
         found.append(f"the Java options changed from '{shlex.join(before['jvm'])}' to '{shlex.join(after['jvm'])}'.")
     cpus = os.cpu_count() or 1

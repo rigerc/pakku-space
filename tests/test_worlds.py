@@ -97,7 +97,7 @@ def test_refuses_a_world_that_a_game_has_open(tmp_path: Path) -> None:
     worlds.copy(world, tmp_path / "copy")
 
 
-def test_a_played_world_gets_no_mobs_or_new_terrain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_played_world_gets_no_mobs_or_new_terrain(tmp_path: Path) -> None:
     class FakeServer:
         def __init__(self) -> None:
             self.sent: list[str] = []
@@ -108,11 +108,8 @@ def test_a_played_world_gets_no_mobs_or_new_terrain(tmp_path: Path, monkeypatch:
         def run(self, command: str, reply: str, timeout: float) -> None:
             self.sent.append(command)
 
-    monkeypatch.setattr("packtools.perf.time.sleep", lambda seconds: None)
     server = FakeServer()
-    load = perf.PlayedLoad(server, worlds.PlayedWorld(tmp_path, 1, "mod:moon", 100, -20))  # type: ignore[arg-type]
-    load.prepare()
-    load.run(60)
+    perf.PlayedLoad(server, worlds.PlayedWorld(tmp_path, 1, "mod:moon", 100, -20)).prepare()  # type: ignore[arg-type]
     assert server.sent == [
         "execute in mod:moon run forceload add -12 -132 212 92",
         "execute in mod:moon run forceload query 100 -20",
@@ -126,7 +123,7 @@ def test_a_played_world_gets_no_mobs_or_new_terrain(tmp_path: Path, monkeypatch:
 def test_results_of_worlds_and_sides_never_mix(make_pack: Callable[..., Pack]) -> None:
     pack = make_pack()
     folders = [perf.results_folder(pack, side, world) for side in (False, True) for world in (None, Path("/a/b c"))]
-    assert len(set(folders)) == 4
+    assert len({*folders, perf.results_folder(pack, False, None, worldgen=True)}) == 5
     assert folders[3].parts[-4:] == ("demo", "client", "worlds", "b-c")
 
 

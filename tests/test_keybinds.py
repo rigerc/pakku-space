@@ -119,7 +119,7 @@ def prepared(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     exports: list[str] = []
     monkeypatch.setattr(prepare, "require_login", lambda: None)
     monkeypatch.setattr(prepare, "place_control_mod", lambda pack: None)
-    monkeypatch.setattr(prepare, "export", lambda pack: exports.append(pack.slug))
+    monkeypatch.setattr(prepare, "export_if_changed", lambda pack: exports.append(pack.slug))
     monkeypatch.setattr(prepare, "register", lambda *arguments: None)
     monkeypatch.setattr(prepare, "install_client", lambda pack, folder, **rest: folder.mkdir(exist_ok=True))
     monkeypatch.setattr(prepare, "is_free", lambda port: True)

@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from . import keybinds, packops, perf, spark
-from .build import export
+from .build import export_if_changed
 from .clients import require_unused
 from .core import CACHE, Pack, SetupError, check, pinned_file_name, pinned_mod, place, say
 from .instance import install_client, locked, prepare, remove_broken_version
@@ -37,7 +37,7 @@ def client(pack: Pack, with_packops: bool, with_spark: bool, fresh_keys: bool = 
     place_control_mod(pack)
     with locked(pack.run_dir(".mcp-client.lock")):
         require_unused(folder)
-        export(pack)
+        export_if_changed(pack)
         install_client(pack, folder, fresh=False, mods=mods)
         write_client_options(folder)
         if fresh_keys:
@@ -64,7 +64,7 @@ def server(pack: Pack, questpack: str | None, fresh_quests: bool, with_spark: bo
     port, mcp_port = free_port(), packops.inspect_port()
     with locked(pack.run_dir(".inspect.lock")):
         require_unused(folder)
-        export(pack)
+        export_if_changed(pack)
         # Registering runs the NeoForge installer in the folder, so the pack's files have to come after it.
         prepare(folder, fresh=False)
         register(pack, "server", name, folder)

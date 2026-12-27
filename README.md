@@ -66,10 +66,11 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just prism-launch <slug>` | Play it in Prism, as last synced |
 | `just pregen <slug>` | Make a world and generate it in advance, with real chunks and distant terrain. See [Worlds generated in advance](#worlds-generated-in-advance) |
 | `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
-| `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window |
+| `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window. `--new-scene` builds its world again |
 | `just profile <slug> --world <folder>` | Measure a copy of a world you played, around the place where you left it. Also with `--client` |
-| `just profile <slug> --spark` | Show which mods cost the server the most time, in a run of its own. With `--client`, which cost the most time per frame. Also with `--world` |
-| `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's, `--world <folder>` for a played world's |
+| `just profile <slug> --worldgen` | Measure how fast the server makes new terrain, in chunks per second and CPU time per chunk |
+| `just profile <slug> --spark` | The same measurement, and then which mods cost the server the most time. With `--client`, the most time per frame. Also with `--world`. With `--worldgen`, only the time per new chunk |
+| `just profile-compare <slug>` | Show what changed since the baseline. `--client` for the client's, `--worldgen` for new terrain, `--world <folder>` for a played world's |
 | `just spark-report <slug> [file]` | Show the time per mod from a `.sparkprofile` that spark saved. `--client` for the client's render thread |
 | `just prepare <slug>` | Install the pack for an agent to launch and control. `--packops` adds Packops, `--spark` adds spark. `--fresh-keys` starts with the pack's own keys instead of those of the last session |
 | `just prepare <slug> --server` | The same for its server, to question with `bin/packops <slug>` or to edit quests on. `--questpack ID` picks a Boundless questpack; `--fresh-quests` drops earlier quest edits |
@@ -88,13 +89,15 @@ The client starts with the pack's default options, if it has the Default Options
 
 Only one client runs at a time: `just test`, `just client`, `just prism-launch`, `bin/hmc launch` and the launches of agents are refused while any Minecraft client is open, also one from another launcher.
 
+`just test`, `client`, `profile`, `prepare` and `pregen` skip the export if nothing changed since the last one. `just check` and `just export` always make it.
+
 These commands, except those for Prism, accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
 
-The client profile builds the same world with the same mobs each time, and stands still in it with V-Sync and the FPS limit off. Keep its window visible and leave the computer alone while it runs. The window's size changes the FPS, so runs in different sizes are not compared. A screenshot next to the report shows what was measured.
+The client profile stands still in the same world with the same mobs each time, with V-Sync and the FPS limit off. The first run builds that world and keeps it in `.run/<slug>/scene-1/`, also when the pack changes, because a new world from the same seed can have other biomes. After adding mods that change the terrain, build a new one with `--new-scene` and save a new baseline. Keep its window visible and leave the computer alone while it runs. The window's size changes the FPS, so runs in different sizes are not compared. A screenshot next to the report shows what was measured.
 
 Without `--world`, the terrain is Minecraft's normal one, always from the same seed. With it, nothing is added: the server only keeps the 15 by 15 chunks around your place running, and the client stands where you left. Close the world first; the original is never changed. Without a player on it, the server grows no crops and spawns no mobs. Each world has its own baseline, and the comparison warns if you played it since.
 
-`just profile` adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. For the times per mod, add `--spark`. That run does add spark, which costs time itself, so it has no baseline, and the FPS it shows is lower than without spark. For a situation that only a player can cause, let an agent record a profile, see below.
+`just profile` adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. The last lines of the output say how long each part of the run took. Older reports were made with spark and cannot be compared, so save a new baseline. For the times per mod, add `--spark`. That run adds spark, which first does nothing while the numbers are measured, and then records the same work. It is compared with your baseline, but never becomes one. With `--worldgen`, spark slows the work down even before it records, so that run only shows the times per mod. For a situation that only a player can cause, let an agent record a profile, see below.
 
 Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
 
@@ -142,7 +145,7 @@ The server of `just prepare --server`, or the client of `just prepare --packops`
 
 Test servers, logs and reports are kept in `.run/`, `.cache/` and `.perf/`, which Git ignores. A test that passes deletes its server and client again, and keeps the logs. After a failure they stay, to look into.
 
-`just clean` finds the rest: Pakku's copies of the exports, exports of older versions, the folders of tests and profiles, and the downloads of packs that are no longer in Git. It never touches your worlds, quest edits, keys, measurements, login or shared downloads. It names what only you can judge, such as `.pakku/shelf`, where `just check` puts files that are not in the lock file.
+`just clean` finds the rest: Pakku's copies of the exports, exports of older versions, the folders of tests and profiles, the world of the client profile, and the downloads of packs that are no longer in Git. It never touches your worlds, quest edits, keys, measurements, login or shared downloads. It names what only you can judge, such as `.pakku/shelf`, where `just check` puts files that are not in the lock file.
 
 Git worktrees share the CurseForge key, the login, the downloads and the installed games of the main checkout. Their packs and test folders are their own, and go when you remove the worktree.
 

@@ -243,7 +243,7 @@ def test_moves_the_finished_world_and_removes_the_server(
         return [area]
 
     monkeypatch.setattr(pregen, "SPARE_BYTES", 0)
-    monkeypatch.setattr(pregen.build, "export", lambda pack: None)
+    monkeypatch.setattr(pregen.build, "export_if_changed", lambda pack: None)
     monkeypatch.setattr(pregen, "install_server", install)
     monkeypatch.setattr(pregen, "generate", generate)
     # A world that fails the check stays where the next run continues it.

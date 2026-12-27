@@ -89,7 +89,7 @@ def installed(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[list[str]
 
     monkeypatch.setattr(prepare, "require_login", lambda: None)
     monkeypatch.setattr(prepare, "place_control_mod", lambda pack: None)
-    monkeypatch.setattr(prepare, "export", lambda pack: None)
+    monkeypatch.setattr(prepare, "export_if_changed", lambda pack: None)
     monkeypatch.setattr(prepare, "register", lambda *arguments: None)
     monkeypatch.setattr(prepare, "install_client", install)
     monkeypatch.setattr(perf, "install_inspect_server", install_inspect)

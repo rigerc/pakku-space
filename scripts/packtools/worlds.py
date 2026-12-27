@@ -8,8 +8,8 @@ import re
 import shutil
 import struct
 import zlib
-from collections import defaultdict
-from collections.abc import Iterable
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -26,6 +26,8 @@ ARRAY_ITEMS = {7: 1, 11: 4, 12: 8}
 
 # The tag in a chunk that says how far it is generated.
 STATUS = b"\x08\x00\x06Status"
+# A list of names. Only biomes have one: a palette of blocks is a list of compounds.
+BIOMES = b"\x09\x00\x07palette\x08"
 SECTOR = 4096
 
 
@@ -79,7 +81,11 @@ def copy(world: PlayedWorld, target: Path) -> None:
     free = shutil.disk_usage(target.parent).free
     if size + SPARE_BYTES > free:
         raise SetupError(f"The copy of {world.folder} takes {size >> 20} MB, but only {free >> 20} MB is free.")
-    shutil.copytree(world.folder, target, ignore=shutil.ignore_patterns(LOCK))
+    copy_files(world.folder, target)
+
+
+def copy_files(world: Path, target: Path) -> None:
+    shutil.copytree(world, target, ignore=shutil.ignore_patterns(LOCK))
 
 
 def require_closed(folder: Path) -> None:
@@ -99,19 +105,30 @@ def require_closed(folder: Path) -> None:
 
 def unfinished(regions: Path, chunks: Iterable[tuple[int, int]]) -> list[tuple[int, int]]:
     """Those of these chunks that are missing, or that Minecraft has not generated to the end."""
+    return [chunk for chunk, data in _read_chunks(regions, chunks) if _status(data) != "minecraft:full"]
+
+
+def biomes(regions: Path, chunks: Iterable[tuple[int, int]]) -> dict[str, int]:
+    """The biomes in these chunks, each with the number of chunks that have it."""
+    found: Counter[str] = Counter()
+    for _, data in _read_chunks(regions, chunks):
+        found.update(_biomes(data or b""))
+    return dict(sorted(found.items()))
+
+
+def _read_chunks(regions: Path, chunks: Iterable[tuple[int, int]]) -> Iterator[tuple[tuple[int, int], bytes | None]]:
     by_file = defaultdict(list)
     for x, z in chunks:
         by_file[x >> 5, z >> 5].append((x, z))
-    found = []
     for (x, z), wanted in by_file.items():
         file = regions / f"r.{x}.{z}.mca"
-        data = file.read_bytes() if file.is_file() else b""
-        found += [chunk for chunk in wanted if _status(file, data, *chunk) != "minecraft:full"]
-    return found
+        region = file.read_bytes() if file.is_file() else b""
+        for chunk in wanted:
+            yield chunk, _chunk(file, region, *chunk)
 
 
-def _status(file: Path, region: bytes, x: int, z: int) -> str | None:
-    """How far a chunk is generated, or None if it is not there or cannot be read."""
+def _chunk(file: Path, region: bytes, x: int, z: int) -> bytes | None:
+    """The tags of a chunk, or None if it is not there or cannot be read."""
     try:
         (entry,) = struct.unpack_from(">I", region, 4 * ((x & 31) + (z & 31) * 32))
         if entry == 0:
@@ -124,19 +141,42 @@ def _status(file: Path, region: bytes, x: int, z: int) -> str | None:
             data = file.with_name(f"c.{x}.{z}.mcc").read_bytes()
         match kind & 127:
             case 1:
-                data = gzip.decompress(data)
+                return gzip.decompress(data)
             case 2:
-                data = zlib.decompress(data)
+                return zlib.decompress(data)
             case 3:
-                pass
+                return data
             case _:
                 return None
+    except (OSError, EOFError, ValueError, struct.error, zlib.error):
+        return None
+
+
+def _status(data: bytes | None) -> str | None:
+    """How far a chunk is generated."""
+    if data is None:
+        return None
+    try:
         # Reading only this tag is 20 times faster. Mods can use the same name deeper in the chunk.
         if data.count(STATUS) == 1:
             return _text(data, data.index(STATUS) + len(STATUS))[0]
         return _value(data, 3 + int.from_bytes(data[1:3]), 10, 0)[0].get("Status")
-    except (OSError, EOFError, ValueError, IndexError, KeyError, struct.error, zlib.error):
+    except (ValueError, IndexError, KeyError, struct.error):
         return None
+
+
+def _biomes(data: bytes) -> set[str]:
+    names = set()
+    at = data.find(BIOMES)
+    while at >= 0:
+        at += len(BIOMES)
+        (count,) = struct.unpack_from(">i", data, at)
+        at += 4
+        for _ in range(count):
+            name, at = _text(data, at)
+            names.add(name)
+        at = data.find(BIOMES, at)
+    return names
 
 
 # --- NBT, the format of Minecraft's saves ---------------------------------------------------------
