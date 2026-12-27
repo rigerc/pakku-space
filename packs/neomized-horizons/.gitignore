@@ -1,0 +1,12 @@
+# Downloaded by Pakku from pakku-lock.json
+/mods/
+/resourcepacks/
+/shaderpacks/
+/datapacks/
+/saves/
+
+# Exports, and Pakku's own working folders
+/build/
+/.pakku/parent/
+/.pakku/remote/
+/.pakku/shelf/
