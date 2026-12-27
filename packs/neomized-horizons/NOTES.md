@@ -20,4 +20,5 @@ Imported from `Neomized-Horizons-ver-1.0.0.zip`, [Neomized Horizons](https://www
 
 ## Tests
 
-- 2026-12-26: `just check` and `just test --only server` passed. The client is not tested yet.
+- 2026-12-26: `just check` and `just test --only server` passed.
+- 2026-12-27: `just check` and `just test` passed, server and client.
