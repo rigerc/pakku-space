@@ -12820,6 +12820,74 @@
             ]
         },
         {
+            "pakku_id": "ZEdw55j3tFPGpAvw",
+            "pakku_links": [
+                "ADqXNuh4fSg1gBcN"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "improved-inventory-tabs",
+                "modrinth": "improved-inventory-tabs"
+            },
+            "name": {
+                "curseforge": "Improved Inventory Tabs",
+                "modrinth": "Improved Inventory Tabs"
+            },
+            "id": {
+                "curseforge": "1675769",
+                "modrinth": "BImI8AB5"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "improved-inventory-tabs-neoforge-1.21.1-1.5.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8888/347/improved-inventory-tabs-neoforge-1.21.1-1.5.0.jar",
+                    "id": "8888347",
+                    "parent_id": "1675769",
+                    "hashes": {
+                        "sha1": "46b879820131a81e2cdece689431f8bd5d6e2e0b",
+                        "md5": "c46e83c053b3a60b14d94a2fc71eb7e6"
+                    },
+                    "required_dependencies": [
+                        "348521"
+                    ],
+                    "size": 84340,
+                    "date_published": "2026-09-15T18:24:26.270Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "improved-inventory-tabs-neoforge-1.21.1-1.4.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/BImI8AB5/versions/W6fT8fIn/improved-inventory-tabs-neoforge-1.21.1-1.4.1.jar",
+                    "id": "W6fT8fIn",
+                    "parent_id": "BImI8AB5",
+                    "hashes": {
+                        "sha512": "e6bf51c1ab65a8bd2304ce256ed926045094cc81341d7961d55799c79bbfc867e8a41650e8f55edb204179ce44aaa654896832a306c0ccc77a5be61f45f3619b",
+                        "sha1": "b64b4120a3cd5cc0c1ddd0c28bceafceac6c4da4"
+                    },
+                    "required_dependencies": [
+                        "9s6osm5g"
+                    ],
+                    "size": 83364,
+                    "date_published": "2026-09-07T03:57:15.996966Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "on5UmVqG5Lrm2NZx",
             "pakku_links": [
                 "wIAt3lao67XbVhhn"
@@ -14892,6 +14960,67 @@
                     "required_dependencies": [],
                     "size": 1314767,
                     "date_published": "2026-01-20T10:47:47.177Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "jhUFOFPiv9JGugvW",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "malisisdoorsreborn",
+                "modrinth": "malisisdoorsreborn"
+            },
+            "name": {
+                "curseforge": "MalisisDoors Reborn",
+                "modrinth": "MalisisDoorsReborn"
+            },
+            "id": {
+                "curseforge": "1541149",
+                "modrinth": "YCMUEMNi"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "malisisdoorsreborn-neoforge-1.21.1-1.0.5.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8287/51/malisisdoorsreborn-neoforge-1.21.1-1.0.5.jar",
+                    "id": "8287051",
+                    "parent_id": "1541149",
+                    "hashes": {
+                        "sha1": "c6450f47af8c80a04e4c9580f010d16f7f5d2436",
+                        "md5": "4b8fde70cf5e15ab2b68ffeaa956bfb0"
+                    },
+                    "required_dependencies": [],
+                    "size": 2579064,
+                    "date_published": "2026-06-20T14:32:21.897Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "malisisdoorsreborn-neoforge-1.21.1-1.0.5.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/YCMUEMNi/versions/WaB0P2ck/malisisdoorsreborn-neoforge-1.21.1-1.0.5.jar",
+                    "id": "WaB0P2ck",
+                    "parent_id": "YCMUEMNi",
+                    "hashes": {
+                        "sha512": "5cf47ebde3c85d91e4fde6fa39c5d04acc18fa3143999425e8287dbe6d3eba1f18db63f70b74f030085d835a81ed6567451c484d163f2db03768230d74b31414",
+                        "sha1": "c6450f47af8c80a04e4c9580f010d16f7f5d2436"
+                    },
+                    "required_dependencies": [],
+                    "size": 2579064,
+                    "date_published": "2026-06-21T06:44:15.300219Z"
                 }
             ]
         },
@@ -18522,6 +18651,67 @@
                     ],
                     "size": 1031957,
                     "date_published": "2026-07-31T19:30:03.200Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "71l6YhbBlV2FKsiC",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "rustling-leaves",
+                "modrinth": "rustling-leaves"
+            },
+            "name": {
+                "curseforge": "Rustling Leaves",
+                "modrinth": "Rustling Leaves"
+            },
+            "id": {
+                "curseforge": "1729578",
+                "modrinth": "Iawrz1d2"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "rustling_leaves-neoforge-1.21.1-2.9.4.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10590/765/rustling_leaves-neoforge-1.21.1-2.9.4.jar",
+                    "id": "10590765",
+                    "parent_id": "1729578",
+                    "hashes": {
+                        "sha1": "3a5a59c700d5864fe3757739bfa70f62b4436da8",
+                        "md5": "71e46c0245f7aa15a2993d9af8f0f454"
+                    },
+                    "required_dependencies": [],
+                    "size": 714454,
+                    "date_published": "2026-12-25T01:25:18.437Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "rustling_leaves-neoforge-1.21.1-2.9.4.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/Iawrz1d2/versions/9GvkDTPi/rustling_leaves-neoforge-1.21.1-2.9.4.jar",
+                    "id": "9GvkDTPi",
+                    "parent_id": "Iawrz1d2",
+                    "hashes": {
+                        "sha512": "6be0806cf6b96088d20cfbfe6698e20ce2b0ae218033869c1482bf3dee5562314fae39e5f3944e757c751fdf0e51891a3113a9c0ab123dac43e6a1cc34299051",
+                        "sha1": "3a5a59c700d5864fe3757739bfa70f62b4436da8"
+                    },
+                    "required_dependencies": [],
+                    "size": 714454,
+                    "date_published": "2026-12-25T01:25:21.732360Z"
                 }
             ]
         },
