@@ -64,7 +64,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
 | `just prism <slug>` | Check the pack and update its instance in Prism Launcher, or make it. `--dry-run` only lists the changes |
 | `just prism-launch <slug>` | Play it in Prism, as last synced |
-| `just pregen <slug>` | Make a world and generate it in advance, with real chunks and distant terrain. See [Worlds generated in advance](#worlds-generated-in-advance) |
+| `just pregen <slug>` | Make a world, generate it in advance, with real chunks and distant terrain, and zip it. See [Worlds generated in advance](#worlds-generated-in-advance) |
+| `just zip-world <slug> [name]` | Zip a world that `just pregen` made |
 | `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window. `--new-scene` builds its world again |
 | `just profile <slug> --world <folder>` | Measure a copy of a world you played, around the place where you left it. Also with `--client` |
@@ -105,6 +106,8 @@ Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` i
 
 `just pregen my-pack` makes a new world and lets Distant Horizons generate the area around its spawn point, on a server of its own. The pack needs Distant Horizons. The finished world is in `worlds/my-pack/<name>/`, which Git ignores: copy that folder into `saves/` of the game, or use it as the `world/` of a server. Its `pregen.json` records the settings, the area and the mods. Play it with the same version of Distant Horizons.
 
+The same world is also in `worlds/my-pack/<name>.zip`, to share it or to keep it: unzip that file in `saves/`. `just zip-world my-pack <name>` makes the file for a world that has none. It refuses while a game has the world open, and never replaces a file.
+
 | Option | Default | |
 |---|---|---|
 | `--name` | `pregen` | The folder of the world |
@@ -114,6 +117,7 @@ Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` i
 | `--no-structures` | With them | No villages, mineshafts and so on |
 | `--radius` | 128 | In chunks, 32 or more. The area is a square |
 | `--dimension` | `minecraft:overworld` | Can be repeated, for example with `minecraft:the_nether` |
+| `--no-zip` | With it | Only the folder. This takes about half the disk space |
 
 ```bash
 just pregen my-pack --name peaks --radius 64 --seed 42 --world-type amplified --biome snowy_slopes --no-structures
@@ -125,7 +129,7 @@ Agents have a command for it: `/pregen my-pack 128`.
 
 To continue after Ctrl-C or a failure, run the same command again. A world keeps the settings that it was started with. The unfinished world is in `.run/my-pack/pregen/<name>/`, and `just clean` does not delete it. The command stops by itself when less than 3 GB of disk space is left.
 
-A radius of 128 took 25 minutes and 1 GB with `lunarshore`. A radius of 256 takes about four times as much. Other packs differ. Do it after the last change to the mods that make terrain: later changes leave visible borders.
+A radius of 128 took 25 minutes and 1 GB with `lunarshore`, and the zip file is nearly as large again. A radius of 256 takes about four times as much. Other packs differ. Do it after the last change to the mods that make terrain: later changes leave visible borders.
 
 The world is only called complete when every chunk is finished and has distant terrain. Distant Horizons reports success too early, and with the settings of most packs it saves no chunks. The command changes those settings on its own server only, and turns off Turbo for Distant Horizons there, which would also keep chunks from being saved.
 

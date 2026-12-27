@@ -1,4 +1,4 @@
-"""just pregen: makes a world on a server of its own, and lets Distant Horizons generate it in advance."""
+"""just pregen: makes a world on a server of its own, lets Distant Horizons generate it in advance, and zips it."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import secrets
 import shutil
 import sqlite3
 import time
+import zipfile
 from collections.abc import Iterator, Sequence
 from contextlib import closing
 from dataclasses import asdict, dataclass, fields, replace
@@ -122,22 +123,26 @@ def game_id(text: str) -> str:
     return text if ":" in text else f"minecraft:{text}"
 
 
-def pregen(pack: Pack, name: str, settings: Settings, radius: int, dimensions: Sequence[str]) -> None:
+def pregen(
+    pack: Pack, name: str, settings: Settings, radius: int, dimensions: Sequence[str], *, zipped: bool = True
+) -> None:
     """Makes the world, or continues one that was interrupted, and moves it to worlds/ once it is complete."""
     dimensions = list(dict.fromkeys(dimensions))
     require_valid(pack, name, settings, radius, dimensions)
     target, folder = core.WORLDS / pack.slug / name, pack.run_dir("pregen", name)
     with locked(pack.run_dir(".pregen.lock")):
-        if target.exists():
-            raise SetupError(f"{shown(target)} exists already. Choose another name with --name, or move it away.")
+        for path in (target, *([archive(pack, name)] if zipped else [])):
+            if path.exists():
+                raise SetupError(f"{shown(path)} exists already. Choose another name with --name, or move it away.")
         settings, begun = chosen(folder, settings), is_begun(folder)
-        needed = math.ceil(radius / 2) ** 2 * SECTION**2 * len(dimensions) * BYTES_PER_CHUNK
+        needed = math.ceil(radius / 2) ** 2 * SECTION**2 * len(dimensions) * BYTES_PER_CHUNK * (2 if zipped else 1)
         folder.parent.mkdir(parents=True, exist_ok=True)
         free = shutil.disk_usage(folder.parent).free
         if free < needed + SPARE_BYTES:
             raise SetupError(
                 f"This may take {needed / 1e9:.1f} GB and leaves {SPARE_BYTES / 1e9:.1f} GB spare, "
                 f"but only {free / 1e9:.1f} GB is free. Choose a smaller --radius, or free some space."
+                + (" Without the zip file it takes half: --no-zip." if zipped else "")
             )
         build.export_if_changed(pack)
         install_server(pack, folder, free_port(), server_settings(settings), fresh=not begun)
@@ -164,11 +169,52 @@ def pregen(pack: Pack, name: str, settings: Settings, radius: int, dimensions: S
         discard(folder)
     say(f"[{pack.slug}] the world is complete: {shown(target)}")
     say("  To play it, copy the folder into saves/ of the game, or use it as the world/ of a server.")
+    if zipped:
+        zip_world(pack, name)
+
+
+def archive(pack: Pack, name: str) -> Path:
+    return core.WORLDS / pack.slug / f"{name}.zip"
+
+
+def zip_world(pack: Pack, name: str) -> None:
+    """Packs a finished world into a file next to it, with the world's folder in it, as saves/ needs it."""
+    require_name(name)
+    world, target = core.WORLDS / pack.slug / name, archive(pack, name)
+    with locked(pack.run_dir(".pregen.lock")):
+        if not (world / "level.dat").is_file():
+            raise SetupError(f"There is no world at {shown(world)}.")
+        if target.exists():
+            raise SetupError(f"{shown(target)} exists already. Move it away to make a new one.")
+        worlds.require_closed(world)
+        files = [path for path in sorted(world.rglob("*")) if path != world / worlds.LOCK]
+        size, free = sum(path.stat().st_size for path in files), shutil.disk_usage(world).free
+        if free < size + SPARE_BYTES:
+            raise SetupError(
+                f"The zip file may take {size / 1e9:.1f} GB and leaves {SPARE_BYTES / 1e9:.1f} GB spare, "
+                f"but only {free / 1e9:.1f} GB is free. Free some space, then run: just zip-world {pack.slug} {name}"
+            )
+        say(f"Zipping {shown(world)} ({size / 1e9:.1f} GB)...")
+        # An interrupted run must not leave something that looks like a complete file.
+        part = target.with_suffix(".zip.part")
+        try:
+            # Most of a world is compressed already: a higher level takes longer and saves nothing.
+            with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as content:
+                for path in files:
+                    content.write(path, path.relative_to(world.parent))
+            part.rename(target)
+        finally:
+            part.unlink(missing_ok=True)
+    say(f"[{pack.slug}] zipped: {shown(target)} ({target.stat().st_size / 1e9:.1f} GB). Unzip it in saves/ to play it.")
+
+
+def require_name(name: str) -> None:
+    if not re.fullmatch(r"[A-Za-z0-9_][\w-]*", name, re.ASCII):
+        raise SetupError(f"'{name}' is not a valid name: use letters, digits, dashes and underscores.")
 
 
 def require_valid(pack: Pack, name: str, settings: Settings, radius: int, dimensions: Sequence[str]) -> None:
-    if not re.fullmatch(r"[A-Za-z0-9_][\w-]*", name, re.ASCII):
-        raise SetupError(f"'{name}' is not a valid name: use letters, digits, dashes and underscores.")
+    require_name(name)
     # It ends up in server.properties, where a backslash starts an escape.
     if settings.seed is not None and not re.fullmatch(r"[!-\[\]-~]([ -\[\]-~]*[!-\[\]-~])?", settings.seed):
         raise SetupError("--seed takes a number or plain text, without a backslash.")

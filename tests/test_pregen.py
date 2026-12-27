@@ -5,6 +5,7 @@ import json
 import shutil
 import sqlite3
 import struct
+import zipfile
 import zlib
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -215,11 +216,14 @@ def test_an_unknown_biome_fails_at_once(
 def test_reads_the_settings_from_the_command(make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch) -> None:
     make_pack()
     seen: list[Any] = []
-    monkeypatch.setattr(pregen, "pregen", lambda pack, *rest: seen.append(rest))
+    monkeypatch.setattr(pregen, "pregen", lambda pack, *rest, zipped: seen.append((*rest, zipped)))
     cli.main(["pregen", "demo"])
-    cli.main(["pregen", "demo", "--seed=-5", "--world-type", "amplified", "--biome", "a:b", "--no-structures"])
-    assert seen[0] == ("pregen", pregen.Settings(), 128, [pregen.OVERWORLD])
+    cli.main(
+        ["pregen", "demo", "--seed=-5", "--world-type", "amplified", "--biome", "a:b", "--no-structures", "--no-zip"]
+    )
+    assert seen[0] == ("pregen", pregen.Settings(), 128, [pregen.OVERWORLD], True)
     assert seen[1][1] == pregen.Settings("-5", "minecraft:amplified", "a:b", False)
+    assert seen[1][-1] is False
 
 
 def horizons(**changes: Any) -> dict[str, Any]:
@@ -354,8 +358,55 @@ def test_moves_the_finished_world_and_removes_the_server(
     record = json.loads((target / pregen.RECORD).read_text())
     assert (record["seed"], record["areas"][0]["x"]) == ("5", 40)
     assert not folder.exists()
+    assert pregen.archive(pack, "a").is_file()
     with pytest.raises(SetupError, match="exists already"):
         pregen.pregen(pack, "a", pregen.Settings(), 32, [pregen.OVERWORLD])
+    # Found out before the hours of generating, not after them.
+    shutil.rmtree(target)
+    with pytest.raises(SetupError, match=r"a\.zip exists already"):
+        pregen.pregen(pack, "a", pregen.Settings(), 32, [pregen.OVERWORLD])
+    pregen.archive(pack, "a").unlink()
+    pregen.pregen(pack, "a", pregen.Settings("5"), 32, [pregen.OVERWORLD], zipped=False)
+    assert target.is_dir() and not pregen.archive(pack, "a").exists()
+
+
+def test_zips_a_world_as_saves_needs_it(
+    make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    pack, world = make_pack(), core.WORLDS / "demo" / "a"
+    monkeypatch.setattr(pregen, "SPARE_BYTES", 0)
+    with pytest.raises(SetupError, match="no world"):
+        pregen.zip_world(pack, "a")
+    with pytest.raises(SetupError, match="not a valid name"):
+        pregen.zip_world(pack, "../a")
+    make_world(world)
+    (world / "session.lock").touch()
+    (world / "DIM1").mkdir()
+
+    def broken(*arguments: Any) -> None:
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch, pytest.raises(OSError, match="disk full"):
+        patch.setattr(zipfile.ZipFile, "write", broken)
+        pregen.zip_world(pack, "a")
+    assert [path.name for path in world.parent.iterdir()] == ["a"]
+
+    cli.main(["zip-world", "demo", "a"])
+    with zipfile.ZipFile(pregen.archive(pack, "a")) as content:
+        content.extractall(tmp_path / "saves")
+    copied = tmp_path / "saves" / "a"
+    assert (copied / "level.dat").read_bytes() == (world / "level.dat").read_bytes()
+    assert (copied / "DIM1").is_dir() and not (copied / "session.lock").exists()
+    with pytest.raises(SetupError, match="exists already"):
+        pregen.zip_world(pack, "a")
+
+
+def test_no_zip_without_room_for_it(make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch) -> None:
+    pack = make_pack()
+    make_world(core.WORLDS / "demo" / "a")
+    monkeypatch.setattr(pregen, "SPARE_BYTES", 2**62)
+    with pytest.raises(SetupError, match="just zip-world demo a"):
+        pregen.zip_world(pack, "a")
 
 
 def test_a_wrong_world_does_not_stay(make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch) -> None:
