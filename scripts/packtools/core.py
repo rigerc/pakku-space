@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -38,6 +39,8 @@ PINNED_MODS = ROOT / "testing" / "mods.json"
 
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 USER_AGENT = "modpack-workspace"
+# Set for bin/pakku by these scripts: run Pakku itself, without the lock and the report of pakku.py.
+DIRECT = "PACKTOOLS_DIRECT"
 
 # Pakku's key in pakku.json "paths" and its default folder, for each project type.
 TYPE_PATHS = {
@@ -186,6 +189,11 @@ class Pack:
     def config(self) -> dict[str, Any]:
         return json.loads((self.dir / "pakku.json").read_text())
 
+    def reload(self) -> None:
+        """Reads the files again: the command that this one waited for may have changed them."""
+        for name in ("lock", "config", "projects"):
+            self.__dict__.pop(name, None)
+
     def write_config(self, config: dict[str, Any]) -> None:
         (self.dir / "pakku.json").write_text(json.dumps(config, indent=4, ensure_ascii=False) + "\n")
 
@@ -242,6 +250,7 @@ class Pack:
         """Runs Pakku. It exits with 0 after some failures, so callers also check the result."""
         result = subprocess.run(
             [str(ROOT / "bin" / "pakku"), self.slug, *arguments],
+            env={**os.environ, DIRECT: "1"},
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

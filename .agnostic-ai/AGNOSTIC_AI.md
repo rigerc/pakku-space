@@ -5,9 +5,9 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 ## Commands
 
 - `just new <slug>`: create a pack.
-- `just import <slug> <file>`: create a pack from a `.mrpack` or CurseForge `.zip`. It fails if it had to leave anything out, but keeps the new pack and lists what is missing.
-- `bin/pakku <slug> <command>`: change a pack, such as `bin/pakku my-pack add jei`. Never use plain `pakku`: it runs a different, global copy.
-- `just check <slug>`: download, export and verify, and update the pack's `README.md`. Run it after every change to a pack.
+- `just import <slug> <file>`: create a pack from a `.mrpack` or CurseForge `.zip`. It fails if it had to leave anything out or found secrets, but keeps the new pack and lists them.
+- `bin/pakku <slug> <command>`: change a pack, such as `bin/pakku my-pack add jei`. It lists what changed and how to undo it, and fails if an add, removal or link did nothing. It cannot ask you anything: repeat with `-y` before the command to say yes to all, and read the list. Never use plain `pakku`: it runs a different, global copy.
+- `just check <slug>`: download, export and verify, and update the pack's `README.md`. Run it after every change to a pack. The last line says PASSED or FAILED. It shows only notes about mods that the last commit did not have, and names the file with all of them.
 - `just test <slug> [--only server|client]`: export the pack, start and stop its server, then start its client in a window on the user's desktop. Read the chat messages at the end of the output: mods report problems there. `just test-all` checks and tests every pack.
 - `just readme [slug]`: write the short `README.md` of a pack, or of every pack, without the checks.
 - `just sites`: write the public pages to `site/`, to look at them. A push to `main` publishes them at <https://rigerc.github.io/pakku-space/>.
@@ -31,6 +31,8 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - Put config files in the pack folder, in a folder listed under `overrides` in `pakku.json` (`config`, `defaultconfigs` and `kubejs` by default). Loose files, and files for one side only, go in `.pakku/overrides`, `.pakku/server-overrides` or `.pakku/client-overrides`.
 - Java options: `.pakku/server-overrides/user_jvm_args.txt` for the server and `client_jvm_args.txt` for the client, both 10 GB by default. If a test says too little memory is free, tell the user; `PACK_SERVER_MEMORY` and `PACK_CLIENT_MEMORY` allow less for one run.
 - Files that mods write during a test stay in `.run/`. Copy the ones worth keeping into the pack.
+- Commands that use a pack's downloads or exports wait for each other. Leave a waiting command alone, and do not make a worktree to get around it.
+- `just check` fails on settings that look like secrets or account data. Empty the value or leave the file out. Only list a finding in the pack's `not-secret.txt` if you know that it is no secret; ask the user if you are not sure. Never print the value.
 - Pakku can exit with code 0 after a failure. Trust `just check`, not Pakku's exit code.
 - `just check` notes folders that are in no export, and mods found on only one platform. The jar of such a mod is bundled into the other platform's export, so check that the licence allows it.
 - Start servers and clients only through these commands and the `headlessmc` MCP tools, never with `nohup` or `&`. The scripts accept the Minecraft EULA and stop what they start; stop what you start.

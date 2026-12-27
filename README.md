@@ -29,7 +29,7 @@ To start from an existing pack, import its `.mrpack` or CurseForge `.zip`:
 just import my-pack ~/Downloads/some-pack.mrpack
 ```
 
-This takes over the versions, mods, configs and scripts. It lists what it left out, such as jars bundled in the archive. The original platform keeps the exact mod versions; the other one gets the latest, and `just check` shows where they differ.
+This takes over the versions, mods, configs and scripts. It lists what it left out, such as jars bundled in the archive. The original platform keeps the exact mod versions; the other one gets the latest, and `just check` shows where they differ. It also lists settings that look like secrets, such as tokens and web panel passwords, because this repository is public.
 
 ## Config files
 
@@ -57,7 +57,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 
 | Command | What it does |
 |---|---|
-| `just check <slug>` | Download, export and verify the archives, and update the pack's `README.md` |
+| `just check <slug>` | Download, export and verify the archives, and update the pack's `README.md`. Fails on missing required mods and on secrets. The last line says PASSED or FAILED |
 | `just test <slug>` | Export, start and stop the server, then start the client and load a new world. `--only server` or `--only client` picks one |
 | `just test-all` | Check and test every pack |
 | `just server <slug>` | Run the server in this terminal |

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import core
 from .build import archive_path
+from .busy import hold
 from .clients import game_in
 from .core import TYPE_PATHS, Pack, SetupError, check, check_slug, say
 from .instance import MARKER, locked
@@ -63,7 +64,8 @@ def remove(slug: str, yes: bool) -> None:
         say(f"Would remove packs/{slug} from Git, as a change for you to commit.")
         _delete(leftovers, False, f"just remove {slug}")
         return
-    _git("rm", "-r", "--quiet", "--", str(folder))
+    with hold(slug, wait=False):
+        _git("rm", "-r", "--quiet", "--", str(folder))
     _delete(leftovers, True, "")
     for note in kept(slug):
         say(f"  kept: {note}")
@@ -138,7 +140,11 @@ def _delete(leftovers: list[Leftover], yes: bool, command: str) -> None:
 def _delete_one(leftover: Leftover) -> None:
     path = leftover.path
     check(path.is_relative_to(core.PACKS) or path.is_relative_to(core.RUN), f"Not a leftover: {path}")
-    with locked(leftover.lock) if leftover.lock else contextlib.nullcontext():
+    in_pack = path.relative_to(core.PACKS).parts[0] if path.is_relative_to(core.PACKS) else None
+    with (
+        locked(leftover.lock) if leftover.lock else contextlib.nullcontext(),
+        hold(in_pack, wait=False) if in_pack else contextlib.nullcontext(),
+    ):
         if game_in(path):
             raise SetupError("a game is running in it")
         if path.is_dir():

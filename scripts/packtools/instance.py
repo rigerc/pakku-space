@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import IO
 
 from .build import archive_path
+from .busy import hold
 from .core import (
     CACHE,
     ROOT,
@@ -148,6 +149,14 @@ def _loader_files(pack: Pack) -> Path:
 def install_server(
     pack: Pack, folder: Path, port: int, settings: dict[str, str], *, fresh: bool, mods: Iterable[Path] = ()
 ) -> None:
+    # Another command could be replacing the archive.
+    with hold(pack.slug):
+        _install_server(pack, folder, port, settings, fresh, mods)
+
+
+def _install_server(
+    pack: Pack, folder: Path, port: int, settings: dict[str, str], fresh: bool, mods: Iterable[Path]
+) -> None:
     archive = archive_path(pack, "serverpack")
     check(archive.is_file(), f"{pack.slug} has no server pack yet. Run: just export {pack.slug}")
     prepare(folder, fresh)
@@ -181,6 +190,11 @@ def _write_properties(path: Path, values: dict[str, str]) -> None:
 
 
 def install_client(pack: Pack, folder: Path, *, fresh: bool, mods: Iterable[Path] = ()) -> None:
+    with hold(pack.slug):
+        _install_client(pack, folder, fresh, mods)
+
+
+def _install_client(pack: Pack, folder: Path, fresh: bool, mods: Iterable[Path]) -> None:
     prepare(folder, fresh)
     if "modrinth" in pack.platforms:
         archive = archive_path(pack, "modrinth")
