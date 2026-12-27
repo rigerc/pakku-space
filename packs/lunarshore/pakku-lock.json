@@ -242,22 +242,18 @@
             ]
         },
         {
-            "pakku_id": "ymFcIZ0p1n7V8HAj",
+            "pakku_id": "aoppomHft6Ve5opC",
             "type": "MOD",
             "side": "BOTH",
             "slug": {
-                "modrinth": "advanced-weather",
-                "curseforge": "advanced-weather"
+                "modrinth": "advanced-weather"
             },
             "name": {
-                "modrinth": "Advanced Weather",
-                "curseforge": "Advanced Weather"
+                "modrinth": "Advanced Weather"
             },
             "id": {
-                "modrinth": "BU2Tm2Hq",
-                "curseforge": "1633256"
+                "modrinth": "BU2Tm2Hq"
             },
-            "redistributable": false,
             "files": [
                 {
                     "type": "modrinth",
@@ -281,29 +277,6 @@
                     ],
                     "size": 10774113,
                     "date_published": "2026-12-14T14:10:58.357308Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "advancedweather-0.1.5.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/1030/4302/advancedweather-0.1.5.jar",
-                    "id": "10304302",
-                    "parent_id": "1633256",
-                    "hashes": {
-                        "sha1": "b7b77a0f4821e44c298f25068ed244678ca2a2bd",
-                        "md5": "4876c8d96b7a78feef32af26814001cd"
-                    },
-                    "required_dependencies": [
-                        "667299"
-                    ],
-                    "size": 10774113,
-                    "date_published": "2026-12-14T14:15:50.223Z"
                 }
             ]
         },
@@ -9922,6 +9895,74 @@
             ]
         },
         {
+            "pakku_id": "IMRSkSouHpKFyFX1",
+            "pakku_links": [
+                "pQt6vVv35eULLQuc"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "easy-magic",
+                "modrinth": "easy-magic"
+            },
+            "name": {
+                "curseforge": "Easy Magic",
+                "modrinth": "Easy Magic"
+            },
+            "id": {
+                "curseforge": "456239",
+                "modrinth": "9hx3AbJM"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "EasyMagic-v21.1.4-1.21.1-NeoForge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/7151/100/EasyMagic-v21.1.4-1.21.1-NeoForge.jar",
+                    "id": "7151100",
+                    "parent_id": "456239",
+                    "hashes": {
+                        "sha1": "bbd1d7afd2b803f6c8055b5342d581ea542e132e",
+                        "md5": "b51766fc730e071db0fb073abfa5beb6"
+                    },
+                    "required_dependencies": [
+                        "495476"
+                    ],
+                    "size": 143992,
+                    "date_published": "2025-10-26T07:28:03.210Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "EasyMagic-v21.1.4-1.21.1-NeoForge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/9hx3AbJM/versions/MxbfrOEv/EasyMagic-v21.1.4-1.21.1-NeoForge.jar",
+                    "id": "MxbfrOEv",
+                    "parent_id": "9hx3AbJM",
+                    "hashes": {
+                        "sha512": "30c7383c0f3b6d767652fa58c3b4e4ee7169c28f1e7653493db1cd62289447cd0698967453c4fa09dc1327b322e7c7ad8476d24a557ac0cb521d08e8ab5fc8da",
+                        "sha1": "bbd1d7afd2b803f6c8055b5342d581ea542e132e"
+                    },
+                    "required_dependencies": [
+                        "QAGBst4M"
+                    ],
+                    "size": 143992,
+                    "date_published": "2025-10-26T07:28:07.351512Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "UHhbOPtlfi6dKa0a",
             "type": "MOD",
             "slug": {
@@ -11799,6 +11840,74 @@
             ]
         },
         {
+            "pakku_id": "faAGlhw0T5gE7kSb",
+            "pakku_links": [
+                "3cJ72tDIwiSDnVgH"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "hostile-neural-networks",
+                "modrinth": "hostile-neural-networks"
+            },
+            "name": {
+                "curseforge": "Hostile Neural Networks",
+                "modrinth": "Hostile Neural Networks"
+            },
+            "id": {
+                "curseforge": "552574",
+                "modrinth": "6bLUlbZn"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "HostileNeuralNetworks-1.21.1-6.6.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9712/530/HostileNeuralNetworks-1.21.1-6.6.0.jar",
+                    "id": "9712530",
+                    "parent_id": "552574",
+                    "hashes": {
+                        "sha1": "2297da34b6fd7591ecedb2894d38f77558f4538c",
+                        "md5": "238fd5d607edeeae6634dd13bbeb5f0e"
+                    },
+                    "required_dependencies": [
+                        "283644"
+                    ],
+                    "size": 495224,
+                    "date_published": "2026-11-20T09:00:29.500Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "HostileNeuralNetworks-1.21.1-6.6.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/6bLUlbZn/versions/F14X6OWs/HostileNeuralNetworks-1.21.1-6.6.0.jar",
+                    "id": "F14X6OWs",
+                    "parent_id": "6bLUlbZn",
+                    "hashes": {
+                        "sha512": "a0bf9f89fc5ce94ea59f5bc800b5cdd1bb52264b36c341a551ad4a11752b4b4c98bd85457c3b47458b2699257b129ab66c37acc22df64786b6557ce2d567de64",
+                        "sha1": "2297da34b6fd7591ecedb2894d38f77558f4538c"
+                    },
+                    "required_dependencies": [
+                        "tCkE8p2N"
+                    ],
+                    "size": 495224,
+                    "date_published": "2026-11-20T09:00:29.896979Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "TRH2DjpyTk3YY9vr",
             "pakku_links": [
                 "DhwJPgjVVlUMALLE"
@@ -12458,6 +12567,72 @@
                     ],
                     "size": 2540723,
                     "date_published": "2026-06-13T15:57:14.116693Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "4nVxxgIioB911tzf",
+            "pakku_links": [
+                "o7ySMeQKTnmuICLj"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "jeioptimizer",
+                "modrinth": "jeioptimizer"
+            },
+            "name": {
+                "curseforge": "JEIOptimizer",
+                "modrinth": "JEIOptimizer"
+            },
+            "id": {
+                "curseforge": "1570444",
+                "modrinth": "GRvMb5oF"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "jeioptimizer-1.21.1-1.2.3-19.76.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10038/535/jeioptimizer-1.21.1-1.2.3-19.76.jar",
+                    "id": "10038535",
+                    "parent_id": "1570444",
+                    "hashes": {
+                        "sha1": "e9e76c0d03172bf43ab20fa819b36c3115fc8ccf",
+                        "md5": "9fc5a404e9809e7b257e3f1dc3d1baba"
+                    },
+                    "required_dependencies": [
+                        "238222"
+                    ],
+                    "size": 26844,
+                    "date_published": "2026-12-04T16:37:27.617Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "jeioptimizer-1.21.1-1.2.3-19.76.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/GRvMb5oF/versions/EaulIFkA/jeioptimizer-1.21.1-1.2.3-19.76.jar",
+                    "id": "EaulIFkA",
+                    "parent_id": "GRvMb5oF",
+                    "hashes": {
+                        "sha512": "65dcfc0c5596ec01a52cbdc4277878f2adae3ba0a1b5cc65d0516abca0aed7f9f47b7172adcc12406cf776c9707ecebc318b8c676a4e3bbe97dadf46766fe8e4",
+                        "sha1": "e9e76c0d03172bf43ab20fa819b36c3115fc8ccf"
+                    },
+                    "required_dependencies": [],
+                    "size": 26844,
+                    "date_published": "2026-12-04T16:37:45.029901Z"
                 }
             ]
         },
@@ -15853,22 +16028,18 @@
             ]
         },
         {
-            "pakku_id": "4uL65HdQ4uXhFCgo",
+            "pakku_id": "AzlN5s0cDn1NMypR",
             "type": "MOD",
             "side": "BOTH",
             "slug": {
-                "modrinth": "ore-distribution-scanner",
-                "curseforge": "ore-distribution-scanner"
+                "modrinth": "ore-distribution-scanner"
             },
             "name": {
-                "modrinth": "Ore Distribution Scanner",
-                "curseforge": "Ore Distribution Scanner"
+                "modrinth": "Ore Distribution Scanner"
             },
             "id": {
-                "modrinth": "MUv97Uew",
-                "curseforge": "1560290"
+                "modrinth": "MUv97Uew"
             },
-            "redistributable": false,
             "files": [
                 {
                     "type": "modrinth",
@@ -15911,38 +16082,6 @@
                     "required_dependencies": [],
                     "size": 6275720,
                     "date_published": "2026-12-13T16:28:55.703350Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "OreDistributionScanner-2.3.1-NEOFORGE.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.8",
-                        "1.21.5",
-                        "1.21.4",
-                        "1.21.1",
-                        "1.21.6",
-                        "1.21.3",
-                        "1.21.7",
-                        "1.21.2",
-                        "1.21.9",
-                        "1.21.10",
-                        "1.21.11"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/1028/2042/OreDistributionScanner-2.3.1-NEOFORGE.jar",
-                    "id": "10282042",
-                    "parent_id": "1560290",
-                    "hashes": {
-                        "sha1": "1595668aaef9d9384725ea261e4410dd7ae3f4a7",
-                        "md5": "7ba7426ad94869e0ef401158c5376b86"
-                    },
-                    "required_dependencies": [],
-                    "size": 6275720,
-                    "date_published": "2026-12-13T16:29:22.437Z"
                 }
             ]
         },
@@ -21307,6 +21446,46 @@
                     "required_dependencies": [],
                     "size": 2087630,
                     "date_published": "2026-12-15T13:03:02.993Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "ULsEfY4TyZmQEbkL",
+            "type": "DATA_PACK",
+            "side": "SERVER",
+            "slug": {
+                "modrinth": "vein_miner"
+            },
+            "name": {
+                "modrinth": "Vein Miner"
+            },
+            "id": {
+                "modrinth": "kjLZThtk"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "VeinMiner-7.1.1+1.21-1.21.1.zip",
+                    "mc_versions": [
+                        "1.20.5",
+                        "1.20.6",
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "datapack"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/kjLZThtk/versions/IPzg9sue/VeinMiner-7.1.1+1.21-1.21.1.zip",
+                    "id": "IPzg9sue",
+                    "parent_id": "kjLZThtk",
+                    "hashes": {
+                        "sha512": "902f4b121102fe30dd433a21b693666df0509e9e0c60424d58a4692c9f80d6973a4bef449f859d3732659072ccd934252d2ff30b2da06aa3defe98a664c8d88b",
+                        "sha1": "e11fb48f8525a8c8193b3a9c59d2ddf9d03645c8"
+                    },
+                    "required_dependencies": [],
+                    "size": 102007,
+                    "date_published": "2026-08-30T15:34:48.789566Z"
                 }
             ]
         },

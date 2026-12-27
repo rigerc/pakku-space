@@ -9,4 +9,5 @@
 3 : '{count:1,id:"minecraft:wooden_shovel"}',
 4 : '{count:16,id:"minecraft:torch"}',
 5 : '{count:1,id:"simpletoolbelt:toolbelt"}',
+6 : '{count:1,id:"comforts:sleeping_bag_red"}',
 'effects' : '',

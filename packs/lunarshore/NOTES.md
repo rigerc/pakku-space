@@ -13,6 +13,7 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - Distant Horizons SeedGen is left out. Version 0.9.1 does not work with Distant Horizons 3.4.1: it logs errors at startup, and the server never finishes shutting down.
 - Turbo for Distant Horizons is an addon that generates the distant terrain. It needs 1.7.1 or newer here, because 1.7.0 crashes on startup with C2ME. Pakku removes Distant Horizons along with it, so check for that when removing Turbo.
 - Warp Book comes from Modrinth only. CurseForge stopped at 3.5.0, and one version on both platforms keeps servers and clients compatible. Its licence (GPL-3.0) allows bundling it in the CurseForge export.
+- Advanced Weather and Ore Distribution Scanner come from Modrinth only, at the same versions as before. Their authors turned off third-party downloads on CurseForge, so the CurseForge CDN answers 403 and the server pack export failed. The CurseForge export bundles both jars. Advanced Weather is MIT. Ore Distribution Scanner uses the [Alkeari licence](https://alkeari.com/license/), which allows modpacks that reference or install the mod from an official source, and does not clearly allow a jar inside an archive. Before publishing the CurseForge export or the server pack, ask the author or remove that mod.
 - Create: Power Grid is there because Create: Power Chip needs it.
 - Create Aeronautics: Explosion Physics is in no export, because its licence is All Rights Reserved.
 - BiomeSpy, Construction Wands Revived, Weightworks, Lift-n-Load, Rubberworks and Disenchant Anvil are pinned to the newest version that both platforms have. Otherwise the server pack takes the CurseForge version, and it refuses Modrinth clients over Construction Wands and Lift-n-Load.
@@ -21,17 +22,21 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - AxonOS Keybinds and AxonOS Core exist only on CurseForge and are client-only. Their licence is All Rights Reserved, but the pages of [Keybinds](https://www.curseforge.com/minecraft/mc-mods/axonos-keybinds) and [Core](https://www.curseforge.com/minecraft/mc-mods/axonos-core) allow them in any modpack. The Modrinth export bundles both jars.
 - AxonOS Keybinds replaces the key bindings screen of Controlling. Hold Shift while opening it to get that one instead.
 - Ember's Atlas replaces Xaero's maps. Its [licence](https://tysontheember.dev/legal/eml-v2.0.md) allows modpacks that download it from CurseForge or Modrinth, but not archives that contain it. The server pack contains it, so do not publish that archive.
+- JEIOptimizer is client-only, and each version is built for one JEI version (1.2.3-19.76 for JEI 19.76), so update the two together. Its author publishes new versions only on CurseForge from now on. Its licence is All Rights Reserved; both exports reference the file and do not contain it.
 - Controlify is client-only. Version 3.0.1 loads a client class on a dedicated server and stops it.
+- Vein Miner is a data pack (7.1.1 for 1.21.1), not a mod. [Global Packs](https://modrinth.com/mod/globalpacks) loads it from `datapacks/` when a world is created, so an existing world needs it copied into `world/datapacks`. Its licence is GPL-3.0; it is on Modrinth only, so the CurseForge export contains the zip. Crouch and break a log to use it. Cleaning up leaves needs its separate Leave Decay add-on, which is not installed.
 
 ## Configs
 
-- New players start in a window at 60 FPS with GUI scale 3 and shaders off. F6 turns shaders on. These defaults are in `config/defaultoptions` and `config/iris.properties`.
+- New players start in a window at 60 FPS with GUI scale 3. These defaults are in `config/defaultoptions`.
+- Complementary Reimagined with Euphoria Patches is the default shader and is on. F6 turns shaders off. Euphoria Patcher makes this shader's folder at startup, and its name holds both versions, so change `shaderPack` in `config/iris.properties` after updating either one.
 - Alex's Caves has `biome_ambient_light_coloring` off, as the [Distant Horizons wiki](https://gitlab.com/distant-horizons-team/distant-horizons/-/wikis/1-user-guide/1-frequently-asked-questions/4-mod-support/Mod-Support) advises. Otherwise distant terrain does not render.
 - Distant Horizons has `showModCompatibilityWarningsOnStartup` off, because it keeps asking for that Alex's Caves change. This also hides its warnings about mods added later.
 - Distant Horizons has horizontal and vertical quality on HIGH (the mod's default is MEDIUM) and 6 threads instead of 4. Both cost more GPU, memory and CPU, so lower them in its settings on a weaker machine.
 - `config/defaultoptions/keybindings.txt` keeps one general action on each busy key and moves the others. Actions for a held tool or a vehicle still share keys. Lantern debug keys and Punchy's sword inspect keys are unbound.
 - Ember's Atlas uses the keys that Xaero's maps had: M for the map, U for markers, Insert for a new marker, Y for settings. Its own defaults clash with the backpack (B), the stock ticker (=), the cyberware menu (-) and Let It Walk (Z).
 - Ember's Atlas has a round minimap of 104 px that shows the time, the FPS and the day, with a smaller pointer and smaller marker icons. These defaults are in `config/embersatlas/client.json`.
+- Vein Miner uses the data pack's own trigger list: all ores and all log families. Trees need no special tool, and ores need a pickaxe. Logs of modded trees are not included; add them to one of the `#veinminer:family/custom_*` tags with a KubeJS tag file (`kubejs/data/veinminer/tags/block/`).
 - Horse actions that shared a key with a menu need Ctrl, like the mod's own rider panel (Ctrl+E). Effortless Building uses Ctrl+Z and Ctrl+Y.
 
 ## Servers
