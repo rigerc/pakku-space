@@ -23,6 +23,7 @@ from . import (
     pregen,
     prepare,
     prism,
+    prism_sync,
     process,
     quests,
     readme,
@@ -84,8 +85,15 @@ def _parser() -> argparse.ArgumentParser:
     source.add_argument("file", type=Path)
     source.add_argument("--target", default=build.DEFAULT_TARGET, choices=TARGETS)
 
-    for name in ("fetch", "check", "export", "client", "prism", "prism-launch"):
+    for name in ("fetch", "check", "export", "client", "prism-launch"):
         commands.add_parser(name).add_argument("slug")
+
+    instance = commands.add_parser("prism", help="update the pack's instance in Prism Launcher, or make it")
+    instance.add_argument("slug")
+    instance.add_argument("--dry-run", action="store_true", help="only list what would change in the instance")
+    instance.add_argument(
+        "--reset", action="append", default=[], metavar="PATH", help="take the pack's version of this file or folder"
+    )
 
     server = commands.add_parser("server")
     server.add_argument("slug")
@@ -191,7 +199,7 @@ def _run(options: argparse.Namespace) -> int:
         case "client":
             return levels.play_client(Pack(options.slug))
         case "prism":
-            prism.import_pack(Pack(options.slug))
+            prism_sync.sync(Pack(options.slug), dry_run=options.dry_run, reset=options.reset)
         case "prism-launch":
             prism.launch(Pack(options.slug))
         case "test":

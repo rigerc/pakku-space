@@ -13,7 +13,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - `just readme [slug]`: write the short `README.md` of a pack, or of every pack, without the checks.
 - `just sites`: write the public pages to `site/`, to look at them. A push to `main` publishes them at <https://rigerc.github.io/pakku-space/>.
 - `just clean [slug]`: list leftovers that can be made again, such as caches, test folders and downloads of removed packs. `--yes` deletes them. `just remove <slug>` does the same for a whole pack. Use `--yes` only when the user asked for it.
-- `just prism <slug>` and `just prism-launch <slug>`: import a pack into the user's Prism Launcher, and play it. Both open windows, so run them only when asked.
+- `just prism <slug> [--dry-run] [--reset PATH]`: check a pack and update its instance in the user's Prism Launcher. It keeps what only the user changed there. `just prism-launch <slug>` plays it, in a window. Run them only when asked; `--dry-run` changes nothing in Prism.
 - `just lint`: run it after changing `scripts/`, `bin/` or `tests/`.
 
 | For | Use the skill |

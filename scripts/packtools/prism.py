@@ -1,4 +1,4 @@
-"""Imports a pack into Prism Launcher as players would, and launches it there."""
+"""Finds a pack's instance in Prism Launcher, sets its Java options and launches it. prism_sync.py fills it."""
 
 from __future__ import annotations
 
@@ -10,9 +10,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .build import archive_path, static
 from .clients import only_client
-from .core import Pack, SetupError, check, place, say
+from .core import Pack, SetupError, check, say
 from .jvm import CLIENT_FILE, CLIENT_MEMORY, heap_mb, read_options
 
 # Overrides for a Prism that is not found, or that keeps its data elsewhere.
@@ -26,25 +25,6 @@ START_SECONDS = 5.0
 START_MB = 512
 
 
-def import_pack(pack: Pack) -> None:
-    """Exports the pack and opens it in Prism, which then asks what to do with it."""
-    if "modrinth" not in pack.platforms:
-        raise SetupError(f"{pack.slug} has no Modrinth export, which 'just prism' needs.")
-    command = prism_command()
-    existing = find_instance(pack.slug)
-    static(pack)
-    # Prism finds the instance to update by the file name, so it must not contain the version.
-    file = pack.run_dir("prism", f"{pack.slug}.mrpack")
-    place(archive_path(pack, "modrinth"), file)
-    _start([*command, "--import", str(file)])
-    if existing:
-        say(
-            f"In Prism: click OK, then 'Update existing instance'. This replaces the pack's files in '{existing.name}'."
-        )
-    else:
-        say(f"In Prism: click OK, and keep the name '{pack.slug}' so that later imports update this instance.")
-
-
 def launch(pack: Pack) -> None:
     command = prism_command()
     instance = find_instance(pack.slug)
@@ -52,10 +32,10 @@ def launch(pack: Pack) -> None:
         raise SetupError(f"{pack.slug} is not in Prism yet. Run: just prism {pack.slug}")
     options = read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY)
     with only_client():
-        if _apply_options(instance / "instance.cfg", options):
+        if apply_options(instance / "instance.cfg", options):
             say(f"Set the memory and Java options of '{instance.name}' to those in {CLIENT_FILE}.")
         _start([*command, "--launch", instance.name])
-    say(f"Launching '{instance.name}' in Prism, as it was last imported. To update it: just prism {pack.slug}")
+    say(f"Launching '{instance.name}' in Prism, as it was last synced. To update it: just prism {pack.slug}")
 
 
 def prism_command() -> list[str]:
@@ -86,6 +66,13 @@ def find_instance(slug: str) -> Path | None:
     return found[0] if found else None
 
 
+def instance_folder(slug: str) -> Path:
+    """Where a new instance goes."""
+    if not _data_folder().is_dir():
+        raise SetupError(f"Prism keeps no data in {_data_folder()}. Start Prism once, or set {DATA} to its folder.")
+    return _instance_roots()[0] / slug
+
+
 def prism_is_open(processes: Path = Path("/proc")) -> bool:
     for process in processes.glob("[0-9]*"):
         # A process can end while it is read.
@@ -95,7 +82,7 @@ def prism_is_open(processes: Path = Path("/proc")) -> bool:
     return False
 
 
-def _apply_options(file: Path, options: list[str]) -> bool:
+def apply_options(file: Path, options: list[str], *, while_open: bool = False) -> bool:
     """Puts the pack's Java options in the instance, as an .mrpack cannot hold them. False if they were there."""
     limit = heap_mb(options)
     start = heap_mb(options, "-Xms") if any(option.startswith("-Xms") for option in options) else START_MB
@@ -116,7 +103,7 @@ def _apply_options(file: Path, options: list[str]) -> bool:
     end = next((index for index in range(first, len(lines)) if lines[index].startswith("[")), len(lines))
     if {f"{key}={value}" for key, value in wanted.items()} <= set(lines[first:end]):
         return False
-    if prism_is_open():
+    if not while_open and prism_is_open():
         raise SetupError(
             f"The Java options in Prism differ from the pack's {CLIENT_FILE}, and an open Prism would undo the change. "
             "Close Prism and run this again."

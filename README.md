@@ -62,8 +62,8 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just test-all` | Check and test every pack |
 | `just server <slug>` | Run the server in this terminal |
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
-| `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
-| `just prism-launch <slug>` | Play it in Prism, as last imported |
+| `just prism <slug>` | Check the pack and update its instance in Prism Launcher, or make it. `--dry-run` only lists the changes |
+| `just prism-launch <slug>` | Play it in Prism, as last synced |
 | `just pregen <slug>` | Make a world and generate it in advance, with real chunks and distant terrain. See [Worlds generated in advance](#worlds-generated-in-advance) |
 | `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window |
@@ -155,13 +155,23 @@ just prism my-pack
 just prism-launch my-pack
 ```
 
-`just prism` runs `just check` and opens the `.mrpack` in Prism. Click OK there, and the next time also "Update existing instance". Keep the name it suggests: Prism uses it to find the instance to update. You can rename the instance afterwards.
+`just prism` runs `just check` and writes the exported files into the pack's instance, or makes one. It opens no window, and Prism can stay open, but the game must be closed. With `--dry-run` it only lists what would change in the instance.
 
-An update keeps your worlds and the mods you added yourself. It replaces the pack's mods and every other file the pack ships, so copy config changes you made in Prism into the pack first. If a pack ships `options.txt` or `servers.dat`, each update resets your settings or server list.
+An update compares each file with the last sync:
+
+| Changed by | Result |
+|---|---|
+| Only you | Yours stays |
+| Only the pack | Updated |
+| Both | The pack's version wins. Yours goes to `.run/<slug>/prism-backup/` and is listed |
+
+Mods that you switched off or deleted stay so. Worlds, `options.txt` and mods you added are left alone. When mods change, the backup also gets a copy of your worlds, if the file system can do that without using space, such as Btrfs. The last three backups are kept.
+
+To try the pack's own version of a file you changed: `just prism my-pack --reset config/some-file.toml`. A folder works too. The first sync of an instance that you imported in Prism uses Prism's record of that import.
 
 Prism is found on the `PATH` or as `~/Applications/PrismLauncher*.AppImage`. Set `PRISM_BIN` to use another command, and `PRISM_DIR` if its data is not in `~/.local/share/PrismLauncher`.
 
-`just prism-launch` puts the memory and Java options from `client_jvm_args.txt` in the instance's settings, and replaces what you set there. If they have to change while Prism is open, it asks you to close Prism first. The play button in Prism uses the options that are in the instance at that moment.
+Both commands put the memory and Java options from `client_jvm_args.txt` in the instance's settings, and replace what you set there. If `just prism-launch` has to change them while Prism is open, it asks you to close Prism first. The play button in Prism uses the options that are in the instance at that moment.
 
 ## Agent setup
 

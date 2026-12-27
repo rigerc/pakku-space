@@ -210,7 +210,7 @@ def verify_archives(pack: Pack) -> None:
         problems += [f"{kind}: unexpected file {name}" for name, sha1 in content.jars.items() if sha1 not in allowed]
         for project in pack.projects:
             present = content.has(project)
-            if _wanted(pack, project, kind) and not present:
+            if wanted(pack, project, kind) and not present:
                 problems.append(f"{kind}: {project.name} is missing (may it be redistributed?)")
             if present and not project.exported:
                 problems.append(f"{kind}: {project.name} is included although its export is off")
@@ -295,7 +295,7 @@ class ArchiveContent:
         return (str(project.raw["id"].get("curseforge")), str(file["id"])) in self.curseforge_files
 
 
-def _wanted(pack: Pack, project: Project, kind: str) -> bool:
+def wanted(pack: Pack, project: Project, kind: str) -> bool:
     if not project.exported:
         return False
     if kind == "serverpack":
