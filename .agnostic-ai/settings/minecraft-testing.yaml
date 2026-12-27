@@ -12,6 +12,7 @@ permissions:
     - shell(just client:*)
     - shell(just test:*)
     - shell(just test-all:*)
+    - shell(just pregen:*)
     - shell(just profile:*)
     - shell(just profile-compare:*)
     - shell(just spark-report:*)

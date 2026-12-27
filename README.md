@@ -64,6 +64,7 @@ To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just tes
 | `just client <slug>` | Play in a normal window. Log in once with `bin/hmc account login` |
 | `just prism <slug>` | Import the pack into Prism Launcher, or update it there |
 | `just prism-launch <slug>` | Play it in Prism, as last imported |
+| `just pregen <slug>` | Make a world and generate it in advance, with real chunks and distant terrain. See [Worlds generated in advance](#worlds-generated-in-advance) |
 | `just profile <slug>` | Measure the server's tick times and memory. `--save-baseline` keeps the result to compare with |
 | `just profile <slug> --client` | Measure the FPS and memory of the game itself, in a window |
 | `just profile <slug> --world <folder>` | Measure a copy of a world you played, around the place where you left it. Also with `--client` |
@@ -96,6 +97,23 @@ Without `--world`, the terrain is Minecraft's normal one, always from the same s
 `just profile` adds no mods to the server: Minecraft itself reports the tick times, and Java the memory. The client gets Packops, which opens the world, and the control mods of headlessmc-mcp, which reads the FPS. Older reports were made with spark and cannot be compared, so save a new baseline. For the times per mod, add `--spark`. That run does add spark, which costs time itself, so it has no baseline, and the FPS it shows is lower than without spark. For a situation that only a player can cause, let an agent record a profile, see below.
 
 Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` if it is elsewhere.
+
+### Worlds generated in advance
+
+`just pregen my-pack` makes a new world and lets Distant Horizons generate the area around its spawn point, on a server of its own. The pack needs Distant Horizons. The finished world is in `.run/my-pack/worlds/<name>/`: copy that folder into `saves/` of the game, or use it as the `world/` of a server. Its `pregen.json` records the seed, the area and the mods. Play it with the same version of Distant Horizons.
+
+| Option | Default | |
+|---|---|---|
+| `--name` | `pregen` | The folder of the world |
+| `--seed` | Random | A number or text |
+| `--radius` | 128 | In chunks, 32 or more. The area is a square |
+| `--dimension` | `minecraft:overworld` | Can be repeated, for example with `minecraft:the_nether` |
+
+To continue after Ctrl-C or a failure, run the same command again. The unfinished world is in `.run/my-pack/pregen/<name>/`, and `just clean` does not delete it. The command stops by itself when less than 3 GB of disk space is left.
+
+A radius of 128 takes roughly half an hour and 1 GB, and a radius of 256 four times as much. This is estimated from a radius of 32 with `lunarshore`, so other packs differ. Do it after the last change to the mods that make terrain: later changes leave visible borders.
+
+The world is only called complete when every chunk is finished and has distant terrain. Distant Horizons reports success too early, and with the settings of most packs it saves no chunks. The command changes those settings on its own server only, and turns off Turbo for Distant Horizons there, which would also keep chunks from being saved.
 
 ### Public pages
 
