@@ -205,25 +205,18 @@
             ]
         },
         {
-            "pakku_id": "adPwLLOGjMgtP2dU",
-            "pakku_links": [
-                "xP9O2BCfTslkW4RD"
-            ],
+            "pakku_id": "CsPRM0KJ3VhkQvvf",
             "type": "MOD",
             "side": "BOTH",
             "slug": {
-                "modrinth": "advanced-weather",
-                "curseforge": "advanced-weather"
+                "modrinth": "advanced-weather"
             },
             "name": {
-                "modrinth": "Advanced Weather",
-                "curseforge": "Advanced Weather"
+                "modrinth": "Advanced Weather"
             },
             "id": {
-                "modrinth": "BU2Tm2Hq",
-                "curseforge": "1633256"
+                "modrinth": "BU2Tm2Hq"
             },
-            "redistributable": false,
             "files": [
                 {
                     "type": "modrinth",
@@ -247,29 +240,6 @@
                     ],
                     "size": 10774113,
                     "date_published": "2026-12-14T14:10:58.357308Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "advancedweather-0.1.5.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/1030/4302/advancedweather-0.1.5.jar",
-                    "id": "10304302",
-                    "parent_id": "1633256",
-                    "hashes": {
-                        "sha1": "b7b77a0f4821e44c298f25068ed244678ca2a2bd",
-                        "md5": "4876c8d96b7a78feef32af26814001cd"
-                    },
-                    "required_dependencies": [
-                        "667299"
-                    ],
-                    "size": 10774113,
-                    "date_published": "2026-12-14T14:15:50.223Z"
                 }
             ]
         },
@@ -3029,6 +2999,7 @@
                 "curseforge": "1395288",
                 "modrinth": "u2NJ7rzu"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "curseforge",
@@ -3295,6 +3266,7 @@
                 "curseforge": "237749",
                 "modrinth": "rLLJ1OZM"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "curseforge",
@@ -6940,6 +6912,7 @@
                 "curseforge": "1517465",
                 "modrinth": "aJR8vXL6"
             },
+            "update_strategy": "NONE",
             "redistributable": false,
             "files": [
                 {
@@ -7702,6 +7675,7 @@
                 "curseforge": "1425758",
                 "modrinth": "v2rl0YB8"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "curseforge",
@@ -9067,6 +9041,7 @@
                 "curseforge": "1323360",
                 "modrinth": "eZi0SFnt"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "curseforge",
@@ -14463,22 +14438,18 @@
             ]
         },
         {
-            "pakku_id": "g7VXHoyVZXtjqHpn",
+            "pakku_id": "dyFsxS9Pqla51h6d",
             "type": "MOD",
             "side": "BOTH",
             "slug": {
-                "modrinth": "ore-distribution-scanner",
-                "curseforge": "ore-distribution-scanner"
+                "modrinth": "ore-distribution-scanner"
             },
             "name": {
-                "modrinth": "Ore Distribution Scanner",
-                "curseforge": "Ore Distribution Scanner"
+                "modrinth": "Ore Distribution Scanner"
             },
             "id": {
-                "modrinth": "MUv97Uew",
-                "curseforge": "1560290"
+                "modrinth": "MUv97Uew"
             },
-            "redistributable": false,
             "files": [
                 {
                     "type": "modrinth",
@@ -14521,38 +14492,6 @@
                     "required_dependencies": [],
                     "size": 6275720,
                     "date_published": "2026-12-13T16:28:55.703350Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "OreDistributionScanner-2.3.1-NEOFORGE.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.8",
-                        "1.21.5",
-                        "1.21.4",
-                        "1.21.1",
-                        "1.21.6",
-                        "1.21.3",
-                        "1.21.7",
-                        "1.21.2",
-                        "1.21.9",
-                        "1.21.10",
-                        "1.21.11"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/1028/2042/OreDistributionScanner-2.3.1-NEOFORGE.jar",
-                    "id": "10282042",
-                    "parent_id": "1560290",
-                    "hashes": {
-                        "sha1": "1595668aaef9d9384725ea261e4410dd7ae3f4a7",
-                        "md5": "7ba7426ad94869e0ef401158c5376b86"
-                    },
-                    "required_dependencies": [],
-                    "size": 6275720,
-                    "date_published": "2026-12-13T16:29:22.437Z"
                 }
             ]
         },
@@ -18521,6 +18460,7 @@
                 "curseforge": "1526348",
                 "modrinth": "aJewFWOb"
             },
+            "update_strategy": "NONE",
             "files": [
                 {
                     "type": "curseforge",
