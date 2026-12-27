@@ -3,6 +3,6 @@
 
 Version 0.1.0 for Minecraft 1.21.1, NeoForge 21.1.268, on CurseForge and Modrinth.
 
-35 mods.
+37 mods.
 
 [Decisions, licences and known problems](NOTES.md)
