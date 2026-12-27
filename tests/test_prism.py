@@ -27,6 +27,7 @@ def started(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     # Not the real ones: a game may be running while the tests run.
     monkeypatch.setattr(clients, "CACHE", tmp_path)
     monkeypatch.setattr(clients, "running_clients", list)
+    monkeypatch.setattr(prism, "prism_is_open", lambda: False)
     return commands
 
 
@@ -73,6 +74,58 @@ def test_launch_needs_an_import_first(make_pack: Callable[..., Pack], data: Path
     with pytest.raises(SetupError, match="just prism demo"):
         prism.launch(make_pack())
     assert not started
+
+
+def test_launch_applies_the_java_options_of_the_pack(
+    make_pack: Callable[..., Pack], data: Path, started: list[list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pack = make_pack()
+    options = pack.dir / "client_jvm_args.txt"
+    options.write_text("# Why\n-Xmx6G\n-XX:+UseZGC\n-XX:ReservedCodeCacheSize=512m\n")
+    file = add_instance(data / "instances", "demo", "demo") / "instance.cfg"
+    file.write_text(file.read_text() + "JvmArgs=-XX:+UseG1GC\nMaxMemAlloc=1\n\n[UI]\nMaxMemAlloc=other\n")
+    prism.launch(pack)
+    assert file.read_text().splitlines() == [
+        "[General]",
+        "OverrideJavaArgs=true",
+        'JvmArgs="-XX:+UseZGC -XX:ReservedCodeCacheSize=512m"',
+        "OverrideMemory=true",
+        "MaxMemAlloc=6144",
+        "MinMemAlloc=512",
+        "ManagedPackName=demo",
+        "name=Any name",
+        "",
+        "[UI]",
+        "MaxMemAlloc=other",
+    ]
+
+    # An open Prism is only a problem if something has to change.
+    monkeypatch.setattr(prism, "prism_is_open", lambda: True)
+    before = file.read_text()
+    prism.launch(pack)
+    assert len(started) == 2
+    options.write_text("-Xms2G\n-Xmx4G\n")
+    with pytest.raises(SetupError, match="Close Prism"):
+        prism.launch(pack)
+    assert len(started) == 2
+    assert file.read_text() == before
+
+    monkeypatch.setattr(prism, "prism_is_open", lambda: False)
+    prism.launch(pack)
+    assert file.read_text().splitlines()[2:6] == [
+        "JvmArgs=",
+        "OverrideMemory=true",
+        "MaxMemAlloc=4096",
+        "MinMemAlloc=2048",
+    ]
+
+
+def test_an_open_prism_is_found(tmp_path: Path) -> None:
+    for number, name in ((1, "java"), (2, "prismlauncher")):
+        assert not prism.prism_is_open(tmp_path)
+        (tmp_path / str(number)).mkdir()
+        (tmp_path / str(number) / "comm").write_text(f"{name}\n")
+    assert prism.prism_is_open(tmp_path)
 
 
 def test_unclear_instances_are_refused(data: Path) -> None:

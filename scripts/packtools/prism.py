@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shlex
@@ -12,6 +13,7 @@ from pathlib import Path
 from .build import archive_path, static
 from .clients import only_client
 from .core import Pack, SetupError, check, place, say
+from .jvm import CLIENT_FILE, CLIENT_MEMORY, heap_mb, read_options
 
 # Overrides for a Prism that is not found, or that keeps its data elsewhere.
 BIN = "PRISM_BIN"
@@ -19,6 +21,9 @@ DATA = "PRISM_DIR"
 
 # Prism passes the request to a copy that is already open and exits. Otherwise it stays open.
 START_SECONDS = 5.0
+
+# Prism's own default for the memory that the game starts with.
+START_MB = 512
 
 
 def import_pack(pack: Pack) -> None:
@@ -45,7 +50,10 @@ def launch(pack: Pack) -> None:
     instance = find_instance(pack.slug)
     if instance is None:
         raise SetupError(f"{pack.slug} is not in Prism yet. Run: just prism {pack.slug}")
+    options = read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY)
     with only_client():
+        if _apply_options(instance / "instance.cfg", options):
+            say(f"Set the memory and Java options of '{instance.name}' to those in {CLIENT_FILE}.")
         _start([*command, "--launch", instance.name])
     say(f"Launching '{instance.name}' in Prism, as it was last imported. To update it: just prism {pack.slug}")
 
@@ -76,6 +84,56 @@ def find_instance(slug: str) -> Path | None:
         # Prism also matches on the folder name, and would offer to overwrite this one.
         raise SetupError(f"Prism has another instance in a folder named '{slug}'. Rename that folder first.")
     return found[0] if found else None
+
+
+def prism_is_open(processes: Path = Path("/proc")) -> bool:
+    for process in processes.glob("[0-9]*"):
+        # A process can end while it is read.
+        with contextlib.suppress(OSError):
+            if (process / "comm").read_text().strip() == "prismlauncher":
+                return True
+    return False
+
+
+def _apply_options(file: Path, options: list[str]) -> bool:
+    """Puts the pack's Java options in the instance, as an .mrpack cannot hold them. False if they were there."""
+    limit = heap_mb(options)
+    start = heap_mb(options, "-Xms") if any(option.startswith("-Xms") for option in options) else START_MB
+    # Prism adds its own memory options after the others, so these only count as its memory settings.
+    others = [option for option in options if not option.startswith(("-Xmx", "-Xms"))]
+    wanted = {
+        "OverrideJavaArgs": "true",
+        "JvmArgs": _ini_value(shlex.join(others)),
+        "OverrideMemory": "true",
+        "MaxMemAlloc": str(limit),
+        # Prism swaps the two if the start size is the larger one.
+        "MinMemAlloc": str(min(start, limit)),
+    }
+    lines = file.read_text().splitlines()
+    if "[General]" not in lines:
+        raise SetupError(f"Cannot change {file}: it has no [General] section.")
+    first = lines.index("[General]") + 1
+    end = next((index for index in range(first, len(lines)) if lines[index].startswith("[")), len(lines))
+    if {f"{key}={value}" for key, value in wanted.items()} <= set(lines[first:end]):
+        return False
+    if prism_is_open():
+        raise SetupError(
+            f"The Java options in Prism differ from the pack's {CLIENT_FILE}, and an open Prism would undo the change. "
+            "Close Prism and run this again."
+        )
+    kept = [line for line in lines[first:end] if line.partition("=")[0].strip() not in wanted]
+    added = [f"{key}={value}" for key, value in wanted.items()]
+    # Replaced in one step, so that an interruption cannot leave Prism with half a file.
+    new = file.with_name(f"{file.name}.new")
+    new.write_text("\n".join([*lines[:first], *added, *kept, *lines[end:]]) + "\n")
+    new.replace(file)
+    return True
+
+
+def _ini_value(text: str) -> str:
+    """Written the way Prism does, so that an unchanged value compares equal."""
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"' if any(character in text for character in ";,=") else escaped
 
 
 def _data_folder() -> Path:
