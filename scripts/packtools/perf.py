@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from . import packops, quests, worlds
-from .build import export
+from .build import export_if_changed
 from .clients import game_in
 from .core import PERF, ROOT, CheckFailed, Pack, Project, SetupError, check, say
 from .instance import install_server, locked
@@ -126,6 +126,26 @@ def new_chunk(number: int) -> str:
     return f"{1024 + column * 16} {row * 16}"
 
 
+class Phases:
+    """How long each part of a run took. A part ends when the next one starts."""
+
+    def __init__(self) -> None:
+        self._starts: list[tuple[str, float]] = []
+
+    def start(self, name: str) -> None:
+        self._starts.append((name, time.monotonic()))
+
+    def seconds(self) -> dict[str, float]:
+        """Ends the last part."""
+        ends = [start for _, start in self._starts[1:]] + [time.monotonic()]
+        return {name: round(end - start, 1) for (name, start), end in zip(self._starts, ends, strict=True)}
+
+
+def show_phases(phases: dict[str, float]) -> None:
+    parts = ", ".join(f"{name} {seconds:.0f} s" for name, seconds in phases.items())
+    say(f"This run took {sum(phases.values()):.0f} s: {parts}.")
+
+
 def busy_cpus(seconds: float = 2.0) -> float:
     """How many CPUs are in use right now. The load average would still count the previous run."""
 
@@ -149,7 +169,10 @@ def results_folder(pack: Pack, client: bool, world: Path | None) -> Path:
 def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: Path | None = None) -> None:
     """Profiles the server, without any extra mod. A slowdown is reported but does not fail the command."""
     played = worlds.read(world) if world else None
-    export(pack)
+    phases = Phases()
+    phases.start("export")
+    export_if_changed(pack)
+    phases.start("install")
     results = results_folder(pack, False, world)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     folder = pack.run_dir("profile")
@@ -162,14 +185,18 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
         write_options(folder / SERVER_FILE, [*jvm, GC_OPTION])
         report: dict[str, Any] = {**describe(pack, seconds, factor, played), "time": stamp, "jvm": jvm}
         say(f"[{pack.slug}] starting the server...")
+        phases.start("start")
         started = time.monotonic()
         with Server(pack, folder, results / f"{stamp}.log") as server:
             server.wait_until_ready()
             report["start_seconds"] = round(time.monotonic() - started, 1)
+            phases.start("scene")
             load = PlayedLoad(server, played) if played else Load(server, factor)
             load.prepare()
             say(f"[{pack.slug}] warming up for {WARM_UP} s, then measuring for {seconds} s...")
+            phases.start("warm-up")
             load.run(WARM_UP)
+            phases.start("measure")
             log_start, memory_log = len(server.text()), MemoryLog(folder)
             for _ in range(max(1, round(seconds / QUERY_EVERY))):
                 load.run(QUERY_EVERY)
@@ -178,11 +205,14 @@ def profile(pack: Pack, seconds: int, factor: int, save_baseline: bool, world: P
             report["ticks"] = tick_times(server.text()[log_start:])
             # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
             stop_failure = None
+            phases.start("stop")
             try:
                 server.stop()
             except CheckFailed as error:
                 stop_failure = error
+    report["phases"] = phases.seconds()
     save(pack, results, report, save_baseline, show, show_comparison)
+    show_phases(report["phases"])
     if stop_failure:
         raise stop_failure
 
@@ -287,7 +317,7 @@ def describe(pack: Pack, seconds: int, factor: int, world: worlds.PlayedWorld | 
         "minecraft": pack.mc_version,
         "loader": " ".join(pack.loader),
         "mods": sorted(project.name for project in pack.projects),
-        "mod_files": {project.name: _file_name(project) for project in pack.projects},
+        "mod_files": {project.name: file_name(project) for project in pack.projects},
         "seconds": seconds,
         "load": factor,
         "world": world.describe() if world else None,
@@ -295,7 +325,7 @@ def describe(pack: Pack, seconds: int, factor: int, world: worlds.PlayedWorld | 
     }
 
 
-def _file_name(project: Project) -> str:
+def file_name(project: Project) -> str:
     """Stands for the version. The platforms can name the same version differently, so always take the same one."""
     return min(project.files, key=lambda file: file["type"])["file_name"] if project.files else ""
 

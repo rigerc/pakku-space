@@ -79,6 +79,14 @@ def test_leaves_folders_that_are_in_use_or_not_ours(
     assert capsys.readouterr().out.count("skipped") == 2
 
 
+def test_the_world_of_the_client_profile_can_go(make_pack: MakePack, capsys: pytest.CaptureFixture[str]) -> None:
+    make_pack()
+    scene, foreign = run_folder("demo", "scene-1"), put(core.RUN / "demo" / "scene-mine" / "file")
+    clean.clean("demo", yes=True)
+    assert not scene.exists() and foreign.is_file()
+    assert "its baseline needs a new run" in capsys.readouterr().out
+
+
 def test_an_unknown_pack_is_refused(make_pack: MakePack) -> None:
     make_pack()
     with pytest.raises(SetupError, match="nothing of a pack"):

@@ -112,6 +112,7 @@ def _parser() -> argparse.ArgumentParser:
     profile.add_argument("--save-baseline", action="store_true")
     profile.add_argument("--client", action="store_true", help="the game client instead of the server")
     profile.add_argument("--world", type=Path, metavar="FOLDER", help="a copy of this played world, as it is")
+    profile.add_argument("--new-scene", action="store_true", help="with --client: build its world again")
     profile.add_argument("--spark", action="store_true", help="the time per mod, in a run of its own")
 
     comparison = commands.add_parser("profile-compare")
@@ -214,9 +215,11 @@ def _run(options: argparse.Namespace) -> int:
                 raise SetupError("--load does not go with --world: nothing is added to a played world.")
             if options.spark and (options.save_baseline or options.seconds < 30):
                 raise SetupError("--spark takes 30 seconds or more, and has no baseline.")
+            if options.new_scene and (options.world or not options.client):
+                raise SetupError("--new-scene goes with --client, and not with --world.")
             pack, seconds, load, world = Pack(options.slug), options.seconds, options.load, options.world
             if options.client:
-                client_perf.profile(pack, seconds, load, options.save_baseline, world, options.spark)
+                client_perf.profile(pack, seconds, load, options.save_baseline, world, options.spark, options.new_scene)
             elif options.spark:
                 spark_perf.profile(pack, seconds, load, world)
             else:

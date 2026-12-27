@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import perf, prepare, spark, worlds
-from .build import export
+from .build import export_if_changed
 from .clients import game_in, require_unused
 from .core import ROOT, CheckFailed, Pack, check, say, tail
 from .instance import install_server, locked
@@ -87,7 +87,10 @@ def profile(pack: Pack, seconds: int, factor: int, world: Path | None = None) ->
     folder, name = pack.run_dir("profile-spark"), f"{pack.slug}-spark"
     with locked(pack.run_dir(".profile-spark.lock")):
         require_unused(folder)
-        export(pack)
+        phases = perf.Phases()
+        phases.start("export")
+        export_if_changed(pack)
+        phases.start("install")
         # Registering runs the NeoForge installer in the folder, so the pack's files have to come after it.
         prepare_folder(folder, fresh=True)
         prepare.register(pack, "server", name, folder)
@@ -102,26 +105,33 @@ def profile(pack: Pack, seconds: int, factor: int, world: Path | None = None) ->
 
         with Session() as session:
             say(f"[{pack.slug}] starting the server with spark...")
+            phases.start("start")
             game = session.start("start_server", name=name, timeoutSeconds=600)
             server = Console(session, game, folder)
+            phases.start("scene")
             load = perf.PlayedLoad(server, played) if played else perf.Load(server, factor)
             load.prepare()
             say(f"[{pack.slug}] warming up for {perf.WARM_UP} s, then profiling for {seconds} s...")
+            phases.start("warm-up")
             load.run(perf.WARM_UP)
+            phases.start("measure")
             server.start_spark()
             load.run(seconds)
             saved = results / f"{stamp}.sparkprofile"
             server.save_spark(saved)
             # A mod that breaks the shutdown must not cost the results, so this only fails after they are saved.
             stop_failure = None
+            phases.start("stop")
             try:
                 server.stop()
             except CheckFailed as error:
                 stop_failure = error
         shutil.copyfile(server.log, results / f"{stamp}.log")
 
+    report["phases"] = phases.seconds()
     times = spark.read(saved, spark.SERVER_THREAD)
     perf.write_report(results / f"{stamp}.json", {**report, "profile": asdict(times)})
     spark.show(saved.relative_to(ROOT), times, client=False)
+    perf.show_phases(report["phases"])
     if stop_failure:
         raise stop_failure

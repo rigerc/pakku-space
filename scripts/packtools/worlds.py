@@ -79,7 +79,11 @@ def copy(world: PlayedWorld, target: Path) -> None:
     free = shutil.disk_usage(target.parent).free
     if size + SPARE_BYTES > free:
         raise SetupError(f"The copy of {world.folder} takes {size >> 20} MB, but only {free >> 20} MB is free.")
-    shutil.copytree(world.folder, target, ignore=shutil.ignore_patterns(LOCK))
+    copy_files(world.folder, target)
+
+
+def copy_files(world: Path, target: Path) -> None:
+    shutil.copytree(world, target, ignore=shutil.ignore_patterns(LOCK))
 
 
 def require_closed(folder: Path) -> None:

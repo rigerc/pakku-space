@@ -79,7 +79,7 @@ def run_tests(pack: Pack, wanted: Collection[str] = TESTS, *, export: bool = Fal
     # Taken before the export, so that a second command stops at once and leaves the archives in use alone.
     with only_client() if "client" in wanted else contextlib.nullcontext(), locked(pack.run_dir("test", ".lock")):
         if export:
-            build.export(pack)
+            build.export_if_changed(pack)
         # One after the other: both at once would need twice the memory.
         for name, action in (("server", launch_server), ("client", launch_client)):
             if name not in wanted:
@@ -214,7 +214,7 @@ def play_client(pack: Pack) -> int:
     """The client in a normal window, with the Microsoft account from 'bin/hmc account login'."""
     folder = pack.run_dir("client")
     with only_client():
-        build.export(pack)
+        build.export_if_changed(pack)
         install_client(pack, folder, fresh=False)
         add_client_profile(pack, f"{pack.slug}-play", folder)
         jvm = shlex.join(read_options(pack.dir / CLIENT_FILE, CLIENT_MEMORY))

@@ -141,6 +141,18 @@ def test_show(capsys: pytest.CaptureFixture[str]) -> None:
     assert "SLOWER than the baseline" in output
 
 
+def test_phases(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    times = iter([0.0, 26.04, 90.0, 95.0])
+    monkeypatch.setattr("packtools.perf.time.monotonic", lambda: next(times))
+    phases = perf.Phases()
+    for name in ("export", "start", "stop"):
+        phases.start(name)
+    seconds = phases.seconds()
+    assert seconds == {"export": 26.0, "start": 64.0, "stop": 5.0}
+    perf.show_phases(seconds)
+    assert capsys.readouterr().out == "This run took 95 s: export 26 s, start 64 s, stop 5 s.\n"
+
+
 def test_pack_changes() -> None:
     before = {"mods": ["a", "b", "c"], "mod_files": {"a": "a-1.jar", "b": "b-1.jar", "c": "c-1.jar"}}
     after = {"mods": ["b", "c", "d"], "mod_files": {"b": "b-2.jar", "c": "c-1.jar", "d": "d-1.jar"}}

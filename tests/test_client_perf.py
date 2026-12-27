@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from packtools import client_perf, packops
+from packtools import client_perf, packops, scene
 from packtools.client_perf import (
     differences,
     graphics,
@@ -17,7 +17,6 @@ from packtools.client_perf import (
     shaders,
     show,
     show_comparison,
-    view_areas,
     wait_for_world,
 )
 from packtools.core import CheckFailed
@@ -90,6 +89,17 @@ def test_other_reasons_for_a_difference_are_pointed_out() -> None:
     assert "the shader pack changed from 'none' to 'Pack.zip'." in found
 
 
+def test_another_world_is_pointed_out() -> None:
+    before = report([100], scene="1")
+    assert differences(before, report([100], scene="1")) == []
+    for old in (before, report([100])):
+        (warning,) = differences(old, report([100], scene="2"))
+        assert "the world is not the same one" in warning
+    # Played worlds have no scene, also in reports from before it was kept.
+    played = {"folder": "/w", "played": 1}
+    assert differences(report([100], world=played), report([100], world=played, scene=None)) == []
+
+
 def test_different_windows_are_not_compared(capsys: pytest.CaptureFixture[str]) -> None:
     show_comparison(report([100]), report([10], window=[2560, 1440]))
     output = capsys.readouterr().out
@@ -108,12 +118,12 @@ def test_show(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_every_area_fits_in_one_command_and_all_of_the_view_is_covered() -> None:
     chunks: set[tuple[int, int]] = set()
-    for area in view_areas():
+    for area in scene.view_areas():
         x1, z1, x2, z2 = (int(value) // 16 for value in area.split())
         part = {(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1)}
         assert len(part) <= 256
         chunks |= part
-    middle, radius = client_perf.CENTRE // 16, int(client_perf.OPTIONS["renderDistance"]) + 1
+    middle, radius = scene.CENTRE // 16, int(client_perf.OPTIONS["renderDistance"]) + 1
     assert {(middle + x, middle + z) for x in (-radius, radius) for z in (-radius, radius)} <= chunks
 
 
