@@ -29,12 +29,17 @@ def running_clients(processes: Path = Path("/proc")) -> list[str]:
 
 def game_in(folder: Path, processes: Path = Path("/proc")) -> bool:
     """True if a client or server runs in this folder."""
+    return game_pid(folder, processes) is not None
+
+
+def game_pid(folder: Path, processes: Path = Path("/proc")) -> int | None:
+    """The process of the client or server that runs in this folder."""
     for process in processes.glob("[0-9]*"):
         with contextlib.suppress(OSError):
             name = Path((process / "cmdline").read_bytes().decode(errors="replace").split("\0")[0]).name
             if name in ("java", "javaw") and (process / "cwd").readlink() == folder:
-                return True
-    return False
+                return int(process.name)
+    return None
 
 
 def require_unused(folder: Path) -> None:

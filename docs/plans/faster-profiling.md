@@ -1,6 +1,6 @@
 # Plan: faster profiling
 
-Status: proposed on 2026-12-27. Steps 1 to 3 are built, but not yet timed on LunarShore. The owner agreed to step 5 on the same day. Changes [`spark-profiling.md`](spark-profiling.md) in two points, see steps 5 and 6.
+Status: proposed on 2026-12-27. Steps 1 to 6 were built and timed on LunarShore on the same day. Step 7 is open. Changes [`spark-profiling.md`](spark-profiling.md) in two points, see steps 5 and 6.
 
 ## Goal
 
@@ -32,9 +32,23 @@ Also found:
 
 - **The server's numbers mix two things.** Each run ticks 100 mobs and also forces five new chunks a second. The server thread stands still until a forced chunk is ready, so slow world generation looks like slow ticks. And spark only samples the server thread, while C2ME generates on threads of its own, so the time per mod misses most of that work.
 
+## Measured result
+
+LunarShore, one run each unless noted, with an export that was still good:
+
+| Command | Before | Now |
+|---|---|---|
+| `just profile <slug>` | 199 s | 172 and 175 s |
+| `just profile <slug> --client`, world already built | 526 s | 309 s |
+| Numbers and time per mod, server | 417 s, two runs | 233 and 250 s, one run |
+| Numbers and time per mod, client | 1051 s, two runs | 371 s, one run |
+| `just profile <slug> --worldgen` (new) | - | 197 and 196 s |
+
+The FPS stayed the same with one load of the resources instead of two: 43.2 with two, 42.3 with one. A run in between had 32.4, while an agent used the computer. So leave the computer alone, also in the background.
+
 ## Expected result
 
-Estimates from the table above, to be checked in step 7.
+The estimates from before building, from the table above.
 
 | Command | Now | After | With `--seconds 30` |
 |---|---|---|---|
@@ -72,6 +86,12 @@ Record the seconds of each phase in the report as `phases`, and print them in on
 
 ### 4. Load the client's resources once (saves about 40 s)
 
+**Cause found:** Default Options selects the pack's resource packs on a first start, while the game is loading. The game then loads everything again, although the list of packs is the same. Its file `defaultoptions.journal.json` says that this was done. `resource_packs.py` gives each new client folder that file and the choice of the first run. It does not copy the list from the pack's config: the game leaves out packs for another version unless it has them on a second list, which only a finished run knows.
+
+Shipping that file in a pack could save players the second load on their first start too. That is not done, because it needs its own test per pack.
+
+The original step:
+
 - Find the file that a first start writes and a second start finds. Suspects from the log: Controlify, which writes `controlify.json` just before the second load, and Entity Model Features. Not proven.
 - Best fix: ship that file in the pack, if it holds nothing personal. Then the first start of **every player** gets faster too.
 - Otherwise, carry over only that file between profile runs.
@@ -81,6 +101,7 @@ Record the seconds of each phase in the report as `phases`, and print them in on
 - `--spark` first measures as usual with spark installed but idle, then records with spark in the same game.
 - This changes a decision in `spark-profiling.md`: spark runs apart, because it costs time itself. Recording still happens after measuring, and its background profiler stays off.
 - Mark these reports, do not let them become a baseline, and warn when they are compared.
+- **Result:** kept for ticks and the client, dropped for worldgen. One client run with idle spark had 42.3 FPS against 43.2. Average tick with idle spark and without, two runs each: 2.64 and 2.48 against 2.96 and 2.32 ms on `test-pack`, and 6.69 and 7.18 against 7.05 and 6.56 ms on LunarShore. Worldgen took 5 and 9 % more CPU time per chunk with idle spark, where two runs without it differed by less than 1 %. So `--worldgen --spark` only records.
 - **Condition:** two runs with idle spark lie within the normal difference of two runs without it. If not, drop this step.
 
 ### 6. Measure world generation apart from ticks (server)
@@ -95,6 +116,8 @@ Two commands, each with one question, a start of its own and a baseline of its o
 | Main result | Milliseconds per tick | Chunks per second |
 | Also | Memory | CPU time per chunk, slowest batch, memory |
 | Results in | `.perf/<slug>/` | `.perf/<slug>/worldgen/` |
+
+**Result:** two runs of `test-pack` differed by 1 % in chunks per second and by less than 1 % in CPU time, with the same biomes everywhere. Two of LunarShore differed by 2 and 3 %. One of its eight squares had slightly other biomes, so the comparison warns about that. Without Noisium, `test-pack` took 5 % more CPU time per chunk and made 4 % fewer chunks per second, in one run. The threads' times add up: spark counted 60.1 s for 1203 ticks, and the mods' time on the workers stayed below the CPU time.
 
 **The worldgen run**
 

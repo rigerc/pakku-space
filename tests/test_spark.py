@@ -126,6 +126,23 @@ def test_reports_the_newest_profile_of_the_chosen_side(
     assert "   50.00   40.00  a\n" in output
 
 
+def test_time_per_new_chunk_of_several_threads(capsys: pytest.CaptureFixture[str]) -> None:
+    threads = [thread(name, NODES, (0,)) for name in ("Server thread", "c2me-worker (x8)", "Worker-Main-1", "Other")]
+    profile = spark.parse(field(1, field(12, 200)) + b"".join(threads) + SOURCES, spark.WORKER_NAMES)
+    assert profile.time == 2000.0
+    spark.show(Path("a"), profile, client=False, chunks=100, threads="workers")
+    output = capsys.readouterr().out
+    assert "a: 200 ticks, workers." in output
+    assert "ms per new chunk" in output
+    assert "   10.00    8.00  a\n" in output
+
+
+def test_threads_are_named_without_quotes() -> None:
+    assert spark.start_command() == spark.START
+    command = spark.start_command(("Server thread", *spark.WORKERS))
+    assert command == f"{spark.START} --thread Server thread --thread c2me-worker.* --thread Worker-Main.* --regex"
+
+
 def test_time_per_frame(capsys: pytest.CaptureFixture[str]) -> None:
     # 1000 ms at 50 FPS are 50 frames.
     spark.show(Path("a"), spark.Profile(20, 1000.0, [spark.ModTime("a", 500.0, 100.0)]), client=True, fps=50.0)

@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import pytest
 
-from packtools import cli, client_perf, spark, spark_perf
+from packtools import cli, client_perf, perf, spark, spark_perf, worldgen
 from packtools.core import CheckFailed, SetupError
 from packtools.mcp import Session
 
@@ -100,5 +100,10 @@ def test_profiles_are_never_uploaded() -> None:
 def test_options_that_do_not_go_with_spark(extra: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
     for module in (spark_perf, client_perf):
         monkeypatch.setattr(module, "profile", lambda *arguments: pytest.fail("ran"))
-    with pytest.raises(SetupError, match="--spark takes 30 seconds or more"):
+    with pytest.raises(SetupError, match=r"--spark (takes 30 seconds or more|has no baseline)"):
         cli._run(cli._parser().parse_args(["profile", "a", "--spark", *extra]))
+
+
+def test_worldgen_is_not_measured_with_spark() -> None:
+    assert perf.TickTest.spark_is_free
+    assert not worldgen.WorldgenTest.spark_is_free

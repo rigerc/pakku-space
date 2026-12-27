@@ -11,7 +11,6 @@ import pytest
 from packtools import packops, perf
 from packtools.core import ROOT, CheckFailed, Pack, SetupError
 from packtools.perf import (
-    CHUNKS_KEPT,
     Load,
     busy_cpus,
     differences,
@@ -124,7 +123,7 @@ def test_an_older_baseline_is_not_compared(
     assert "--save-baseline" in capsys.readouterr().out
     assert perf.read_report(tmp_path / "baseline.json") == {"time": "old"}
     with pytest.raises(SetupError, match="--save-baseline"):
-        perf.compared(tmp_path, "just profile a")
+        perf.compared(tmp_path, "just profile a", perf.FORMAT)
     perf.save(make_pack(), tmp_path, new, True, lambda report: None, never)
     assert perf.read_report(tmp_path / "baseline.json") == new
 
@@ -215,18 +214,31 @@ class FakeServer:
     def send(self, command: str) -> None:
         self.sent.append(command)
 
+    def run(self, command: str, reply: str, timeout: float = 20, every: float = 0.25) -> None:
+        self.sent.append(command)
+
+    def text(self) -> str:
+        return ""
+
 
 @pytest.mark.parametrize("factor", [1, 3])
-def test_load_adds_new_chunks_one_by_one_and_frees_old_ones(monkeypatch: pytest.MonkeyPatch, factor: int) -> None:
-    monkeypatch.setattr("packtools.perf.time.sleep", lambda seconds: None)
+def test_the_load_is_mobs_and_no_new_chunks(factor: int) -> None:
     server = FakeServer()
-    load = Load(server, factor)  # type: ignore[arg-type]
-    load.run(20)
-    load.run(20)
-    added = [command.removeprefix("forceload add ") for command in server.sent if " add " in command]
-    removed = [command.removeprefix("forceload remove ") for command in server.sent if " remove " in command]
-    assert len(added) == len(set(added)) == 200 * factor
-    assert removed == added[:-CHUNKS_KEPT]
+    Load(server, factor).prepare()
+    assert sum("summon" in command for command in server.sent) == perf.MOBS_PER_LOAD * factor
+    assert [command for command in server.sent if "forceload add" in command] == ["forceload add 0 0 127 127"]
+
+
+def test_a_run_with_spark_is_pointed_out() -> None:
+    (warning,) = differences(report(1), report(1, spark=True))
+    assert "spark was installed" in warning
+    assert differences(report(1), report(1, spark=False)) == []
+
+
+def test_only_the_fixed_scene_needs_a_new_baseline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(perf.worlds, "read", lambda folder: None)
+    assert perf.TickTest(60, 1).format != perf.FORMAT
+    assert perf.TickTest(60, 1, Path("w")).format == perf.FORMAT
 
 
 def test_busy_cpus() -> None:

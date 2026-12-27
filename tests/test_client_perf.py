@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import struct
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -8,12 +9,17 @@ import pytest
 
 from packtools import client_perf, packops, scene
 from packtools.client_perf import (
+    LOADING_THREADS,
+    GameBusy,
+    add_loading_threads,
     differences,
     graphics,
     is_limited,
     is_slower,
     open_world,
     png_size,
+    read_state,
+    screenshot,
     shaders,
     show,
     show_comparison,
@@ -142,6 +148,49 @@ def test_waits_until_the_loading_screen_is_closed() -> None:
 def test_names_a_screen_that_waits_for_an_answer() -> None:
     with pytest.raises(CheckFailed, match="screen BackupConfirmScreen"):
         wait_for_world(lambda: {"inWorld": False, "screen": "BackupConfirmScreen"})
+
+
+class FakeSession:
+    def __init__(self, *answers: str) -> None:
+        self.answers = list(answers)
+
+    def call(self, tool: str, **arguments: Any) -> str:
+        return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+
+
+def test_waits_while_the_game_is_too_busy_to_answer() -> None:
+    session: Any = FakeSession("\nNo answer.", '{"inWorld": true, "screen": null}')
+    wait_for_world(lambda: read_state(session, "1"))
+
+
+def test_gives_up_on_a_game_that_never_answers() -> None:
+    session: Any = FakeSession("\nNo answer.")
+    with pytest.raises(GameBusy, match="its state: No answer"):
+        wait_for_world(lambda: read_state(session, "1"))
+
+
+@pytest.mark.parametrize("before", [None, "maxThreads = -1\n[dependencyOverrides]\n", "[dependencyOverrides]\n"])
+def test_loads_mods_with_more_threads(tmp_path: Path, before: str | None) -> None:
+    file = tmp_path / "config" / "fml.toml"
+    if before is not None:
+        file.parent.mkdir()
+        file.write_text(before)
+    add_loading_threads(tmp_path)
+    after = tomllib.loads(file.read_text())
+    assert after["maxThreads"] == LOADING_THREADS
+    assert ("dependencyOverrides" in after) == (before is not None)
+
+
+def test_says_why_the_bridge_stopped() -> None:
+    class Deaf:
+        def call(self, tool: str, **arguments: Any) -> str:
+            if tool == "instance_log":
+                return "other\nGame thread worker-1 has ended, stopping the HMC-MCP-Bridge bridge.\nother"
+            raise CheckFailed("headlessmc-mcp refused tools/call")
+
+    session: Any = Deaf()
+    with pytest.raises(CheckFailed, match=r"refused tools/call\nGame thread worker-1 has ended.*bridge.$"):
+        screenshot(session, "1")
 
 
 def test_opens_the_world_once_the_game_has_loaded(monkeypatch: pytest.MonkeyPatch) -> None:

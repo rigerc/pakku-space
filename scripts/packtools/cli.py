@@ -30,6 +30,7 @@ from . import (
     site_pages,
     spark,
     spark_perf,
+    worldgen,
 )
 from .core import PACKS, ROOT, Cancelled, CheckFailed, Pack, SetupError, say
 
@@ -107,18 +108,20 @@ def _parser() -> argparse.ArgumentParser:
 
     profile = commands.add_parser("profile")
     profile.add_argument("slug")
-    profile.add_argument("--seconds", type=int, default=60, help="length of each measurement, 5 to 300")
-    profile.add_argument("--load", type=int, default=1, help="multiplies the mobs and new terrain")
+    profile.add_argument("--seconds", type=int, help="length of each measurement, 5 to 300. Default: 60")
+    profile.add_argument("--load", type=int, help="multiplies the mobs")
     profile.add_argument("--save-baseline", action="store_true")
     profile.add_argument("--client", action="store_true", help="the game client instead of the server")
     profile.add_argument("--world", type=Path, metavar="FOLDER", help="a copy of this played world, as it is")
     profile.add_argument("--new-scene", action="store_true", help="with --client: build its world again")
-    profile.add_argument("--spark", action="store_true", help="the time per mod, in a run of its own")
+    profile.add_argument("--worldgen", action="store_true", help="how fast the server makes new terrain")
+    profile.add_argument("--spark", action="store_true", help="also the time per mod")
 
     comparison = commands.add_parser("profile-compare")
     comparison.add_argument("slug")
     comparison.add_argument("--client", action="store_true", help="the client's results")
     comparison.add_argument("--world", type=Path, metavar="FOLDER", help="the results of this played world")
+    comparison.add_argument("--worldgen", action="store_true", help="the results of new terrain")
 
     times = commands.add_parser("spark-report", help="show the time per mod from a profile that spark saved")
     times.add_argument("slug")
@@ -209,23 +212,14 @@ def _run(options: argparse.Namespace) -> int:
         case "test-all":
             return _test_all()
         case "profile":
-            if not 5 <= options.seconds <= 300 or options.load < 1:
-                raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
-            if options.world and options.load != 1:
-                raise SetupError("--load does not go with --world: nothing is added to a played world.")
-            if options.spark and (options.save_baseline or options.seconds < 30):
-                raise SetupError("--spark takes 30 seconds or more, and has no baseline.")
-            if options.new_scene and (options.world or not options.client):
-                raise SetupError("--new-scene goes with --client, and not with --world.")
-            pack, seconds, load, world = Pack(options.slug), options.seconds, options.load, options.world
-            if options.client:
-                client_perf.profile(pack, seconds, load, options.save_baseline, world, options.spark, options.new_scene)
-            elif options.spark:
-                spark_perf.profile(pack, seconds, load, world)
-            else:
-                perf.profile(pack, seconds, load, options.save_baseline, world)
+            _profile(options)
         case "profile-compare":
-            (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
+            if options.worldgen:
+                if options.client or options.world:
+                    raise SetupError("--worldgen does not go with --client or --world.")
+                worldgen.compare(Pack(options.slug))
+            else:
+                (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
         case "spark-report":
             spark.report(Pack(options.slug), options.file, options.client)
         case "pregen":
@@ -279,6 +273,33 @@ def _run(options: argparse.Namespace) -> int:
                 refresh_names=options.refresh_names,
             )
     return 0
+
+
+def _profile(options: argparse.Namespace) -> None:
+    if options.spark and options.save_baseline:
+        raise SetupError("--spark has no baseline of its own. Save one without it.")
+    others = (options.seconds, options.load, options.world, options.client or None)
+    if options.worldgen and any(other is not None for other in others):
+        raise SetupError("--worldgen does not go with --client, --world, --seconds or --load.")
+    seconds = 60 if options.seconds is None else options.seconds
+    load = 1 if options.load is None else options.load
+    if not 5 <= seconds <= 300 or load < 1:
+        raise SetupError("--seconds takes 5 to 300, and --load 1 or more.")
+    if options.world and load != 1:
+        raise SetupError("--load does not go with --world: nothing is added to a played world.")
+    if options.spark and seconds < 30:
+        raise SetupError("--spark takes 30 seconds or more.")
+    if options.new_scene and (options.world or not options.client):
+        raise SetupError("--new-scene goes with --client, and not with --world.")
+    pack, world = Pack(options.slug), options.world
+    if options.client:
+        client_perf.profile(pack, seconds, load, options.save_baseline, world, options.spark, options.new_scene)
+        return
+    test: perf.Test = worldgen.WorldgenTest() if options.worldgen else perf.TickTest(seconds, load, world)
+    if options.spark:
+        spark_perf.profile(pack, test)
+    else:
+        perf.profile(pack, test, options.save_baseline)
 
 
 def _test_all() -> int:

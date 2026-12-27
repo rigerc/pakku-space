@@ -56,12 +56,12 @@ test slug *options:
 test-all:
     @python3 -m packtools test-all
 
-# Profile a pack's server, or its client in a window [--client [--new-scene]] [--save-baseline] [--spark] [--seconds 60] [--load 1 | --world FOLDER]
+# Profile a pack's server, or its client in a window [--client [--new-scene]] [--save-baseline] [--spark] [--seconds 60] [--load 1 | --world FOLDER], or how fast it makes terrain --worldgen
 [no-cd]
 profile slug *options:
     @python3 -m packtools profile "$@"
 
-# Show what changed since the baseline [--client] [--world FOLDER]
+# Show what changed since the baseline [--client | --worldgen] [--world FOLDER]
 [no-cd]
 profile-compare slug *options:
     @python3 -m packtools profile-compare "$@"

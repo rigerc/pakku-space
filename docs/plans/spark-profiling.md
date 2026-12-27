@@ -73,7 +73,7 @@ On 2026-12-24, with spark 1.10.124.
 
 | Topic | Choice | Why |
 |---|---|---|
-| Where spark runs | A separate run, only with `--spark` | spark costs time itself. The tick times of `just profile` stay comparable with the baselines you have |
+| Where spark runs | Only with `--spark`. Since [`faster-profiling.md`](faster-profiling.md), that run first measures the ticks or the FPS with spark idle | spark costs time itself. The tick times of `just profile` stay comparable with the baselines you have |
 | Tools | `server_command` and `game_command` | In a client's own world, `spark` without the `c` would profile the server inside the game |
 | Route of `just profile --spark` | headlessmc-mcp for both sides, as the client profile already does | It is what an agent does by hand, so one route to maintain |
 | Reading the file | A small decoder in packtools | Packops no longer does it. A protobuf library would be the first dependency of packtools |

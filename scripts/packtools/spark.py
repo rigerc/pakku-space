@@ -6,6 +6,7 @@ spark itself only shows this on its website. The format is spark_sampler.proto i
 from __future__ import annotations
 
 import json
+import re
 import struct
 from collections import defaultdict
 from collections.abc import Iterator
@@ -15,6 +16,9 @@ from pathlib import Path
 from .core import CheckFailed, Pack, SetupError, check, pinned_mod, say
 
 SERVER_THREAD, CLIENT_THREAD = "Server thread", "Render thread"
+# The threads that make terrain, for C2ME and for the game itself. spark adds up those that differ only in their number.
+WORKERS = ("c2me-worker.*", "Worker-Main.*")
+WORKER_NAMES = "|".join(WORKERS)
 SAVED = Path("config/spark")
 # spark profiles in the background by default, which adds its own cost. And without --save-to-file it publishes the
 # profile on its website: with this address that fails, and spark saves the file instead.
@@ -51,6 +55,11 @@ class Node:
     children: list[int]
 
 
+def start_command(threads: tuple[str, ...] = ()) -> str:
+    """Without quotes, also around names with spaces: spark would take them as part of the name."""
+    return " ".join([START, *(f"--thread {name}" for name in threads), *(["--regex"] if threads else [])])
+
+
 def mods(pack: Pack) -> list[Path]:
     """spark, unless the pack ships it: the loader refuses two copies of a mod."""
     if any(project.name == "spark" and project.exported for project in pack.projects):
@@ -85,10 +94,19 @@ def newest(pack: Pack, client: bool) -> Path:
     return files[-1]
 
 
-def show(file: Path, profile: Profile, client: bool, fps: float | None = None) -> None:
-    say(f"{file}: {profile.ticks} ticks, {CLIENT_THREAD if client else SERVER_THREAD}.")
+def show(
+    file: Path,
+    profile: Profile,
+    client: bool,
+    fps: float | None = None,
+    chunks: int | None = None,
+    threads: str | None = None,
+) -> None:
+    say(f"{file}: {profile.ticks} ticks, {threads or (CLIENT_THREAD if client else SERVER_THREAD)}.")
     unit, divisor = "ms per server tick", float(profile.ticks)
-    if fps:
+    if chunks:
+        unit, divisor = "ms per new chunk", float(chunks)
+    elif fps:
         unit, divisor = "ms per frame", fps * profile.time / 1000
     elif client:
         # A client's ticks are not its frames, and the profile does not say how many frames there were.
@@ -112,6 +130,7 @@ def read(file: Path, thread: str) -> Profile:
 
 
 def parse(data: bytes, wanted: str) -> Profile:
+    """The threads whose name matches this expression, added up."""
     ticks = 0
     threads: list[bytes] = []
     # The mod of a class, of a method and of a line. Mixins put methods of one mod into the classes of another.
@@ -125,7 +144,7 @@ def parse(data: bytes, wanted: str) -> Profile:
             entry = dict(_fields(_bytes(value)))
             sources[number][_text(entry.get(1, b""))] = _text(entry.get(2, b""))
 
-    found = [thread for thread in threads if _name(thread) == wanted]
+    found = [thread for thread in threads if re.fullmatch(wanted, _name(thread))]
     names = ", ".join(sorted(map(_name, threads))) or "none"
     check(found, f"The profile has no {wanted}. Its threads: {names}.")
     check(ticks > 0, "The profile covers no ticks. Let spark run longer.")
