@@ -71,6 +71,10 @@ profile-compare slug *options:
 spark-report slug *options:
     @python3 -m packtools spark-report "$@"
 
+# Make a world and generate it in advance with Distant Horizons [--name pregen] [--seed S] [--radius 128] [--dimension minecraft:overworld]
+pregen slug *options:
+    @python3 -m packtools pregen "$@"
+
 # Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--fresh-keys] [--spark] [--server [--questpack ID] [--fresh-quests]]
 prepare slug *options:
     @python3 -m packtools prepare "$@"

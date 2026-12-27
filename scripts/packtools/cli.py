@@ -18,6 +18,7 @@ from . import (
     keybinds,
     levels,
     perf,
+    pregen,
     prepare,
     prism,
     process,
@@ -101,6 +102,15 @@ def _parser() -> argparse.ArgumentParser:
     times.add_argument("slug")
     times.add_argument("file", type=Path, nargs="?", help="default: the newest of the prepared server or client")
     times.add_argument("--client", action="store_true", help="the client's render thread")
+
+    world = commands.add_parser("pregen", help="make a world and generate it in advance")
+    world.add_argument("slug")
+    world.add_argument("--name", default="pregen", help="the folder of the world")
+    world.add_argument("--seed", help="default: a random one")
+    world.add_argument("--radius", type=int, default=128, help="in chunks around the spawn point, 32 or more")
+    world.add_argument(
+        "--dimension", action="append", metavar="ID", help=f"can be repeated; default: {pregen.OVERWORLD}"
+    )
 
     commands.add_parser("quests-pull").add_argument("slug")
     commands.add_parser("keymap", help="draw the keys of the running client").add_argument("slug")
@@ -194,6 +204,9 @@ def _run(options: argparse.Namespace) -> int:
             (client_perf if options.client else perf).compare(Pack(options.slug), options.world)
         case "spark-report":
             spark.report(Pack(options.slug), options.file, options.client)
+        case "pregen":
+            dimensions = options.dimension or [pregen.OVERWORLD]
+            pregen.pregen(Pack(options.slug), options.name, options.seed, options.radius, dimensions)
         case "prepare" if options.server:
             if options.fresh_keys:
                 raise SetupError("--fresh-keys goes with the client: a server has no keys.")

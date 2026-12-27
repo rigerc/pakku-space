@@ -9,6 +9,7 @@ This repo holds several independent Minecraft modpacks, managed with Pakku, in `
 - `bin/pakku <slug> <command>`: change a pack, such as `bin/pakku my-pack add jei`. Never use plain `pakku`: it runs a different, global copy.
 - `just check <slug>`: download, export and verify, and update the pack's `README.md`. Run it after every change to a pack.
 - `just test <slug> [--only server|client]`: export the pack, start and stop its server, then start its client in a window on the user's desktop. Read the chat messages at the end of the output: mods report problems there. `just test-all` checks and tests every pack.
+- `just pregen <slug> [--name N] [--seed S] [--radius 128] [--dimension ID]`: make a world in `.run/<slug>/worlds/<name>/` and generate it in advance with Distant Horizons. It can take hours and gigabytes, so agree on the radius with the user first. The same command continues an interrupted world.
 - `just readme [slug]`: write the short `README.md` of a pack, or of every pack, without the checks.
 - `just sites`: write the public pages to `site/`, to look at them. A push to `main` publishes them at <https://rigerc.github.io/pakku-space/>.
 - `just clean [slug]`: list leftovers that can be made again, such as caches, test folders and downloads of removed packs. `--yes` deletes them. `just remove <slug>` does the same for a whole pack. Use `--yes` only when the user asked for it.

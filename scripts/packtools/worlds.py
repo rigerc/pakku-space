@@ -1,4 +1,4 @@
-"""Reads and copies a world that somebody played, to profile the copy. The original is never changed."""
+"""Reads worlds, and copies one that somebody played, to profile the copy. The original is never changed."""
 
 from __future__ import annotations
 
@@ -7,6 +7,9 @@ import gzip
 import re
 import shutil
 import struct
+import zlib
+from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,6 +23,10 @@ MAX_DEPTH = 512
 # How NBT stores its numbers, by type.
 NUMBERS = {1: ">b", 2: ">h", 3: ">i", 4: ">q", 5: ">f", 6: ">d"}
 ARRAY_ITEMS = {7: 1, 11: 4, 12: 8}
+
+# The tag in a chunk that says how far it is generated.
+STATUS = b"\x08\x00\x06Status"
+SECTOR = 4096
 
 
 @dataclass(frozen=True)
@@ -60,6 +67,11 @@ def read(folder: Path) -> PlayedWorld:
     return PlayedWorld(folder, level.get("LastPlayed", 0), dimension, int(x // 1), int(z // 1))
 
 
+def spawn(folder: Path) -> tuple[int, int]:
+    level = _read_nbt(folder / "level.dat").get("Data", {})
+    return level.get("SpawnX", 0), level.get("SpawnZ", 0)
+
+
 def copy(world: PlayedWorld, target: Path) -> None:
     require_closed(world.folder)
     size = sum(file.stat().st_size for file in world.folder.rglob("*") if file.is_file())
@@ -80,6 +92,51 @@ def require_closed(folder: Path) -> None:
             fcntl.lockf(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
         except OSError:
             raise SetupError(f"A game has {folder} open. Close that world first.") from None
+
+
+# --- chunks ---------------------------------------------------------------------------------------
+
+
+def unfinished(regions: Path, chunks: Iterable[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Those of these chunks that are missing, or that Minecraft has not generated to the end."""
+    by_file = defaultdict(list)
+    for x, z in chunks:
+        by_file[x >> 5, z >> 5].append((x, z))
+    found = []
+    for (x, z), wanted in by_file.items():
+        file = regions / f"r.{x}.{z}.mca"
+        data = file.read_bytes() if file.is_file() else b""
+        found += [chunk for chunk in wanted if _status(file, data, *chunk) != "minecraft:full"]
+    return found
+
+
+def _status(file: Path, region: bytes, x: int, z: int) -> str | None:
+    """How far a chunk is generated, or None if it is not there or cannot be read."""
+    try:
+        (entry,) = struct.unpack_from(">I", region, 4 * ((x & 31) + (z & 31) * 32))
+        if entry == 0:
+            return None
+        start = (entry >> 8) * SECTOR
+        length, kind = struct.unpack_from(">IB", region, start)
+        data = region[start + 5 : start + 4 + length]
+        if kind & 128:
+            # Too large for the region file, so it has a file of its own.
+            data = file.with_name(f"c.{x}.{z}.mcc").read_bytes()
+        match kind & 127:
+            case 1:
+                data = gzip.decompress(data)
+            case 2:
+                data = zlib.decompress(data)
+            case 3:
+                pass
+            case _:
+                return None
+        # Reading only this tag is 20 times faster. Mods can use the same name deeper in the chunk.
+        if data.count(STATUS) == 1:
+            return _text(data, data.index(STATUS) + len(STATUS))[0]
+        return _value(data, 3 + int.from_bytes(data[1:3]), 10, 0)[0].get("Status")
+    except (OSError, EOFError, ValueError, IndexError, KeyError, struct.error, zlib.error):
+        return None
 
 
 # --- NBT, the format of Minecraft's saves ---------------------------------------------------------
