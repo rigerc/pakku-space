@@ -29,4 +29,10 @@ earlyWindowSquir = false
 #Using dependency overrides can cause issues. Use at your own risk.
 #Example dependency override for the mod with the id 'targetMod': dependency constraints (incompatibility clauses or restrictive version ranges) against mod 'dep1' are removed, and the mod will now load after the mod 'dep2'
 #dependencyOverrides.targetMod = ["-dep1", "+dep2"]
-dependencyOverrides = {}
+#TooManyRecipeViewers stands in for JEI and reports version 19.27. These mods ask for a newer JEI, see NOTES.md.
+[dependencyOverrides]
+ldlib2 = ["-jei"]
+polymorph = ["-jei"]
+sophisticatedcore = ["-jei"]
+sophisticatedbackpackscreateintegration = ["-jei"]
+sophisticatedstoragecreateintegration = ["-jei"]

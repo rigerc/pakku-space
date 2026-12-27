@@ -5288,43 +5288,6 @@
             ]
         },
         {
-            "pakku_id": "2NLpyyngGGza48cP",
-            "type": "MOD",
-            "side": "CLIENT",
-            "slug": {
-                "modrinth": "create-jei-compat"
-            },
-            "name": {
-                "modrinth": "Create JEI Compat"
-            },
-            "id": {
-                "modrinth": "1fkSpqmV"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "createjeicompat-1.0.3.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/1fkSpqmV/versions/H8zVoq1O/createjeicompat-1.0.3.jar",
-                    "id": "H8zVoq1O",
-                    "parent_id": "1fkSpqmV",
-                    "hashes": {
-                        "sha512": "04bac5a6f0c97776b400a0d636ff2e514706d0fdbffac48d1670588430298b138419951d3e359eed1d49a5c92b51e2b03875595ae1891e8f706fc4f60da7480b",
-                        "sha1": "3435d67651913cf2105a4994d9a6af2873df37ac"
-                    },
-                    "required_dependencies": [],
-                    "size": 34183,
-                    "date_published": "2026-07-29T14:58:29.217652Z"
-                }
-            ]
-        },
-        {
             "pakku_id": "ibd2CDnBZqzg3U7n",
             "pakku_links": [
                 "LRCvXpXjr5UzaFHj"
@@ -5682,6 +5645,50 @@
                     ],
                     "size": 1637517,
                     "date_published": "2026-12-22T20:48:31.817Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "RNsz3f4jzFd1AfUW",
+            "pakku_links": [
+                "LRCvXpXjr5UzaFHj",
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "modrinth": "create-sequenced-pager"
+            },
+            "name": {
+                "modrinth": "Create Sequenced Pager"
+            },
+            "id": {
+                "modrinth": "VRqoEYfn"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "create_sequenced_pager-1.0.2.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/VRqoEYfn/versions/k8CIhn7I/create_sequenced_pager-1.0.2.jar",
+                    "id": "k8CIhn7I",
+                    "parent_id": "VRqoEYfn",
+                    "hashes": {
+                        "sha512": "c0a0214587fb7b72ad4bf62b615930fa2df6c28ea0449f3bbe3015cdaf7d5915e6d8f8b1c3487663748d8670d334d449d8b02ccd01a69839e4149c418582bca5",
+                        "sha1": "26b0bbd1e7823e29cb6bf9ea0cb32ea610374476"
+                    },
+                    "required_dependencies": [
+                        "LNytGWDc",
+                        "fRiHVvU7"
+                    ],
+                    "size": 40000,
+                    "date_published": "2026-07-10T14:22:10.419218Z"
                 }
             ]
         },
@@ -9895,6 +9902,599 @@
             ]
         },
         {
+            "pakku_id": "G7ghue9YOhen6Aqn",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "emi",
+                "modrinth": "emi"
+            },
+            "name": {
+                "curseforge": "EMI",
+                "modrinth": "EMI"
+            },
+            "id": {
+                "curseforge": "580555",
+                "modrinth": "fRiHVvU7"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emi-1.1.24+1.21.1+neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8081/408/emi-1.1.24+1.21.1+neoforge.jar",
+                    "id": "8081408",
+                    "parent_id": "580555",
+                    "hashes": {
+                        "sha1": "3fd494b37027dfbc7f78414d7cbf251c9eb6738a",
+                        "md5": "e4aede758ec7c675d2255234df7ed4ff"
+                    },
+                    "required_dependencies": [],
+                    "size": 1111538,
+                    "date_published": "2026-05-13T06:32:09.470Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emi-1.1.24+1.21.1+neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/fRiHVvU7/versions/5sIPA1To/emi-1.1.24+1.21.1+neoforge.jar",
+                    "id": "5sIPA1To",
+                    "parent_id": "fRiHVvU7",
+                    "hashes": {
+                        "sha512": "f4c45ed686fe617311d6debadcb6ace5963e66f8cfe0cfed398231f081f87407070efc7a73c8b695d158f1d87a97180737b9107a46771e77df2bc9a7dc715ebd",
+                        "sha1": "3fd494b37027dfbc7f78414d7cbf251c9eb6738a"
+                    },
+                    "required_dependencies": [],
+                    "size": 1111538,
+                    "date_published": "2026-05-13T06:21:14.878169Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "WghZ2Y4BcQFIuSsB",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "emi-enchanting",
+                "modrinth": "emi-enchanting"
+            },
+            "name": {
+                "curseforge": "EMI Enchanting",
+                "modrinth": "EMI Enchanting"
+            },
+            "id": {
+                "curseforge": "936713",
+                "modrinth": "wbWoo11W"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emi_enchanting-0.1.2+1.21+neoforge.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/5733/125/emi_enchanting-0.1.2+1.21+neoforge.jar",
+                    "id": "5733125",
+                    "parent_id": "936713",
+                    "hashes": {
+                        "sha1": "02ad74769ffcec259fd9bb14a1760593f6182b5c",
+                        "md5": "8cf75c0d177098e4e2c8126260bfefc3"
+                    },
+                    "required_dependencies": [
+                        "580555"
+                    ],
+                    "size": 15680,
+                    "date_published": "2024-09-18T02:23:07.753Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emi_enchanting-0.1.2+1.21+neoforge.jar",
+                    "mc_versions": [
+                        "1.21",
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/wbWoo11W/versions/ZyJ6TKvh/emi_enchanting-0.1.2+1.21+neoforge.jar",
+                    "id": "ZyJ6TKvh",
+                    "parent_id": "wbWoo11W",
+                    "hashes": {
+                        "sha512": "90944c8ff897fa98d0323fe94e4053fb89f43cbaf4fd28d6ad58134cea1469c9398e0c0edd4328a5530e1578ad2286ec5822292bf9c587182e5606dbfff218be",
+                        "sha1": "02ad74769ffcec259fd9bb14a1760593f6182b5c"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7"
+                    ],
+                    "size": 15680,
+                    "date_published": "2024-09-18T02:20:17.475071Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "UCfKp870msjXzhM8",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn",
+                "LRCvXpXjr5UzaFHj"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "modrinth": "emi-for-create-stock"
+            },
+            "name": {
+                "modrinth": "EMI For Create Stock"
+            },
+            "id": {
+                "modrinth": "5Ez0Fy6f"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "emiforcreatestock-1.0.8.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/5Ez0Fy6f/versions/3WKi30ug/emiforcreatestock-1.0.8.jar",
+                    "id": "3WKi30ug",
+                    "parent_id": "5Ez0Fy6f",
+                    "hashes": {
+                        "sha512": "135d6efacf744cb379d2e01c30d7a0b70c625ef703a5c4b0d2a2d71b185cc5ee0060be1a0ec41b89d521f23640e20e7dc1f352bafbba5c64c8026322ce83e3d0",
+                        "sha1": "9da8265b45d0a929ec13b5c2b0dfa26ac7daa6ed"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7",
+                        "LNytGWDc"
+                    ],
+                    "size": 937377,
+                    "date_published": "2026-07-29T06:29:50.741524Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "IQBzwtRX5BkXCuL4",
+            "pakku_links": [
+                "C5IHIB3f94WgVYFM",
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "emi-loot",
+                "modrinth": "emi-loot"
+            },
+            "name": {
+                "curseforge": "EMI Loot",
+                "modrinth": "EMI Loot"
+            },
+            "id": {
+                "curseforge": "681783",
+                "modrinth": "qbbO7Jns"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emi_loot-0.7.10-1.21-neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9429/11/emi_loot-0.7.10-1.21-neoforge.jar",
+                    "id": "9429011",
+                    "parent_id": "681783",
+                    "hashes": {
+                        "sha1": "cbf4d9c414835fcb9b33b41bcac2044a14d41372",
+                        "md5": "fbff1658a99f25c36650198569813783"
+                    },
+                    "required_dependencies": [
+                        "1005914",
+                        "580555"
+                    ],
+                    "size": 466654,
+                    "date_published": "2026-11-04T00:13:33.437Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emi_loot-0.7.10+1.21+neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1",
+                        "1.21"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/qbbO7Jns/versions/kOwbrV11/emi_loot-0.7.10+1.21+neoforge.jar",
+                    "id": "kOwbrV11",
+                    "parent_id": "qbbO7Jns",
+                    "hashes": {
+                        "sha512": "9672e9a052a3999524f7b4a432eca8461f892b8f239616bdae1326bf153f67479269b14b385e69656d948639c704d7bca1dbe7a3431fc0255dd501062ff20e95",
+                        "sha1": "cbf4d9c414835fcb9b33b41bcac2044a14d41372"
+                    },
+                    "required_dependencies": [
+                        "hYykXjDp",
+                        "fRiHVvU7"
+                    ],
+                    "size": 466654,
+                    "date_published": "2026-11-03T23:57:26.727711Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "44i5bAqs876SoPhO",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "emi-recipe-sharing",
+                "modrinth": "emi-recipe-sharing"
+            },
+            "name": {
+                "curseforge": "EMI Recipe Sharing (EMIRS)",
+                "modrinth": "EMI Recipe Sharing (EMIRS)"
+            },
+            "id": {
+                "curseforge": "1587795",
+                "modrinth": "hAwuJJg9"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emirecipesharing-neoforge-1.21.1-1.0.4.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8946/986/emirecipesharing-neoforge-1.21.1-1.0.4.jar",
+                    "id": "8946986",
+                    "parent_id": "1587795",
+                    "hashes": {
+                        "sha1": "6f56249a582dbd87ee4c773e81b956d7886a4635",
+                        "md5": "8df3f78f09c466e2aae0cc111a538b9e"
+                    },
+                    "required_dependencies": [
+                        "580555"
+                    ],
+                    "size": 62541,
+                    "date_published": "2026-09-22T13:34:34.490Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emirecipesharing-neoforge-1.21.1-1.0.4.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/hAwuJJg9/versions/1ZPkYzR8/emirecipesharing-neoforge-1.21.1-1.0.4.jar",
+                    "id": "1ZPkYzR8",
+                    "parent_id": "hAwuJJg9",
+                    "hashes": {
+                        "sha512": "d81134e722a74f09263554fde7e5568806eadefbcce9d5a4dc2db36a8385c5e9a3a7f669341dd141ec148c324b1b73f419699eafaf33cef704480102f893c2c1",
+                        "sha1": "6f56249a582dbd87ee4c773e81b956d7886a4635"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7"
+                    ],
+                    "size": 62541,
+                    "date_published": "2026-09-22T13:34:34.233873Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "TwGyFI7Ku98lt6AD",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "emi-trades-reborn",
+                "modrinth": "emi-trades-reborn"
+            },
+            "name": {
+                "curseforge": "EMI Trades Reborn",
+                "modrinth": "EMI Trades Reborn"
+            },
+            "id": {
+                "curseforge": "1631085",
+                "modrinth": "jbECV090"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emitrades-reborn-2.0.0+mc1.21.1-neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8536/890/emitrades-reborn-2.0.0+mc1.21.1-neoforge.jar",
+                    "id": "8536890",
+                    "parent_id": "1631085",
+                    "hashes": {
+                        "sha1": "d9f465b94aaa07e67fdc2b88fdc52081a7f09dc9",
+                        "md5": "bf79afa6bfd58a49e6e2d1b4d178564a"
+                    },
+                    "required_dependencies": [
+                        "580555"
+                    ],
+                    "size": 34297,
+                    "date_published": "2026-07-29T22:55:25.150Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emitrades-reborn-2.0.0+mc1.21.1-neoforge.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/jbECV090/versions/VPRhN8yf/emitrades-reborn-2.0.0+mc1.21.1-neoforge.jar",
+                    "id": "VPRhN8yf",
+                    "parent_id": "jbECV090",
+                    "hashes": {
+                        "sha512": "680b6417a7043b5df2094630b1d779f5c3f15c4af718d73b1188c6544bddbb6afff5e1aa7e9701fd5e65c2e1e52267a8c16fe4681944c31df2092ab31482b716",
+                        "sha1": "d9f465b94aaa07e67fdc2b88fdc52081a7f09dc9"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7"
+                    ],
+                    "size": 34297,
+                    "date_published": "2026-07-29T22:50:21.348816Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "h6zdGnDOwjwwxUlz",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "emi-professions-emip",
+                "modrinth": "emi-professions-emip"
+            },
+            "name": {
+                "curseforge": "EMI professions (EMIP)",
+                "modrinth": "EMI professions (EMIP)"
+            },
+            "id": {
+                "curseforge": "1065904",
+                "modrinth": "LGVihYcz"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "EMIProfessions-neoforge-1.21.1-1.0.3.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/6231/426/EMIProfessions-neoforge-1.21.1-1.0.3.jar",
+                    "id": "6231426",
+                    "parent_id": "1065904",
+                    "hashes": {
+                        "sha1": "df830a2c4eae2cd8eaecb3445d10b86a3af0c759",
+                        "md5": "84d61696e4bad587e550f917a4427a1d"
+                    },
+                    "required_dependencies": [
+                        "580555"
+                    ],
+                    "size": 23544,
+                    "date_published": "2025-02-24T21:20:01.343Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "EMIProfessions-neoforge-1.21.1-1.0.3.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/LGVihYcz/versions/wGOa5uxT/EMIProfessions-neoforge-1.21.1-1.0.3.jar",
+                    "id": "wGOa5uxT",
+                    "parent_id": "LGVihYcz",
+                    "hashes": {
+                        "sha512": "f720f58590e3098459c27e3579f36a00b66443b7c089e3fa9ef1399ed17587d51b046c69e2f07f6e21089fc85d58881a5b224d94a1b2f4738a0c6cbb2dd9c798",
+                        "sha1": "db869b08e5d86188a259b2dfeeece6f94ea17630"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7"
+                    ],
+                    "size": 23543,
+                    "date_published": "2025-02-24T21:20:23.976915Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "evZKJ5U0N2bMTY7c",
+            "pakku_links": [
+                "jxAMJLUK5piEbWaX",
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "emixx",
+                "modrinth": "emixx"
+            },
+            "name": {
+                "curseforge": "EMI++",
+                "modrinth": "EMI++"
+            },
+            "id": {
+                "curseforge": "1335150",
+                "modrinth": "AWMWYMwC"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emixx-2.1.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://edge.forgecdn.net/files/8465/46/emixx-2.1.0.jar",
+                    "id": "8465046",
+                    "parent_id": "1335150",
+                    "hashes": {
+                        "sha1": "e7b9188675a1acfe6b7132cab2f941a3f2766208",
+                        "md5": "a9c59ea07cdd813044e9ac06e1ac8d4e"
+                    },
+                    "required_dependencies": [
+                        "351264",
+                        "580555"
+                    ],
+                    "size": 136465,
+                    "date_published": "2026-07-19T13:54:13.390Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emixx-2.1.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/AWMWYMwC/versions/AwvnugPB/emixx-2.1.0.jar",
+                    "id": "AwvnugPB",
+                    "parent_id": "AWMWYMwC",
+                    "hashes": {
+                        "sha512": "a44d9a9f3fd6a3112cafd84facbed8fc330ac7498f8be102d0ea1e12bb669b04728c8f89396d9225369bfe9141253429094c2bb23d548a0f7d79da0f24fd463a",
+                        "sha1": "e7b9188675a1acfe6b7132cab2f941a3f2766208"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7",
+                        "ordsPcFz"
+                    ],
+                    "size": 136465,
+                    "date_published": "2026-07-19T13:53:55.172024Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "AS8HHW3xC4t9YsPJ",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn",
+                "LRCvXpXjr5UzaFHj"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "emi-create-schematics",
+                "modrinth": "emi-create-schematics"
+            },
+            "name": {
+                "curseforge": "EMI: Create Schematics",
+                "modrinth": "EMI: Create Schematics"
+            },
+            "id": {
+                "curseforge": "940673",
+                "modrinth": "5bgqgixq"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "emi_create_schematics-1.1.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9924/414/emi_create_schematics-1.1.1.jar",
+                    "id": "9924414",
+                    "parent_id": "940673",
+                    "hashes": {
+                        "sha1": "369c0955ae3210c7e0e5fdac637cbb9dd25f994b",
+                        "md5": "b671864a98a958b0f712c9585ca47259"
+                    },
+                    "required_dependencies": [
+                        "580555",
+                        "328085"
+                    ],
+                    "size": 228737,
+                    "date_published": "2026-11-30T01:28:59.053Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "emi_create_schematics-1.1.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/5bgqgixq/versions/hGVRaiQ5/emi_create_schematics-1.1.1.jar",
+                    "id": "hGVRaiQ5",
+                    "parent_id": "5bgqgixq",
+                    "hashes": {
+                        "sha512": "bc71e6bfbd8ffe5bad9038302dcc155df5fe256011cc1ec5a24d77015ec84ebe46cd29d436ff2227eb94dfc04dc28eba358aa50ab825cff5a5641c9c6969f0f2",
+                        "sha1": "369c0955ae3210c7e0e5fdac637cbb9dd25f994b"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7",
+                        "LNytGWDc"
+                    ],
+                    "size": 228737,
+                    "date_published": "2026-11-30T01:29:00.247374Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "IMRSkSouHpKFyFX1",
             "pakku_links": [
                 "pQt6vVv35eULLQuc"
@@ -11082,6 +11682,74 @@
                     ],
                     "size": 152255,
                     "date_published": "2026-09-02T20:02:20.517Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "OJSqYokU6J6knUiL",
+            "pakku_links": [
+                "3cJ72tDIwiSDnVgH"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "fastsuite",
+                "modrinth": "fastsuite"
+            },
+            "name": {
+                "curseforge": "FastSuite",
+                "modrinth": "FastSuite"
+            },
+            "id": {
+                "curseforge": "475117",
+                "modrinth": "roccmqou"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "FastSuite-1.21.1-6.0.7.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/7527/945/FastSuite-1.21.1-6.0.7.jar",
+                    "id": "7527945",
+                    "parent_id": "475117",
+                    "hashes": {
+                        "sha1": "664e62684311f727f1fac18f0de28e5317874b7e",
+                        "md5": "010a9646123e843de2468805068f0c34"
+                    },
+                    "required_dependencies": [
+                        "283644"
+                    ],
+                    "size": 28193,
+                    "date_published": "2026-01-26T00:38:35Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "FastSuite-1.21.1-6.0.7.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/roccmqou/versions/OQZRQcDM/FastSuite-1.21.1-6.0.7.jar",
+                    "id": "OQZRQcDM",
+                    "parent_id": "roccmqou",
+                    "hashes": {
+                        "sha512": "16356d513a7569d3b6815c4697b916098e0fdfbe2f2d0189c19099e95569a363d1442607b32666c7028a2c702040bdaf18b4224bcc5a39fe32dc38b00947534f",
+                        "sha1": "9dd867fe29642d9e3f2f9059f1abf372936fbabc"
+                    },
+                    "required_dependencies": [
+                        "tCkE8p2N"
+                    ],
+                    "size": 28192,
+                    "date_published": "2026-06-19T01:19:32.689889Z"
                 }
             ]
         },
@@ -12571,106 +13239,65 @@
             ]
         },
         {
-            "pakku_id": "4nVxxgIioB911tzf",
-            "pakku_links": [
-                "o7ySMeQKTnmuICLj"
-            ],
+            "pakku_id": "vMDnwhIhku7qcN5l",
             "type": "MOD",
-            "side": "CLIENT",
+            "side": "BOTH",
             "slug": {
-                "curseforge": "jeioptimizer",
-                "modrinth": "jeioptimizer"
+                "curseforge": "jei-worldgen",
+                "modrinth": "jei-worldgen"
             },
             "name": {
-                "curseforge": "JEIOptimizer",
-                "modrinth": "JEIOptimizer"
+                "curseforge": "JEI / REI / EMI WorldGen",
+                "modrinth": "JEI / REI / EMI WorldGen"
             },
             "id": {
-                "curseforge": "1570444",
-                "modrinth": "GRvMb5oF"
+                "curseforge": "1509527",
+                "modrinth": "YYrsrQ6q"
             },
             "files": [
                 {
                     "type": "curseforge",
-                    "file_name": "jeioptimizer-1.21.1-1.2.3-19.76.jar",
+                    "file_name": "jeiworldgen-neoforge-1.21.1-1.4.5.jar",
                     "mc_versions": [
+                        "1.21",
                         "1.21.1"
                     ],
                     "loaders": [
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/10038/535/jeioptimizer-1.21.1-1.2.3-19.76.jar",
-                    "id": "10038535",
-                    "parent_id": "1570444",
+                    "url": "https://edge.forgecdn.net/files/8897/773/jeiworldgen-neoforge-1.21.1-1.4.5.jar",
+                    "id": "8897773",
+                    "parent_id": "1509527",
                     "hashes": {
-                        "sha1": "e9e76c0d03172bf43ab20fa819b36c3115fc8ccf",
-                        "md5": "9fc5a404e9809e7b257e3f1dc3d1baba"
+                        "sha1": "7a0e726a9ee2882c0d80f8c2554938f84f6b2e54",
+                        "md5": "734995292e1d91f0e0adb2ad15386a6c"
                     },
-                    "required_dependencies": [
-                        "238222"
-                    ],
-                    "size": 26844,
-                    "date_published": "2026-12-04T16:37:27.617Z"
+                    "required_dependencies": [],
+                    "size": 136508,
+                    "date_published": "2026-09-16T18:39:31.827Z"
                 },
                 {
                     "type": "modrinth",
-                    "file_name": "jeioptimizer-1.21.1-1.2.3-19.76.jar",
+                    "file_name": "jeiworldgen-neoforge-1.21.1-1.4.5.jar",
                     "mc_versions": [
+                        "1.21",
                         "1.21.1"
                     ],
                     "loaders": [
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/GRvMb5oF/versions/EaulIFkA/jeioptimizer-1.21.1-1.2.3-19.76.jar",
-                    "id": "EaulIFkA",
-                    "parent_id": "GRvMb5oF",
+                    "url": "https://cdn.modrinth.com/data/YYrsrQ6q/versions/oKAbbsF3/jeiworldgen-neoforge-1.21.1-1.4.5.jar",
+                    "id": "oKAbbsF3",
+                    "parent_id": "YYrsrQ6q",
                     "hashes": {
-                        "sha512": "65dcfc0c5596ec01a52cbdc4277878f2adae3ba0a1b5cc65d0516abca0aed7f9f47b7172adcc12406cf776c9707ecebc318b8c676a4e3bbe97dadf46766fe8e4",
-                        "sha1": "e9e76c0d03172bf43ab20fa819b36c3115fc8ccf"
+                        "sha512": "cc33e413499fa18be914993791f1c4815fae6dda740ce82be97f0fe82560d8841e419f4c1068d64e6d2ec52fba76bca6f39b9de120a6187b1408363a552abe12",
+                        "sha1": "7a0e726a9ee2882c0d80f8c2554938f84f6b2e54"
                     },
                     "required_dependencies": [],
-                    "size": 26844,
-                    "date_published": "2026-12-04T16:37:45.029901Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "4BR2qnO0yW14IROb",
-            "type": "MOD",
-            "slug": {
-                "curseforge": "jeiores"
-            },
-            "name": {
-                "curseforge": "JEIOres"
-            },
-            "id": {
-                "curseforge": "1425991"
-            },
-            "files": [
-                {
-                    "type": "curseforge",
-                    "file_name": "JEI Ores-1.21.1-1.0.0.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/8581/545/JEI Ores-1.21.1-1.0.0.jar",
-                    "id": "8581545",
-                    "parent_id": "1425991",
-                    "hashes": {
-                        "sha1": "6dc68da22265851f3c5e9e5fefb6e4288550ec08",
-                        "md5": "41af98442960e2683a8216193b76d8cb"
-                    },
-                    "required_dependencies": [
-                        "238222"
-                    ],
-                    "size": 123894,
-                    "date_published": "2026-08-05T10:23:38.747Z"
+                    "size": 136508,
+                    "date_published": "2026-09-16T18:30:43.196299Z"
                 }
             ]
         },
@@ -12915,202 +13542,6 @@
                     "required_dependencies": [],
                     "size": 166848,
                     "date_published": "2026-11-13T07:22:16.577Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "o7ySMeQKTnmuICLj",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "jei",
-                "curseforge": "jei"
-            },
-            "name": {
-                "modrinth": "Just Enough Items (JEI)",
-                "curseforge": "Just Enough Items (JEI)"
-            },
-            "id": {
-                "modrinth": "u6dRKJwZ",
-                "curseforge": "238222"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "jei-1.21.1-neoforge-19.76.1.484.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar",
-                    "id": "Eynzc0hl",
-                    "parent_id": "u6dRKJwZ",
-                    "hashes": {
-                        "sha512": "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8",
-                        "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de"
-                    },
-                    "required_dependencies": [
-                        "7tEfOcA7"
-                    ],
-                    "size": 7104181,
-                    "date_published": "2026-11-29T02:47:05.998845Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "jei-1.21.1-neoforge-19.76.1.484.jar",
-                    "mc_versions": [
-                        "1.21",
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/9882/346/jei-1.21.1-neoforge-19.76.1.484.jar",
-                    "id": "9882346",
-                    "parent_id": "238222",
-                    "hashes": {
-                        "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de",
-                        "md5": "b8a4a89d4b759188577967ce13f40082"
-                    },
-                    "required_dependencies": [
-                        "1689768"
-                    ],
-                    "size": 7104181,
-                    "date_published": "2026-11-29T02:46:18.817Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "9TpxnkmP5Ch8Xwhp",
-            "pakku_links": [
-                "o7ySMeQKTnmuICLj"
-            ],
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "just-enough-professions-jep",
-                "curseforge": "just-enough-professions-jep"
-            },
-            "name": {
-                "modrinth": "Just Enough Professions (JEP)",
-                "curseforge": "Just Enough Professions (JEP)"
-            },
-            "id": {
-                "modrinth": "kB56GtWA",
-                "curseforge": "417645"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "JustEnoughProfessions-neoforge-1.21.1-4.0.5.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/kB56GtWA/versions/Avs9oGLn/JustEnoughProfessions-neoforge-1.21.1-4.0.5.jar",
-                    "id": "Avs9oGLn",
-                    "parent_id": "kB56GtWA",
-                    "hashes": {
-                        "sha512": "2d9ecd7dbe8a676447009a6943b99f54bb732d084d220c09b79636293e67596f8e0ac1d1a849ad1077126b5e9da4aff31c5bfd81836459190c63b974500c8363",
-                        "sha1": "b97a7420738c2ac020ad15e8f6ac472aad288af2"
-                    },
-                    "required_dependencies": [
-                        "u6dRKJwZ"
-                    ],
-                    "size": 24879,
-                    "date_published": "2026-04-22T12:49:23.869158Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "JustEnoughProfessions-neoforge-1.21.1-4.0.5.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/7966/681/JustEnoughProfessions-neoforge-1.21.1-4.0.5.jar",
-                    "id": "7966681",
-                    "parent_id": "417645",
-                    "hashes": {
-                        "sha1": "439ea1baa5e3065e36e0e57422f22403918bb59f",
-                        "md5": "68ae6dbb6b7a88cd74c85025dd68cf12"
-                    },
-                    "required_dependencies": [
-                        "238222"
-                    ],
-                    "size": 24879,
-                    "date_published": "2026-04-22T12:49:06.810Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "Jox6maBgoD4wrlBp",
-            "type": "MOD",
-            "side": "CLIENT",
-            "slug": {
-                "modrinth": "just-enough-resources-jer",
-                "curseforge": "just-enough-resources-jer"
-            },
-            "name": {
-                "modrinth": "Just Enough Resources (JER)",
-                "curseforge": "Just Enough Resources (JER)"
-            },
-            "id": {
-                "modrinth": "uEfK2CXF",
-                "curseforge": "240630"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "alpha",
-                    "url": "https://cdn.modrinth.com/data/uEfK2CXF/versions/pTW8XhMJ/JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar",
-                    "id": "pTW8XhMJ",
-                    "parent_id": "uEfK2CXF",
-                    "hashes": {
-                        "sha512": "ac329fc1d1e6379cd519e7e3ffd0b2d0c83b2d8c6e1f402cd4cff837f79f90c6b26475ea2a4b84647f1ab2b977db1a5867e41c54d14c70b74b1bbc62e309fbc6",
-                        "sha1": "731f5673dcaaa861785c2e4596e6982503c7fcba"
-                    },
-                    "required_dependencies": [],
-                    "size": 301921,
-                    "date_published": "2026-11-05T10:58:44.117164Z"
-                },
-                {
-                    "type": "curseforge",
-                    "file_name": "JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "alpha",
-                    "url": "https://edge.forgecdn.net/files/9452/611/JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar",
-                    "id": "9452611",
-                    "parent_id": "240630",
-                    "hashes": {
-                        "sha1": "a4a0014003c87eeed0e812088a9ecde76140b155",
-                        "md5": "d0711f82572af28a26348f17a7477a48"
-                    },
-                    "required_dependencies": [],
-                    "size": 301921,
-                    "date_published": "2026-11-05T10:58:17.923Z"
                 }
             ]
         },
@@ -14526,43 +14957,22 @@
             ]
         },
         {
-            "pakku_id": "OouYvPZ1tqY7sr4p",
+            "pakku_id": "n8LdWgJ14Ze2e1wr",
             "type": "MOD",
             "side": "BOTH",
             "slug": {
-                "modrinth": "mezzconfig",
-                "curseforge": "mezzconfig"
+                "curseforge": "mezzconfig",
+                "modrinth": "mezzconfig"
             },
             "name": {
-                "modrinth": "MezzConfig",
-                "curseforge": "MezzConfig"
+                "curseforge": "MezzConfig",
+                "modrinth": "MezzConfig"
             },
             "id": {
-                "modrinth": "7tEfOcA7",
-                "curseforge": "1689768"
+                "curseforge": "1689768",
+                "modrinth": "7tEfOcA7"
             },
             "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
-                    "id": "SRjy4ICI",
-                    "parent_id": "7tEfOcA7",
-                    "hashes": {
-                        "sha512": "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396",
-                        "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd"
-                    },
-                    "required_dependencies": [],
-                    "size": 347841,
-                    "date_published": "2026-12-20T03:03:20.374259Z"
-                },
                 {
                     "type": "curseforge",
                     "file_name": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
@@ -14583,52 +14993,10 @@
                     "required_dependencies": [],
                     "size": 347841,
                     "date_published": "2026-12-20T03:03:01.477Z"
-                }
-            ]
-        },
-        {
-            "pakku_id": "GAIg5Db3vATNjudi",
-            "type": "MOD",
-            "side": "BOTH",
-            "slug": {
-                "modrinth": "mezzconfiggui",
-                "curseforge": "mezzconfiggui"
-            },
-            "name": {
-                "modrinth": "MezzConfigGUI",
-                "curseforge": "MezzConfigGUI"
-            },
-            "id": {
-                "modrinth": "BOHUKqOz",
-                "curseforge": "1700987"
-            },
-            "files": [
-                {
-                    "type": "modrinth",
-                    "file_name": "mezz_config_gui-1.21.1-neoforge-mc1.21.1-0.7.1.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "beta",
-                    "url": "https://cdn.modrinth.com/data/BOHUKqOz/versions/w3KJAJXs/mezz_config_gui-1.21.1-neoforge-mc1.21.1-0.7.1.jar",
-                    "id": "w3KJAJXs",
-                    "parent_id": "BOHUKqOz",
-                    "hashes": {
-                        "sha512": "f8b6825dadd82355efdaf2a4c2a04259a7b7bba8a258c5f48f36987a3016d31061638e4b127770be686d60a2a34fcff4b9d2d0bf8351c246a4099b0eb8beb9dc",
-                        "sha1": "4e830d13e6d605629e63a01f8ae1d8880796cba1"
-                    },
-                    "required_dependencies": [
-                        "7tEfOcA7"
-                    ],
-                    "size": 852635,
-                    "date_published": "2026-11-19T14:55:55.534113Z"
                 },
                 {
-                    "type": "curseforge",
-                    "file_name": "mezz_config_gui-1.21.1-neoforge-mc1.21.1-0.7.1.jar",
+                    "type": "modrinth",
+                    "file_name": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -14636,18 +15004,16 @@
                         "neoforge"
                     ],
                     "release_type": "beta",
-                    "url": "https://edge.forgecdn.net/files/9701/162/mezz_config_gui-1.21.1-neoforge-mc1.21.1-0.7.1.jar",
-                    "id": "9701162",
-                    "parent_id": "1700987",
+                    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+                    "id": "SRjy4ICI",
+                    "parent_id": "7tEfOcA7",
                     "hashes": {
-                        "sha1": "4e830d13e6d605629e63a01f8ae1d8880796cba1",
-                        "md5": "f391ae9e0155e8934b271fa01a1474e7"
+                        "sha512": "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396",
+                        "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd"
                     },
-                    "required_dependencies": [
-                        "1689768"
-                    ],
-                    "size": 852635,
-                    "date_published": "2026-11-19T14:55:44.743Z"
+                    "required_dependencies": [],
+                    "size": 347841,
+                    "date_published": "2026-12-20T03:03:20.374259Z"
                 }
             ]
         },
@@ -17452,52 +17818,28 @@
             ]
         },
         {
-            "pakku_id": "D4Lmaqo61CCKR8Sq",
+            "pakku_id": "796jn9iYhxPC75nX",
             "pakku_links": [
-                "o7ySMeQKTnmuICLj"
+                "G7ghue9YOhen6Aqn"
             ],
             "type": "MOD",
             "side": "BOTH",
             "slug": {
-                "modrinth": "refined-storage-jei-integration",
-                "curseforge": "refined-storage-jei-integration"
+                "curseforge": "refined-storage-emi-integration",
+                "modrinth": "refined-storage-emi-integration"
             },
             "name": {
-                "modrinth": "Refined Storage - JEI Integration",
-                "curseforge": "Refined Storage - JEI Integration"
+                "curseforge": "Refined Storage - EMI Integration",
+                "modrinth": "Refined Storage - EMI Integration"
             },
             "id": {
-                "modrinth": "VzR5wiLo",
-                "curseforge": "1230497"
+                "curseforge": "1230691",
+                "modrinth": "TCSDwmbf"
             },
             "files": [
                 {
-                    "type": "modrinth",
-                    "file_name": "refinedstorage-jei-integration-neoforge-1.0.0.jar",
-                    "mc_versions": [
-                        "1.21.1"
-                    ],
-                    "loaders": [
-                        "neoforge"
-                    ],
-                    "release_type": "release",
-                    "url": "https://cdn.modrinth.com/data/VzR5wiLo/versions/BYZmHubv/refinedstorage-jei-integration-neoforge-1.0.0.jar",
-                    "id": "BYZmHubv",
-                    "parent_id": "VzR5wiLo",
-                    "hashes": {
-                        "sha512": "95f91c5d634dd144c6acb8dcf946df47a1c09d348e987b00469acc8b5977c09a02f9810cc2d0636d07053c46f029cc3403c52c0759968a6a4673d643fd1543c2",
-                        "sha1": "40dd3e88285159c99d32f6b677af4d214f58b906"
-                    },
-                    "required_dependencies": [
-                        "u6dRKJwZ",
-                        "KDvYkUg3"
-                    ],
-                    "size": 58343,
-                    "date_published": "2025-03-28T11:48:29.196408Z"
-                },
-                {
                     "type": "curseforge",
-                    "file_name": "refinedstorage-jei-integration-neoforge-1.0.0.jar",
+                    "file_name": "refinedstorage-emi-integration-neoforge-1.0.0.jar",
                     "mc_versions": [
                         "1.21.1"
                     ],
@@ -17505,19 +17847,43 @@
                         "neoforge"
                     ],
                     "release_type": "release",
-                    "url": "https://edge.forgecdn.net/files/6359/14/refinedstorage-jei-integration-neoforge-1.0.0.jar",
-                    "id": "6359014",
-                    "parent_id": "1230497",
+                    "url": "https://edge.forgecdn.net/files/6360/283/refinedstorage-emi-integration-neoforge-1.0.0.jar",
+                    "id": "6360283",
+                    "parent_id": "1230691",
                     "hashes": {
-                        "sha1": "c9c7f27cd0a7d33eefd56edfad2a033898af9e3d",
-                        "md5": "1b33c242ade898720571dd5c7a871156"
+                        "sha1": "66302f8ea98bf4fb9c7beb948556bda98539b0cf",
+                        "md5": "6ea71cd8be1b369cc5162f40407e4330"
                     },
                     "required_dependencies": [
-                        "238222",
+                        "580555",
                         "243076"
                     ],
-                    "size": 58343,
-                    "date_published": "2025-03-28T11:48:38.190Z"
+                    "size": 43370,
+                    "date_published": "2025-03-28T17:40:33.867Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "refinedstorage-emi-integration-neoforge-1.0.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/TCSDwmbf/versions/zpz6Pcxn/refinedstorage-emi-integration-neoforge-1.0.0.jar",
+                    "id": "zpz6Pcxn",
+                    "parent_id": "TCSDwmbf",
+                    "hashes": {
+                        "sha512": "9e6f4e487c1a1b50e75074b3128a8d27f8dc94260db435aab0efceb41e5c13ca5d1e177d6b78153fa97253408acde0eff3dcb5427c2d28f5ab5fe2c40529e377",
+                        "sha1": "2d8ba2d110687b1f3bd7ea9498c5105f3858e7a4"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7",
+                        "KDvYkUg3"
+                    ],
+                    "size": 43370,
+                    "date_published": "2025-03-28T17:40:18.565157Z"
                 }
             ]
         },
@@ -17586,6 +17952,143 @@
                     ],
                     "size": 564833,
                     "date_published": "2026-10-13T18:11:21.633Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "paxUhiL4C3BwKWZK",
+            "pakku_links": [
+                "wIAt3lao67XbVhhn"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "regions-unexplored",
+                "modrinth": "regions-unexplored"
+            },
+            "name": {
+                "curseforge": "Regions Unexplored",
+                "modrinth": "Regions Unexplored"
+            },
+            "id": {
+                "curseforge": "659110",
+                "modrinth": "Tkikq67H"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "regions-unexplored-0.6.3-neoforge-21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/9252/522/regions-unexplored-0.6.3-neoforge-21.1.jar",
+                    "id": "9252522",
+                    "parent_id": "659110",
+                    "hashes": {
+                        "sha1": "adf717dbb032ccaf7d100c0ba71bdea0fb21755a",
+                        "md5": "f1e60aa4d1d689434e0f202517f822cf"
+                    },
+                    "required_dependencies": [],
+                    "size": 6641783,
+                    "date_published": "2026-10-19T05:16:35.807Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "regions-unexplored-0.6.3-neoforge-21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/Tkikq67H/versions/M9SMxdTX/regions-unexplored-0.6.3-neoforge-21.1.jar",
+                    "id": "M9SMxdTX",
+                    "parent_id": "Tkikq67H",
+                    "hashes": {
+                        "sha512": "744b7c37cfc7613c0c5f8507a309f61adcb117ab4ac1c572ea7b167fa7bc64d6ab0096ef7a1f0be7d33c0614cf01f76b88f25cf35936040938930c82c8f42501",
+                        "sha1": "adf717dbb032ccaf7d100c0ba71bdea0fb21755a"
+                    },
+                    "required_dependencies": [
+                        "XaDC71GB"
+                    ],
+                    "size": 6641783,
+                    "date_published": "2026-10-19T05:16:34.274865Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "h0KK9FG5ld8WZmED",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn",
+                "ZAoGb8GZEvbddRll"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "reliable-emi",
+                "modrinth": "reliable-emi"
+            },
+            "name": {
+                "curseforge": "Reliable EMI (REMI)",
+                "modrinth": "Reliable EMI (REMI)"
+            },
+            "id": {
+                "curseforge": "1411826",
+                "modrinth": "N9WucjHL"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "remi-neoforge-1.21.1-4.10.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10287/782/remi-neoforge-1.21.1-4.10.0.jar",
+                    "id": "10287782",
+                    "parent_id": "1411826",
+                    "hashes": {
+                        "sha1": "c3f48c4cf44c78413356228a15cf1582608a0a76",
+                        "md5": "5790d2e689dbc85c36f52322c7d72a2a"
+                    },
+                    "required_dependencies": [
+                        "580555",
+                        "667299"
+                    ],
+                    "size": 326714,
+                    "date_published": "2026-12-13T21:13:09.150Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "remi-neoforge-1.21.1-4.10.0.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/N9WucjHL/versions/S2Tpgv5Q/remi-neoforge-1.21.1-4.10.0.jar",
+                    "id": "S2Tpgv5Q",
+                    "parent_id": "N9WucjHL",
+                    "hashes": {
+                        "sha512": "be31674aa679e106a652e30ff9f361c32808c98e488dde9099dea46e99c06cf41200ac1b3c79db355a9e46eece7c7ec99cad9f8a7cc4109f9572997e4f719ffd",
+                        "sha1": "c3f48c4cf44c78413356228a15cf1582608a0a76"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7",
+                        "1eAoo2KR"
+                    ],
+                    "size": 326714,
+                    "date_published": "2026-12-13T21:13:09.241250Z"
                 }
             ]
         },
@@ -20726,6 +21229,74 @@
                     ],
                     "size": 21079,
                     "date_published": "2025-07-10T07:02:27.877Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "xNTn0F9q4mRfugvZ",
+            "pakku_links": [
+                "G7ghue9YOhen6Aqn"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "tmrv",
+                "modrinth": "tmrv"
+            },
+            "name": {
+                "curseforge": "TooManyRecipeViewers (TMRV)",
+                "modrinth": "TooManyRecipeViewers"
+            },
+            "id": {
+                "curseforge": "1194921",
+                "modrinth": "yFypjcfd"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "toomanyrecipeviewers-0.9.0+mc.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8336/857/toomanyrecipeviewers-0.9.0+mc.21.1.jar",
+                    "id": "8336857",
+                    "parent_id": "1194921",
+                    "hashes": {
+                        "sha1": "d82ca1db3f4323534b1ce5f43b94a5ae31f65edb",
+                        "md5": "43c678a25240ad380e308c4218c9b99a"
+                    },
+                    "required_dependencies": [
+                        "580555"
+                    ],
+                    "size": 1241625,
+                    "date_published": "2026-06-28T20:48:06.290Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "toomanyrecipeviewers-0.9.0+mc.21.1.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/yFypjcfd/versions/pEhG9g9P/toomanyrecipeviewers-0.9.0+mc.21.1.jar",
+                    "id": "pEhG9g9P",
+                    "parent_id": "yFypjcfd",
+                    "hashes": {
+                        "sha512": "d3f628928fd823dd65ffdfcf8097b5af873287616e85ce3bab7e777f6db5d5edbb792f509b8ac33e786191b5a53ea6fd8e72eab1ccaa738582ea45cdfccaa0b7",
+                        "sha1": "d82ca1db3f4323534b1ce5f43b94a5ae31f65edb"
+                    },
+                    "required_dependencies": [
+                        "fRiHVvU7"
+                    ],
+                    "size": 1241625,
+                    "date_published": "2026-06-28T20:48:09.478880Z"
                 }
             ]
         },

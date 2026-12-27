@@ -1,0 +1,55 @@
+{
+  "Hotkeys": {
+    "addSelectionBox": {
+      "keys": "COMMA,A"
+    },
+    "layerModeNext": {
+      "keys": "COMMA,PAGE_UP"
+    },
+    "layerModePrevious": {
+      "keys": "COMMA,PAGE_DOWN"
+    },
+    "openGuiMainMenu": {
+      "keys": "COMMA"
+    },
+    "openGuiMaterialList": {
+      "keys": "COMMA,L"
+    },
+    "openGuiSchematicPlacements": {
+      "keys": "COMMA,P"
+    },
+    "openGuiSchematicVerifier": {
+      "keys": "COMMA,V"
+    },
+    "openGuiSelectionManager": {
+      "keys": "COMMA,S"
+    },
+    "openGuiSettings": {
+      "keys": "COMMA,C"
+    },
+    "pickBlockToggle": {
+      "keys": "COMMA,BUTTON_3"
+    },
+    "rerenderSchematic": {
+      "keys": "F3,COMMA"
+    },
+    "selectionModeCycle": {
+      "keys": "LEFT_CONTROL,COMMA"
+    },
+    "toggleAllRendering": {
+      "keys": "COMMA,R"
+    },
+    "toggleSchematicRendering": {
+      "keys": "COMMA,G"
+    },
+    "toolEnabledToggle": {
+      "keys": "COMMA,T"
+    },
+    "openGuiAreaSettings": {
+      "keys": ""
+    },
+    "openGuiPlacementSettings": {
+      "keys": ""
+    }
+  }
+}

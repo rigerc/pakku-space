@@ -1,0 +1,420 @@
+{
+  "shares": [
+    {
+      "actions": [
+        "key.trade_cycling.cycle_trades",
+        "key.refinedstorage.focus_search_bar",
+        "key.sophisticatedcore.sort",
+        "key.sophisticatedcore.transfer_to_storage",
+        "deployer.key.value_edit_box",
+        "key.ponder.ponder",
+        "key.dashpanels.hold_to_open_wiki",
+        "key.saveToolbarActivator",
+        "key.loadToolbarActivator",
+        "key.embersquesting.fit",
+        "key.embersquesting.center",
+        "key.embersquesting.inbox",
+        "key.embersquesting.pin",
+        "powergrid.keyinfo.rotate_component",
+        "powergrid.keyinfo.place_trace",
+        "powergrid.keyinfo.delete_area",
+        "powergrid.keyinfo.pick_component",
+        "powergrid.keyinfo.switch_layer"
+      ],
+      "with": [
+        "create_radar.key.binocular.use",
+        "create_tweaked_controllers.keybind.controller_exit",
+        "create_tweaked_controllers.keybind.mouse_reset",
+        "creatorsword.keybinds.keybind.rotate_cogwheel",
+        "key.analogleverdrag.gear_reverse",
+        "key.back",
+        "key.buildinggadgets2.range",
+        "key.chat",
+        "key.chromeware.capri_rotate",
+        "key.create_aeronautics_toolgun.open_menu",
+        "key.create_aeronautics_toolgun.rotate_magnetic_object",
+        "key.create_flight_control.locator_menu",
+        "key.create_flight_control.tool_gun_menu",
+        "key.createbigcannons.pitch_mode",
+        "key.createthrusters.entity_launcher.cycle_power_mode",
+        "key.createthrusters.entity_launcher.detach",
+        "key.createthrusters.physics_staff.rotate",
+        "key.dashpanels.hold_move_camera",
+        "key.embersatlas.ping",
+        "key.embersquesting.rotate_preview",
+        "key.enderio.travel_staff",
+        "key.forward",
+        "key.icys-better-horses.call",
+        "key.icys-better-horses.cart_menu",
+        "key.icys-better-horses.gear",
+        "key.let_it_walk.crab",
+        "key.let_it_walk.dash",
+        "key.let_it_walk.grab",
+        "key.let_it_walk.lean_mode",
+        "key.let_it_walk.raise",
+        "key.pickItem",
+        "key.playerlist",
+        "key.punchy.inspect",
+        "key.refinedstorage.clear_crafting_grid_matrix_to_network",
+        "key.right",
+        "key.sable_schematic_api.blueprint_tool.open",
+        "key.sable_schematic_api.camera.open",
+        "key.sablecleanup.remote_turn",
+        "key.simpletoolbelt.radialMenu",
+        "key.socialInteractions",
+        "key.sophisticatedbackpacks.inventory_interaction",
+        "key.sophisticatedbackpacks.toggle_upgrade_2",
+        "key.special_ability",
+        "key.swapOffhand",
+        "key.synaxis.control_chair.toggle_input",
+        "key.synaxis.control_chair.toggle_view_lock",
+        "simulated.keyinfo.rotate_mode",
+        "zume.zoom"
+      ],
+      "reason": "Each works only in its own screen (quest book, trades, storage, circuit editor, tooltips, creative inventory), the others in the world"
+    },
+    {
+      "actions": [
+        "key.trade_cycling.cycle_trades",
+        "key.refinedstorage.focus_search_bar",
+        "key.sophisticatedcore.sort",
+        "key.sophisticatedcore.transfer_to_storage",
+        "deployer.key.value_edit_box",
+        "key.ponder.ponder",
+        "key.dashpanels.hold_to_open_wiki",
+        "key.saveToolbarActivator",
+        "key.loadToolbarActivator",
+        "key.embersquesting.fit",
+        "key.embersquesting.center",
+        "key.embersquesting.inbox",
+        "key.embersquesting.pin",
+        "powergrid.keyinfo.rotate_component",
+        "powergrid.keyinfo.place_trace",
+        "powergrid.keyinfo.delete_area",
+        "powergrid.keyinfo.pick_component",
+        "powergrid.keyinfo.switch_layer"
+      ],
+      "reason": "Each works only in its own screen, or on the item under the cursor"
+    },
+    {
+      "actions": [
+        "key.buildinggadgets2.range",
+        "key.buildinggadgets2.settings_menu",
+        "key.buildinggadgets2.undo",
+        "key.buildinggadgets2.anchor",
+        "creatorsword.keybinds.keybind.rotate_cogwheel",
+        "create_radar.key.binocular.use",
+        "create_radar.key.binocular.fire",
+        "simulated.keyinfo.rotate_mode",
+        "key.sable_schematic_api.blueprint_tool.open",
+        "key.sable_schematic_api.camera.open",
+        "key.create_aeronautics_toolgun.open_menu",
+        "key.create_aeronautics_toolgun.rotate_magnetic_object",
+        "key.create_flight_control.tool_gun_menu",
+        "key.create_flight_control.locator_menu",
+        "key.sablecleanup.remote_turn",
+        "key.tinyredstone.rotation_lock",
+        "key.synaxis.awe_in_wand.menu",
+        "key.dashpanels.hold_move_camera",
+        "key.createthrusters.entity_launcher.detach",
+        "key.createthrusters.entity_launcher.cycle_power_mode",
+        "key.createthrusters.entity_launcher.fire",
+        "key.createthrusters.entity_launcher.reel",
+        "key.createthrusters.physics_staff.lock",
+        "key.createthrusters.physics_staff.drag",
+        "key.createthrusters.physics_staff.rotate",
+        "key.createthrusters.diagnostic_tablet.cycle_mode",
+        "key.createthrusters.controller.hologram_depth"
+      ],
+      "reason": "Each needs its own tool in the hand"
+    },
+    {
+      "actions": [
+        "key.icys-better-horses.radial",
+        "key.icys-better-horses.gear",
+        "key.icys-better-horses.gear_down",
+        "key.let_it_walk.grab",
+        "key.let_it_walk.crab",
+        "key.let_it_walk.flight",
+        "key.let_it_walk.raise",
+        "key.let_it_walk.lower",
+        "key.let_it_walk.lean",
+        "key.let_it_walk.lean_mode",
+        "key.let_it_walk.dash",
+        "key.synaxis.control_chair.toggle_input",
+        "key.synaxis.control_chair.toggle_view_lock",
+        "key.synaxis.control_chair.reset_view",
+        "key.synaxis.control_chair.open_bindings",
+        "key.analogleverdrag.gear_reverse",
+        "key.analogleverdrag.gear_neutral",
+        "key.analogleverdrag.increase_signal",
+        "key.analogleverdrag.decrease_signal",
+        "create_lnl.keyinfo.raise_lift",
+        "create_lnl.keyinfo.lower_lift",
+        "create_lnl.keyinfo.c_lift",
+        "create_lnl.keyinfo.cc_lift",
+        "create_tweaked_controllers.keybind.mouse_reset",
+        "create_tweaked_controllers.keybind.controller_exit",
+        "create_tweaked_controllers.keybind.mouse_focus",
+        "key.createbigcannons.pitch_mode",
+        "key.createbigcannons.fire_controlled_cannon",
+        "key.create_sa.increase_reach",
+        "key.create_sa.decrease_reach",
+        "key.climbable_ropes.lock_rope_camera",
+        "key.gadgetsngizmos.camera.raycast",
+        "key.chromeware.capri_rotate",
+        "key.embersquesting.layer_up",
+        "key.embersquesting.layer_down",
+        "key.embersquesting.preview_left",
+        "key.embersquesting.preview_right",
+        "key.embersquesting.rotate_preview"
+      ],
+      "reason": "A player rides, drives, aims or places only one of these at a time"
+    },
+    {
+      "actions": [
+        "key.buildinggadgets2.range",
+        "key.buildinggadgets2.settings_menu",
+        "key.buildinggadgets2.undo",
+        "key.buildinggadgets2.anchor",
+        "creatorsword.keybinds.keybind.rotate_cogwheel",
+        "create_radar.key.binocular.use",
+        "create_radar.key.binocular.fire",
+        "simulated.keyinfo.rotate_mode",
+        "key.sable_schematic_api.blueprint_tool.open",
+        "key.sable_schematic_api.camera.open",
+        "key.create_aeronautics_toolgun.open_menu",
+        "key.create_aeronautics_toolgun.rotate_magnetic_object",
+        "key.create_flight_control.tool_gun_menu",
+        "key.create_flight_control.locator_menu",
+        "key.sablecleanup.remote_turn",
+        "key.tinyredstone.rotation_lock",
+        "key.synaxis.awe_in_wand.menu",
+        "key.dashpanels.hold_move_camera",
+        "key.createthrusters.entity_launcher.detach",
+        "key.createthrusters.entity_launcher.cycle_power_mode",
+        "key.createthrusters.entity_launcher.fire",
+        "key.createthrusters.entity_launcher.reel",
+        "key.createthrusters.physics_staff.lock",
+        "key.createthrusters.physics_staff.drag",
+        "key.createthrusters.physics_staff.rotate",
+        "key.createthrusters.diagnostic_tablet.cycle_mode",
+        "key.createthrusters.controller.hologram_depth"
+      ],
+      "with": [
+        "key.let_it_walk.grab",
+        "key.let_it_walk.crab",
+        "key.let_it_walk.flight",
+        "key.let_it_walk.raise",
+        "key.let_it_walk.lower",
+        "key.let_it_walk.lean",
+        "key.let_it_walk.lean_mode",
+        "key.let_it_walk.dash",
+        "key.synaxis.control_chair.toggle_input",
+        "key.synaxis.control_chair.toggle_view_lock",
+        "key.synaxis.control_chair.reset_view",
+        "key.synaxis.control_chair.open_bindings",
+        "key.analogleverdrag.gear_reverse",
+        "key.analogleverdrag.gear_neutral",
+        "key.analogleverdrag.increase_signal",
+        "key.analogleverdrag.decrease_signal",
+        "create_lnl.keyinfo.raise_lift",
+        "create_lnl.keyinfo.lower_lift",
+        "create_lnl.keyinfo.c_lift",
+        "create_lnl.keyinfo.cc_lift",
+        "create_tweaked_controllers.keybind.mouse_reset",
+        "create_tweaked_controllers.keybind.controller_exit",
+        "create_tweaked_controllers.keybind.mouse_focus",
+        "key.createbigcannons.pitch_mode",
+        "key.createbigcannons.fire_controlled_cannon",
+        "key.create_sa.increase_reach",
+        "key.create_sa.decrease_reach",
+        "key.climbable_ropes.lock_rope_camera",
+        "key.gadgetsngizmos.camera.raycast",
+        "key.chromeware.capri_rotate",
+        "key.embersquesting.layer_up",
+        "key.embersquesting.layer_down",
+        "key.embersquesting.preview_left",
+        "key.embersquesting.preview_right",
+        "key.embersquesting.rotate_preview"
+      ],
+      "reason": "Rare overlap, accepted: a tool in the hand while seated at vehicle or machine controls"
+    },
+    {
+      "actions": [
+        "create.keyinfo.toolmenu",
+        "create.keyinfo.toolbelt",
+        "create.keyinfo.alt_modifier",
+        "railways.keyinfo.bogey_menu",
+        "railways.keyinfo.cycle_menu",
+        "keyinfo.copycats.fill_copycat",
+        "dndesires.keyinfo.saw_active",
+        "dndesires.keyinfo.drill_active",
+        "createcasing.keyinfo.material_selector"
+      ],
+      "reason": "Create's hold key: its addons follow it, and each menu needs its own tool or block"
+    },
+    {
+      "actions": [
+        "key.tinyredstone.rotation_lock",
+        "key.synaxis.awe_in_wand.menu",
+        "key.createthrusters.diagnostic_tablet.cycle_mode",
+        "key.createthrusters.controller.hologram_depth",
+        "key.let_it_walk.lean",
+        "create_tweaked_controllers.keybind.mouse_focus",
+        "key.climbable_ropes.lock_rope_camera"
+      ],
+      "with": [
+        "create.keyinfo.toolmenu",
+        "create.keyinfo.toolbelt",
+        "create.keyinfo.alt_modifier",
+        "railways.keyinfo.bogey_menu",
+        "railways.keyinfo.cycle_menu",
+        "keyinfo.copycats.fill_copycat",
+        "dndesires.keyinfo.saw_active",
+        "dndesires.keyinfo.drill_active",
+        "createcasing.keyinfo.material_selector"
+      ],
+      "reason": "Hold key for one tool or vehicle; Create's menus need a nearby toolbox, a schematic or their own tool"
+    },
+    {
+      "actions": [
+        "key.sprint",
+        "key.icys-better-horses.free_look",
+        "powergrid.keyinfo.alternate_wire_placement",
+        "create.keyinfo.ctrl_modifier",
+        "key.gadgetsngizmos.camera.exit",
+        "key.createthrusters.entity_launcher.lengthen",
+        "key.createthrusters.entity_launcher.dismount",
+        "key.createthrusters.physics_staff.fast_distance",
+        "key.createthrusters.controller.hologram_snap"
+      ],
+      "reason": "Hold modifiers on the sprint key, on purpose"
+    },
+    {
+      "actions": [
+        "key.sneak",
+        "key.hypertube.tube_escape",
+        "key.jade.show_details",
+        "create.keyinfo.shift_modifier",
+        "key.aeroworks.joystick.free_camera",
+        "key.createthrusters.claw.escape"
+      ],
+      "reason": "Hold modifiers and exits on the sneak key, on purpose"
+    },
+    {
+      "actions": [
+        "key.jump",
+        "key.create_sa.flying",
+        "key.createthrusters.entity_launcher.shorten"
+      ],
+      "reason": "Up and shorten on the jump key, on purpose"
+    },
+    {
+      "actions": [
+        "key.attack",
+        "key.use",
+        "key.chromeware.right_arm",
+        "key.chromeware.left_arm"
+      ],
+      "with": [
+        "create_radar.key.binocular.fire",
+        "key.createthrusters.physics_staff.lock",
+        "key.createthrusters.entity_launcher.fire",
+        "key.createthrusters.entity_launcher.reel",
+        "key.createthrusters.physics_staff.drag",
+        "key.createbigcannons.fire_controlled_cannon",
+        "key.gadgetsngizmos.camera.raycast",
+        "key.chromeware.right_arm",
+        "key.chromeware.left_arm"
+      ],
+      "reason": "Tools, cannons and cyberware arms take over the attack and use buttons, on purpose"
+    },
+    {
+      "actions": [
+        "key.let_it_walk.dash"
+      ],
+      "with": [
+        "key.swapOffhand"
+      ],
+      "reason": "The walker blocks swap hands while it is piloted"
+    },
+    {
+      "actions": [
+        "key.playerlist"
+      ],
+      "with": [
+        "simulated.keyinfo.rotate_mode",
+        "key.sable_schematic_api.blueprint_tool.open",
+        "key.sable_schematic_api.camera.open",
+        "key.create_aeronautics_toolgun.open_menu",
+        "key.create_aeronautics_toolgun.rotate_magnetic_object",
+        "key.create_flight_control.tool_gun_menu",
+        "key.create_flight_control.locator_menu",
+        "key.sablecleanup.remote_turn",
+        "key.createthrusters.physics_staff.rotate",
+        "key.let_it_walk.lean_mode",
+        "create_tweaked_controllers.keybind.controller_exit",
+        "key.chromeware.capri_rotate"
+      ],
+      "reason": "Holding it only shows the player list; the walker blocks even that"
+    },
+    {
+      "actions": [
+        "key.analogleverdrag.gear_1"
+      ],
+      "with": [
+        "key.hotbar.1"
+      ],
+      "reason": "Gears work only while holding a gearbox lever"
+    },
+    {
+      "actions": [
+        "key.analogleverdrag.gear_2"
+      ],
+      "with": [
+        "key.hotbar.2"
+      ],
+      "reason": "Gears work only while holding a gearbox lever"
+    },
+    {
+      "actions": [
+        "key.analogleverdrag.gear_3"
+      ],
+      "with": [
+        "key.hotbar.3"
+      ],
+      "reason": "Gears work only while holding a gearbox lever"
+    },
+    {
+      "actions": [
+        "key.analogleverdrag.gear_4"
+      ],
+      "with": [
+        "key.hotbar.4"
+      ],
+      "reason": "Gears work only while holding a gearbox lever"
+    },
+    {
+      "actions": [
+        "key.analogleverdrag.gear_5"
+      ],
+      "with": [
+        "key.hotbar.5"
+      ],
+      "reason": "Gears work only while holding a gearbox lever"
+    }
+  ],
+  "hidden": {
+    "key.keyboard.r": "EMI recipes (screens only)",
+    "key.keyboard.u": "EMI uses (screens only)",
+    "key.keyboard.a": "EMI favourite (screens only)",
+    "key.keyboard.comma": "Forgematica menu and combinations",
+    "key.keyboard.f4": "Tweakerge free camera",
+    "key.keyboard.f7": "MiniHUD light overlay",
+    "key.keyboard.i": "Forgematica info overlay (hold)",
+    "key.keyboard.page.up": "Forgematica layer up",
+    "key.keyboard.page.down": "Forgematica layer down",
+    "key.keyboard.right.control": "Forgematica overlay through blocks (hold)"
+  }
+}
