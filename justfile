@@ -71,9 +71,13 @@ profile-compare slug *options:
 spark-report slug *options:
     @python3 -m packtools spark-report "$@"
 
-# Make a world and generate it in advance with Distant Horizons [--name pregen] [--radius 128] [--dimension minecraft:overworld] [--seed S] [--world-type amplified] [--biome minecraft:desert] [--no-structures]
+# Make a world, generate it in advance with Distant Horizons and zip it [--name pregen] [--radius 128] [--dimension minecraft:overworld] [--seed S] [--world-type amplified] [--biome minecraft:desert] [--no-structures] [--no-zip]
 pregen slug *options:
     @python3 -m packtools pregen "$@"
+
+# Zip a world that `just pregen` made: just zip-world my-pack [name]
+zip-world slug *name:
+    @python3 -m packtools zip-world "$@"
 
 # Install a pack for headlessmc-mcp, which agents launch it with [--packops] [--fresh-keys] [--spark] [--server [--questpack ID] [--fresh-quests]]
 prepare slug *options:

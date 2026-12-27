@@ -146,6 +146,11 @@ def _parser() -> argparse.ArgumentParser:
     world.add_argument(
         "--dimension", action="append", metavar="ID", help=f"can be repeated; default: {pregen.OVERWORLD}"
     )
+    world.add_argument("--no-zip", action="store_true", help="only the folder, without a zip file of it")
+
+    pack_world = commands.add_parser("zip-world", help="zip a world that pregen made")
+    pack_world.add_argument("slug")
+    pack_world.add_argument("name", nargs="?", default="pregen", help="the folder of the world")
 
     commands.add_parser("quests-pull").add_argument("slug")
     commands.add_parser("keymap", help="draw the keys of the running client").add_argument("slug")
@@ -235,7 +240,11 @@ def _run(options: argparse.Namespace) -> int:
         case "pregen":
             dimensions = options.dimension or [pregen.OVERWORLD]
             settings = pregen.Settings(options.seed, options.world_type, options.biome, options.structures)
-            pregen.pregen(Pack(options.slug), options.name, settings, options.radius, dimensions)
+            pregen.pregen(
+                Pack(options.slug), options.name, settings, options.radius, dimensions, zipped=not options.no_zip
+            )
+        case "zip-world":
+            pregen.zip_world(Pack(options.slug), options.name)
         case "prepare" if options.server:
             if options.fresh_keys:
                 raise SetupError("--fresh-keys goes with the client: a server has no keys.")
