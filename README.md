@@ -103,18 +103,27 @@ Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` i
 
 ### Worlds generated in advance
 
-`just pregen my-pack` makes a new world and lets Distant Horizons generate the area around its spawn point, on a server of its own. The pack needs Distant Horizons. The finished world is in `.run/my-pack/worlds/<name>/`: copy that folder into `saves/` of the game, or use it as the `world/` of a server. Its `pregen.json` records the seed, the area and the mods. Play it with the same version of Distant Horizons.
+`just pregen my-pack` makes a new world and lets Distant Horizons generate the area around its spawn point, on a server of its own. The pack needs Distant Horizons. The finished world is in `worlds/my-pack/<name>/`, which Git ignores: copy that folder into `saves/` of the game, or use it as the `world/` of a server. Its `pregen.json` records the settings, the area and the mods. Play it with the same version of Distant Horizons.
 
 | Option | Default | |
 |---|---|---|
 | `--name` | `pregen` | The folder of the world |
 | `--seed` | Random | A number or text |
+| `--world-type` | `normal` | `large_biomes`, `amplified`, `flat`, or the ID of one that a mod adds |
+| `--biome` | All | One biome for the whole overworld, such as `desert` or `some_mod:some_biome` |
+| `--no-structures` | With them | No villages, mineshafts and so on |
 | `--radius` | 128 | In chunks, 32 or more. The area is a square |
 | `--dimension` | `minecraft:overworld` | Can be repeated, for example with `minecraft:the_nether` |
 
+```bash
+just pregen my-pack --name peaks --radius 64 --seed 42 --world-type amplified --biome snowy_slopes --no-structures
+```
+
+`--biome` goes with the types `normal`, `large_biomes` and `amplified`, and adds a small data pack to the world. The command stops when the pack makes another kind of world than you asked for. Without `--world-type` and `--no-structures`, the pack's own `server.properties` decides.
+
 Agents have a command for it: `/pregen my-pack 128`.
 
-To continue after Ctrl-C or a failure, run the same command again. The unfinished world is in `.run/my-pack/pregen/<name>/`, and `just clean` does not delete it. The command stops by itself when less than 3 GB of disk space is left.
+To continue after Ctrl-C or a failure, run the same command again. A world keeps the settings that it was started with. The unfinished world is in `.run/my-pack/pregen/<name>/`, and `just clean` does not delete it. The command stops by itself when less than 3 GB of disk space is left.
 
 A radius of 128 took 25 minutes and 1 GB with `lunarshore`. A radius of 256 takes about four times as much. Other packs differ. Do it after the last change to the mods that make terrain: later changes leave visible borders.
 

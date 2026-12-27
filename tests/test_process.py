@@ -10,7 +10,7 @@ import pytest
 
 from packtools.core import CheckFailed, Pack, SetupError, extract
 from packtools.instance import MARKER, _write_properties, prepare
-from packtools.process import Game
+from packtools.process import BAD_DATA, Game
 
 ECHO = 'echo \'Done (1s)\'; while read line; do echo "got $line"; [ "$line" = stop ] && exit 0; done'
 
@@ -39,6 +39,12 @@ def test_an_early_exit_is_reported_with_the_log(tmp_path: Path) -> None:
 def test_waiting_ends(tmp_path: Path) -> None:
     with game(tmp_path, "sleep 30") as running, pytest.raises(CheckFailed, match="nothing after"):
         running.wait_for("Done (", 0.5, "start")
+
+
+def test_does_not_wait_for_a_server_that_gave_up(tmp_path: Path) -> None:
+    script = f'echo "{BAD_DATA}. Reset to vanilla"; sleep 30'
+    with game(tmp_path, script) as running, pytest.raises(CheckFailed, match="cannot load its data packs"):
+        running.wait_for("Done (", 5, "start")
 
 
 def test_nothing_is_left_running(tmp_path: Path) -> None:

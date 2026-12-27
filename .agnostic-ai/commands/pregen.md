@@ -1,6 +1,6 @@
 ---
 description: Make a world for a pack and generate it in advance with Distant Horizons
-argument-hint: <pack> [radius] [--name N] [--seed S] [--dimension ID]
+argument-hint: <pack> [radius] [--name N] [--dimension ID] [--seed S] [--world-type ID] [--biome ID] [--no-structures]
 ---
 
 # Generate a world in advance
@@ -17,14 +17,17 @@ The arguments are what the user wrote after the name of this command.
 - **pack**: a folder in `packs/`. If it is missing, take the pack this conversation is about, or else ask.
 - **radius**: a number on its own, or `--radius N`. In chunks around the spawn point; the area is a square.
   Default 128, at least 32.
+- **Kind of world**: `--world-type` takes `normal`, `large_biomes`, `amplified`, `flat` or the ID of a type that a mod
+  adds. `--biome` makes the whole overworld one biome, and `--no-structures` leaves out villages and the like. If the
+  user describes a world in words, choose the options, and look up the ID of a modded biome in the mod's jar.
 - Everything else goes to the command as it is. Without `--name`, the world is called `pregen`.
 
 Stop if an argument is none of these. Quote a seed that is text.
 
 ## Steps
 
-1. **Is there something to continue?** Look at `.run/<pack>/pregen/` and `.run/<pack>/worlds/`. An unfinished
-   world of this name is continued, so leave out `--seed`. For a finished one, choose another `--name`. Never
+1. **Is there something to continue?** Look at `.run/<pack>/pregen/` and `worlds/<pack>/`. An unfinished world
+   of this name is continued with its own settings, so leave out `--seed` and the kind of world. For a finished one, choose another `--name`. Never
    delete or move a world to make room for the new one.
 2. **Tell the user what it takes**, for each dimension, and the free disk space:
 
@@ -47,7 +50,7 @@ Stop if an argument is none of these. Quote a seed that is text.
 
    Look at the output once after a few minutes, to see that it generates. Do not start a game meanwhile. If your
    own time limit ends it, run the same command again: it continues.
-5. **Report** the folder of the world, its seed and centre from `pregen.json`, its size, and that it is played by
+5. **Report** the folder of the world, its settings and centre from `pregen.json`, its size, and that it is played by
    copying the folder into `saves/`.
 
 ## When it fails
@@ -56,4 +59,6 @@ Stop if an argument is none of these. Quote a seed that is text.
   continues it. Free disk space first if that was the reason; `just clean` lists what can go.
 - Too little memory: tell the user. `PACK_SERVER_MEMORY=6G just pregen ...` allows less for one run.
 - `has no Distant Horizons`: the command needs that mod. Do not add it without asking.
+- `has no world type`, `has no biome` or `did not get`: the world would have been another one, so it was deleted.
+  Correct the ID.
 - Never call a world complete that the command did not call complete.

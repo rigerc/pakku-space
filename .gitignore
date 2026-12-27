@@ -57,6 +57,9 @@
 /.cache/
 /.perf/
 
+# Worlds made by just pregen
+/worlds/
+
 # Public pages, built by just sites and by .github/workflows/site.yml
 /site/
 

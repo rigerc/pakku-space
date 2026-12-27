@@ -131,7 +131,17 @@ def _parser() -> argparse.ArgumentParser:
     world = commands.add_parser("pregen", help="make a world and generate it in advance")
     world.add_argument("slug")
     world.add_argument("--name", default="pregen", help="the folder of the world")
-    world.add_argument("--seed", help="default: a random one")
+    world.add_argument("--seed", help="a number or text; default: a random one")
+    world.add_argument(
+        "--world-type",
+        type=pregen.game_id,
+        metavar="ID",
+        help="normal, large_biomes, amplified, flat, or one that a mod adds",
+    )
+    world.add_argument("--biome", type=pregen.game_id, metavar="ID", help="make the whole overworld this biome")
+    world.add_argument(
+        "--structures", action=argparse.BooleanOptionalAction, help="villages, mineshafts and so on; default: with them"
+    )
     world.add_argument("--radius", type=int, default=128, help="in chunks around the spawn point, 32 or more")
     world.add_argument(
         "--dimension", action="append", metavar="ID", help=f"can be repeated; default: {pregen.OVERWORLD}"
@@ -224,7 +234,8 @@ def _run(options: argparse.Namespace) -> int:
             spark.report(Pack(options.slug), options.file, options.client)
         case "pregen":
             dimensions = options.dimension or [pregen.OVERWORLD]
-            pregen.pregen(Pack(options.slug), options.name, options.seed, options.radius, dimensions)
+            settings = pregen.Settings(options.seed, options.world_type, options.biome, options.structures)
+            pregen.pregen(Pack(options.slug), options.name, settings, options.radius, dimensions)
         case "prepare" if options.server:
             if options.fresh_keys:
                 raise SetupError("--fresh-keys goes with the client: a server has no keys.")

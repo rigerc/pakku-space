@@ -74,6 +74,12 @@ def spawn(folder: Path) -> tuple[int, int]:
     return level.get("SpawnX", 0), level.get("SpawnZ", 0)
 
 
+def overworld_generator(folder: Path) -> dict[str, Any]:
+    """What makes the terrain of the overworld, as the game saved it."""
+    settings = _read_nbt(folder / "level.dat").get("Data", {}).get("WorldGenSettings", {})
+    return settings.get("dimensions", {}).get("minecraft:overworld", {}).get("generator", {})
+
+
 def copy(world: PlayedWorld, target: Path) -> None:
     require_closed(world.folder)
     size = sum(file.stat().st_size for file in world.folder.rglob("*") if file.is_file())
