@@ -109,9 +109,11 @@ Packops is the newest jar found in `~/.t3/projects/packops`. Set `PACKOPS_DIR` i
 | `--radius` | 128 | In chunks, 32 or more. The area is a square |
 | `--dimension` | `minecraft:overworld` | Can be repeated, for example with `minecraft:the_nether` |
 
+Agents have a command for it: `/pregen my-pack 128`.
+
 To continue after Ctrl-C or a failure, run the same command again. The unfinished world is in `.run/my-pack/pregen/<name>/`, and `just clean` does not delete it. The command stops by itself when less than 3 GB of disk space is left.
 
-A radius of 128 takes roughly half an hour and 1 GB, and a radius of 256 four times as much. This is estimated from a radius of 32 with `lunarshore`, so other packs differ. Do it after the last change to the mods that make terrain: later changes leave visible borders.
+A radius of 128 took 25 minutes and 1 GB with `lunarshore`. A radius of 256 takes about four times as much. Other packs differ. Do it after the last change to the mods that make terrain: later changes leave visible borders.
 
 The world is only called complete when every chunk is finished and has distant terrain. Distant Horizons reports success too early, and with the settings of most packs it saves no chunks. The command changes those settings on its own server only, and turns off Turbo for Distant Horizons there, which would also keep chunks from being saved.
 

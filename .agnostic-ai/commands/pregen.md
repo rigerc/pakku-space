@@ -1,0 +1,59 @@
+---
+description: Make a world for a pack and generate it in advance with Distant Horizons
+argument-hint: <pack> [radius] [--name N] [--seed S] [--dimension ID]
+---
+
+# Generate a world in advance
+
+::targets claude opencode pi
+Arguments: `$ARGUMENTS`
+::end
+::target codex
+The arguments are what the user wrote after the name of this command.
+::end
+
+## Arguments
+
+- **pack**: a folder in `packs/`. If it is missing, take the pack this conversation is about, or else ask.
+- **radius**: a number on its own, or `--radius N`. In chunks around the spawn point; the area is a square.
+  Default 128, at least 32.
+- Everything else goes to the command as it is. Without `--name`, the world is called `pregen`.
+
+Stop if an argument is none of these. Quote a seed that is text.
+
+## Steps
+
+1. **Is there something to continue?** Look at `.run/<pack>/pregen/` and `.run/<pack>/worlds/`. An unfinished
+   world of this name is continued, so leave out `--seed`. For a finished one, choose another `--name`. Never
+   delete or move a world to make room for the new one.
+2. **Tell the user what it takes**, for each dimension, and the free disk space:
+
+   | Radius | Chunks | Size | Time |
+   |---|---|---|---|
+   | 64 | 16,384 | 0.3 GB | 8 min |
+   | 128 | 65,536 | 1 GB | 25 min |
+   | 256 | 262,144 | 4 GB | 1.5 hours |
+   | 512 | 1,048,576 | 16 GB | 5 hours |
+
+   Only radius 128 was measured, with `lunarshore`. The rest is calculated from it. Then go on without waiting for
+   an answer. Ask first only when the user gave no radius and it would leave less than 5 GB free.
+3. **Uncommitted changes to the pack's mods?** Mention them. The world is made with the pack as it is now, and
+   adding or removing terrain mods later leaves visible borders.
+4. **Run it in the background**, as it takes longer than a normal command may:
+
+   ```bash
+   just pregen <pack> --radius <radius> [the other arguments]
+   ```
+
+   Look at the output once after a few minutes, to see that it generates. Do not start a game meanwhile. If your
+   own time limit ends it, run the same command again: it continues.
+5. **Report** the folder of the world, its seed and centre from `pregen.json`, its size, and that it is played by
+   copying the folder into `saves/`.
+
+## When it fails
+
+- `Run the same command again`, Ctrl-C, or a full disk: the unfinished world is kept, and the same command
+  continues it. Free disk space first if that was the reason; `just clean` lists what can go.
+- Too little memory: tell the user. `PACK_SERVER_MEMORY=6G just pregen ...` allows less for one run.
+- `has no Distant Horizons`: the command needs that mod. Do not add it without asking.
+- Never call a world complete that the command did not call complete.
