@@ -31,6 +31,8 @@ def main_checkout(root: Path) -> Path:
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = ROOT / "packs"
 RUN = ROOT / ".run"
+# Finished worlds of just pregen, by pack. Git ignores them.
+WORLDS = ROOT / "worlds"
 # Worktrees share the downloads, the installed games and the login of the main checkout.
 CACHE = main_checkout(ROOT) / ".cache"
 PERF = ROOT / ".perf"

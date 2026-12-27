@@ -42,7 +42,7 @@ class Leftover:
 
 def clean(slug: str | None, yes: bool) -> None:
     """Lists the leftovers of a pack, or of every pack and removed pack, and deletes them with yes."""
-    if slug is not None and not (core.PACKS / check_slug(slug)).is_dir() and not (core.RUN / slug).is_dir():
+    if slug is not None and not any((p / check_slug(slug)).is_dir() for p in (core.PACKS, core.RUN, core.WORLDS)):
         raise SetupError(f"There is nothing of a pack {slug}.")
     slugs = [slug] if slug else _slugs()
     _delete([leftover for name in slugs for leftover in find(name)], yes, "just clean" + (f" {slug}" if slug else ""))
@@ -112,10 +112,18 @@ def kept(slug: str) -> Iterator[str]:
         yield f"{_name(folder)} ({_size(folder)}): of a removed pack, but not a download"
     if (core.RUN / slug).is_dir():
         yield f"{_name(core.RUN / slug)} ({_size(core.RUN / slug)}): of a removed pack, can hold worlds and quest edits"
+    if (core.WORLDS / slug).is_dir():
+        yield f"{_name(core.WORLDS / slug)} ({_size(core.WORLDS / slug)}): worlds made for a removed pack"
 
 
 def _slugs() -> list[str]:
-    places = [path for place in (core.PACKS, core.RUN) if place.is_dir() for path in place.iterdir() if path.is_dir()]
+    places = [
+        path
+        for place in (core.PACKS, core.RUN, core.WORLDS)
+        if place.is_dir()
+        for path in place.iterdir()
+        if path.is_dir()
+    ]
     return sorted({path.name for path in places if core.SLUG.fullmatch(path.name)})
 
 

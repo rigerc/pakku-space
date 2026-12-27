@@ -65,6 +65,17 @@ def test_downloads_of_a_removed_pack_go_but_other_files_stay(
     assert "kept: packs/played" in capsys.readouterr().out
 
 
+def test_names_the_worlds_of_a_removed_pack_and_keeps_them(
+    make_pack: MakePack, capsys: pytest.CaptureFixture[str]
+) -> None:
+    make_pack()
+    worlds = [put(core.WORLDS / slug / "pregen" / "level.dat") for slug in ("demo", "gone")]
+    clean.clean(None, yes=True)
+    assert all(world.is_file() for world in worlds)
+    output = capsys.readouterr().out
+    assert "kept: worlds/gone" in output and "worlds/demo" not in output
+
+
 def test_leaves_folders_that_are_in_use_or_not_ours(
     make_pack: MakePack, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

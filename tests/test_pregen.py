@@ -14,7 +14,7 @@ import pytest
 from conftest import project
 from test_worlds import compound, make_world, text
 
-from packtools import pregen, worlds
+from packtools import cli, core, pregen, worlds
 from packtools.core import CheckFailed, Pack, SetupError
 
 FULL = "minecraft:full"
@@ -126,13 +126,100 @@ def test_turns_off_turbo_and_keeps_its_other_settings(tmp_path: Path) -> None:
     assert config.read_text() == f"#What generates\n{pregen.TURBO_OFF}\nthreads = 0\n"
 
 
-def test_an_unfinished_world_keeps_its_seed(tmp_path: Path) -> None:
-    assert pregen.chosen_seed(tmp_path, "42") == "42"
-    assert -(2**63) <= int(pregen.chosen_seed(tmp_path, None)) < 2**63
-    pregen.write_record(tmp_path, {"seed": "7"})
-    assert pregen.chosen_seed(tmp_path, None) == pregen.chosen_seed(tmp_path, "7") == "7"
-    with pytest.raises(SetupError, match="seed 7"):
-        pregen.chosen_seed(tmp_path, "8")
+def test_an_unfinished_world_keeps_its_settings(tmp_path: Path) -> None:
+    settings = pregen.Settings
+    # Without a world, the settings of a run that failed do not matter.
+    pregen.write_record(tmp_path, {"seed": "7", "biome": "minecraft:desert", "structures": False})
+    assert pregen.chosen(tmp_path, settings("42")) == settings("42")
+    assert -(2**63) <= int(pregen.chosen(tmp_path, settings()).seed or "") < 2**63
+    make_world(tmp_path / "world")
+    started = settings("7", None, "minecraft:desert", False)
+    for same in (settings(), settings("7"), settings(structures=False), started):
+        assert pregen.chosen(tmp_path, same) == started
+    others = settings("8"), settings(biome="a:b"), settings(structures=True), settings(world_type="minecraft:amplified")
+    for other in others:
+        with pytest.raises(SetupError, match="seed 7, biome minecraft:desert, no structures"):
+            pregen.chosen(tmp_path, other)
+
+
+def test_settings_reach_the_server(tmp_path: Path) -> None:
+    # What is not asked for stays as the pack has it.
+    plain = pregen.server_settings(pregen.Settings("5"))
+    assert plain["level-seed"] == "5" and not {"level-type", "generate-structures"} & set(plain)
+    typed = pregen.server_settings(pregen.Settings("5", "minecraft:flat", structures=False))
+    assert (typed["level-type"], typed["generate-structures"]) == ("minecraft\\:flat", "false")
+
+    settings = pregen.Settings("5", "minecraft:amplified", "mod:deep/moss")
+    assert pregen.server_settings(settings)["level-type"] == "packtools\\:single_biome"
+    pregen.write_biome_pack(tmp_path, settings)
+    folder = tmp_path / "datapacks" / pregen.BIOME_PACK
+    assert (folder / "pack.mcmeta").is_file()
+    preset = json.loads((folder / "data/packtools/worldgen/world_preset/single_biome.json").read_text())
+    assert set(preset["dimensions"]) == {pregen.OVERWORLD, pregen.NETHER, pregen.END}
+    generator = preset["dimensions"][pregen.OVERWORLD]["generator"]
+    assert generator["settings"] == "minecraft:amplified"
+    assert generator["biome_source"] == {"type": "minecraft:fixed", "biome": "mod:deep/moss"}
+
+
+def test_notices_that_minecraft_made_another_world(tmp_path: Path) -> None:
+    def named(value: str) -> tuple[int, bytes]:
+        return 8, text(value)
+
+    source = (10, compound(type=named("minecraft:fixed"), biome=named("minecraft:desert")))
+    generator = (10, compound(settings=named("minecraft:amplified"), biome_source=source))
+    dimensions = (10, compound(**{pregen.OVERWORLD: (10, compound(generator=generator))}))
+    make_world(tmp_path / "world", WorldGenSettings=(10, compound(dimensions=dimensions)))
+    server: Any = FakeServer(tmp_path)
+
+    pregen.require_kind(server, pregen.Settings("5"))
+    pregen.require_kind(server, pregen.Settings("5", "mod:odd"))
+    pregen.require_kind(server, pregen.Settings("5", "minecraft:amplified", "minecraft:desert"))
+    for wrong in (pregen.Settings("5", "minecraft:large_biomes"), pregen.Settings("5", None, "minecraft:plains")):
+        with pytest.raises(pregen.WrongWorld, match="did not get"):
+            pregen.require_kind(server, wrong)
+    server.written = "[WARN]: Failed to parse level-type mod:odd, defaulting to minecraft:normal"
+    with pytest.raises(pregen.WrongWorld, match="no world type mod:odd"):
+        pregen.require_kind(server, pregen.Settings("5", "mod:odd"))
+
+
+def test_an_unknown_biome_fails_at_once(
+    make_pack: Callable[..., Pack], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pack = make_pack()
+
+    class Broken(FakeServer):
+        def __enter__(self) -> Broken:
+            return self
+
+        def __exit__(self, *error: object) -> None:
+            pass
+
+        def wait_until_ready(self) -> None:
+            raise CheckFailed("Server start")
+
+    server = Broken(tmp_path)
+    server.written = "Unbound values in registry ResourceKey[minecraft:root / minecraft:worldgen/biome]: [a:b, mod:no]"
+    monkeypatch.setattr(pregen, "Server", lambda *arguments: server)
+
+    def start(biome: str | None) -> None:
+        pregen.generate(pack, tmp_path, tmp_path / "log", pregen.Settings("5", None, biome), 32, [])
+
+    with pytest.raises(pregen.WrongWorld, match="no biome mod:no"):
+        start("mod:no")
+    # Another reason stays what it is.
+    for biome in (None, "minecraft:desert", "mod:n"):
+        with pytest.raises(CheckFailed, match="Server start"):
+            start(biome)
+
+
+def test_reads_the_settings_from_the_command(make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch) -> None:
+    make_pack()
+    seen: list[Any] = []
+    monkeypatch.setattr(pregen, "pregen", lambda pack, *rest: seen.append(rest))
+    cli.main(["pregen", "demo"])
+    cli.main(["pregen", "demo", "--seed=-5", "--world-type", "amplified", "--biome", "a:b", "--no-structures"])
+    assert seen[0] == ("pregen", pregen.Settings(), 128, [pregen.OVERWORLD])
+    assert seen[1][1] == pregen.Settings("-5", "minecraft:amplified", "a:b", False)
 
 
 def horizons(**changes: Any) -> dict[str, Any]:
@@ -142,8 +229,8 @@ def horizons(**changes: Any) -> dict[str, Any]:
 def test_refuses_what_cannot_work(make_pack: Callable[..., Pack]) -> None:
     pack = make_pack(horizons())
 
-    def valid(name: str = "a", seed: str | None = None, radius: int = 32, dimension: str = pregen.OVERWORLD) -> None:
-        pregen.require_valid(pack, name, seed, radius, [dimension])
+    def valid(name: str = "a", radius: int = 32, dimension: str = pregen.OVERWORLD, **settings: Any) -> None:
+        pregen.require_valid(pack, name, pregen.Settings(**settings), radius, [dimension])
 
     valid(seed="-5")
     valid(seed="two words")
@@ -157,6 +244,13 @@ def test_refuses_what_cannot_work(make_pack: Callable[..., Pack]) -> None:
     for wrong in ("overworld", "a:../b", "a:b\nstop"):
         with pytest.raises(SetupError, match="not a dimension"):
             valid(dimension=wrong)
+        with pytest.raises(SetupError, match="--world-type takes"):
+            valid(world_type=wrong)
+        with pytest.raises(SetupError, match="--biome takes"):
+            valid(biome=wrong)
+    valid(world_type="minecraft:amplified", biome="mod:moss")
+    with pytest.raises(SetupError, match="these world types only"):
+        valid(world_type="minecraft:flat", biome="mod:moss")
     with pytest.raises(SetupError, match="32 or more"):
         valid(radius=31)
     pack = make_pack(project("other"))
@@ -236,10 +330,13 @@ def test_moves_the_finished_world_and_removes_the_server(
     def install(pack: Pack, folder: Path, port: int, settings: dict[str, str], *, fresh: bool) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / ".packtools").touch()
-        assert (settings["level-seed"], settings["max-tick-time"], fresh) == ("5", "-1", False)
+        assert (settings["level-seed"], settings["max-tick-time"]) == ("5", "-1")
+        # What a run without a world left is not worth keeping. A world is.
+        assert fresh != (folder / "world" / "level.dat").exists()
 
     def generate(*arguments: Any) -> list[pregen.Area]:
-        make_world(folder / "world")
+        if not (folder / "world").exists():
+            make_world(folder / "world")
         return [area]
 
     monkeypatch.setattr(pregen, "SPARE_BYTES", 0)
@@ -248,14 +345,36 @@ def test_moves_the_finished_world_and_removes_the_server(
     monkeypatch.setattr(pregen, "generate", generate)
     # A world that fails the check stays where the next run continues it.
     with pytest.raises(CheckFailed, match="not finished"):
-        pregen.pregen(pack, "a", "5", 32, [pregen.OVERWORLD])
-    assert not pack.run_dir("worlds", "a").exists()
-    shutil.rmtree(folder / "world")
+        pregen.pregen(pack, "a", pregen.Settings("5"), 32, [pregen.OVERWORLD])
+    target = core.WORLDS / "demo" / "a"
+    assert not target.exists()
 
     monkeypatch.setattr(pregen, "verify", lambda world, area: None)
-    pregen.pregen(pack, "a", None, 32, [pregen.OVERWORLD])
-    record = json.loads((pack.run_dir("worlds", "a") / pregen.RECORD).read_text())
+    pregen.pregen(pack, "a", pregen.Settings(), 32, [pregen.OVERWORLD])
+    record = json.loads((target / pregen.RECORD).read_text())
     assert (record["seed"], record["areas"][0]["x"]) == ("5", 40)
     assert not folder.exists()
     with pytest.raises(SetupError, match="exists already"):
-        pregen.pregen(pack, "a", None, 32, [pregen.OVERWORLD])
+        pregen.pregen(pack, "a", pregen.Settings(), 32, [pregen.OVERWORLD])
+
+
+def test_a_wrong_world_does_not_stay(make_pack: Callable[..., Pack], monkeypatch: pytest.MonkeyPatch) -> None:
+    pack = make_pack(horizons())
+    folder = pack.run_dir("pregen", "a")
+
+    def install(pack: Pack, folder: Path, *arguments: Any, **options: Any) -> None:
+        folder.mkdir(parents=True)
+        (folder / ".packtools").touch()
+
+    def generate(*arguments: Any) -> list[pregen.Area]:
+        make_world(folder / "world")
+        raise pregen.WrongWorld("another world")
+
+    monkeypatch.setattr(pregen, "SPARE_BYTES", 0)
+    monkeypatch.setattr(pregen.build, "export_if_changed", lambda pack: None)
+    monkeypatch.setattr(pregen, "install_server", install)
+    monkeypatch.setattr(pregen, "generate", generate)
+    with pytest.raises(SetupError, match="another world"):
+        pregen.pregen(pack, "a", pregen.Settings("5"), 32, [pregen.OVERWORLD])
+    # The next run would continue it.
+    assert not folder.exists()

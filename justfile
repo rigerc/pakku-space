@@ -71,7 +71,7 @@ profile-compare slug *options:
 spark-report slug *options:
     @python3 -m packtools spark-report "$@"
 
-# Make a world and generate it in advance with Distant Horizons [--name pregen] [--seed S] [--radius 128] [--dimension minecraft:overworld]
+# Make a world and generate it in advance with Distant Horizons [--name pregen] [--radius 128] [--dimension minecraft:overworld] [--seed S] [--world-type amplified] [--biome minecraft:desert] [--no-structures]
 pregen slug *options:
     @python3 -m packtools pregen "$@"
 

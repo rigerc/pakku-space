@@ -55,6 +55,9 @@ def _signal(process: subprocess.Popen[bytes], number: int) -> None:
         _running.discard(process)
 
 
+BAD_DATA = "Failed to load datapacks, can't proceed with server load"
+
+
 class Game:
     """A game process that writes to a log file and reads commands from stdin."""
 
@@ -121,7 +124,9 @@ class Game:
     def wait_for(self, words: str, timeout: float, what: str, start: int = 0, every: float = 0.25) -> None:
         """Waits until the log contains these words after position start."""
         deadline = time.monotonic() + timeout
-        while words not in self.text()[start:]:
+        while words not in (text := self.text()[start:]):
+            # The mods can keep a server running that has given up.
+            check(BAD_DATA not in text, f"{what}: Minecraft cannot load its data packs.\n{tail(self.log)}")
             exited = self.process.poll()
             check(exited is None, f"{what}: the game exited with code {exited}.\n{tail(self.log)}")
             check(time.monotonic() < deadline, f"{what}: nothing after {timeout:.0f} s.\n{tail(self.log)}")
