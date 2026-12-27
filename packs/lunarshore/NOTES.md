@@ -28,6 +28,7 @@ Imported from `lunarshore-0.1.0-modrinth.mrpack`, built by the `polymerium` proj
 - Just Enough Effect Descriptions and Just Enough Breeding stay, because both have an EMI plugin of their own.
 - Refined Storage has its EMI integration instead of the JEI one. JEIOptimizer went away with JEI. Mezz Config is installed on its own.
 - The creative tabs and the collapsed groups in EMI's item list come from Reliable EMI. EMI++ can do both as well, but its tabs are off by default and it has no groups of its own. Leave its tabs off, or the list gets two tab bars.
+- EMI Structures is left out. Version 0.1.1 analyses every structure when a server starts, which blocked it for 20 to 41 seconds, and has no setting against it. That failed `just test`, and once the server's watchdog stopped the server.
 - Create Sequenced Pager and EMI For Create Stock are on Modrinth only, so the CurseForge export contains their jars. Both are MIT.
 - Regions Unexplored adds biomes. In an existing world they appear only in new chunks, so borders with older terrain can be abrupt.
 - Controlify is client-only. Version 3.0.1 loads a client class on a dedicated server and stops it.

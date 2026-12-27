@@ -3,6 +3,6 @@
 
 Version 0.1.0 for Minecraft 1.21.1, NeoForge 21.1.268, on CurseForge and Modrinth.
 
-372 mods, 2 resource packs, 4 shaders, 1 data pack.
+371 mods, 2 resource packs, 4 shaders, 1 data pack.
 
 [Decisions, licences and known problems](NOTES.md)
