@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import signal
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import FrameType
 
@@ -17,6 +18,7 @@ from . import (
     importer,
     keybinds,
     levels,
+    pakku,
     perf,
     prepare,
     prism,
@@ -35,9 +37,20 @@ TARGETS = ["multiplatform", "modrinth", "curseforge"]
 def main(arguments: list[str]) -> int:
     for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(number, _on_signal)
+    # Pakku's own arguments are not for this parser.
+    if arguments[:1] == ["pakku"] and len(arguments) > 1:
+        return _guarded(lambda: pakku.run(arguments[1], arguments[2:]))
     options = _parser().parse_args(arguments)
+    code = _guarded(lambda: _run(options))
+    if options.command == "check" and code != 0:
+        # Last and on stdout, so that a shortened output still has the result.
+        say(f"[{options.slug}] FAILED.")
+    return code
+
+
+def _guarded(action: Callable[[], int]) -> int:
     try:
-        return _run(options)
+        return action()
     except CheckFailed as error:
         print(f"FAILED: {error}", file=sys.stderr)
         return 1

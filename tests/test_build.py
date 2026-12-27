@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import zipfile
 from collections.abc import Callable
 from typing import Any
@@ -8,7 +9,9 @@ from typing import Any
 import pytest
 from conftest import JAR, project
 
-from packtools.build import archive_path, unexported, verify_archives, verify_lock
+from packtools import cli
+from packtools.build import archive_path, report, static, unexported, verify_archives, verify_lock
+from packtools.busy import state_dir
 from packtools.core import CheckFailed, Pack
 
 MakePack = Callable[..., Pack]
@@ -108,3 +111,45 @@ def test_files_in_a_client_override_folder_count_as_exported(make_pack: MakePack
     (pack.dir / ".pakku/client-overrides").mkdir(parents=True)
     (pack.dir / ".pakku/client-overrides/options.txt").touch()
     assert unexported(pack) == []
+
+
+@pytest.mark.parametrize(("folder", "wrong"), [("1030/4302", True), ("10304/302", False)])
+def test_a_wrong_curseforge_address_is_noted(make_pack: MakePack, folder: str, wrong: bool) -> None:
+    raw = project("advanced-weather")
+    raw["files"][0] |= {"id": "10304302", "url": f"https://edge.forgecdn.net/files/{folder}/a.jar"}
+    notes = verify_lock(make_pack(raw))
+    assert ["wrong CurseForge address" in note for note in notes] == [True] * wrong
+
+
+def test_the_report_hides_notes_that_the_last_commit_had(
+    make_pack: MakePack, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def on_modrinth(name: str) -> dict[str, Any]:
+        raw = project(name)
+        return {**raw, "files": raw["files"][1:]}
+
+    pack = make_pack(on_modrinth("old"))
+    identity = ("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false")
+    for command in (("init", "-q"), ("add", "."), (*identity, "commit", "-qm", "x")):
+        subprocess.run(["git", "-C", str(pack.dir), *command], check=True)
+    pack = make_pack(on_modrinth("old"), on_modrinth("new"))
+    report(pack, verify_lock(pack), ["other"])
+    first, second, last = capsys.readouterr().out.splitlines()
+    assert first.startswith("  note: new was not found on curseforge") and second == "  note: other"
+    assert last.startswith("[demo] PASSED. 2 projects. Notes that the last commit had too: 1, listed in ")
+    assert "old was not found" in (state_dir("demo") / "notes.txt").read_text()
+
+
+def test_a_check_reads_the_pack_after_its_turn_came(make_pack: MakePack) -> None:
+    pack = make_pack(project("old"))
+    assert pack.projects
+    make_pack(project("new", files=[]))
+    with pytest.raises(CheckFailed, match="new: no file"):
+        static(pack)
+
+
+def test_the_last_line_of_a_failed_check_says_so(make_pack: MakePack, capsys: pytest.CaptureFixture[str]) -> None:
+    make_pack(project("jei", files=[]))
+    assert cli.main(["check", "demo"]) == 1
+    output = capsys.readouterr()
+    assert output.out.splitlines()[-1] == "[demo] FAILED." and "jei: no file" in output.err

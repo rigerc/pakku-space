@@ -14,6 +14,11 @@ if [[ ! "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || [ ! -d "$root/packs/$slug" ]; then
     exit 2
 fi
 
+# Waits for other commands on this pack, and reports what changed. It runs this script again for Pakku itself.
+if [ -z "${PACKTOOLS_DIRECT:-}" ]; then
+    PYTHONPATH="$root/scripts" exec python3 -m packtools pakku "$slug" "$@"
+fi
+
 # The key goes to Pakku through its environment, never on a command line.
 # In a Git worktree, the checkout that it belongs to. It has the key.
 common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$root/.git")"

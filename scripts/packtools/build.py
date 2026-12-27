@@ -5,14 +5,30 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import re
 import shutil
 import subprocess
 import zipfile
 from pathlib import Path
 from typing import Any, cast
 
-from . import readme
-from .core import PACKS, ROOT, TEMPLATE, TYPE_PATHS, Pack, Project, SetupError, check, check_slug, file_hash, say
+from . import leaks, readme, requirements
+from .busy import hold, state_dir
+from .core import (
+    DIRECT,
+    PACKS,
+    ROOT,
+    TEMPLATE,
+    TYPE_PATHS,
+    Pack,
+    Project,
+    SetupError,
+    check,
+    check_slug,
+    file_hash,
+    say,
+)
 
 DEFAULT_MC = "1.21.1"
 DEFAULT_LOADER = "neoforge=21.1.268"
@@ -41,6 +57,7 @@ def create(slug: str, mc: str, loader: tuple[str, str], target: str, *, name: st
         shutil.copytree(TEMPLATE, directory)
         result = subprocess.run(
             command,
+            env={**os.environ, DIRECT: "1"},
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -61,14 +78,43 @@ def create(slug: str, mc: str, loader: tuple[str, str], target: str, *, name: st
 
 def static(pack: Pack) -> None:
     """Updates the readme, then downloads, exports and verifies the pack."""
-    # First, so that a pack whose checks fail has a readme too.
-    readme.write(pack)
-    notes = verify_lock(pack)
-    fetch(pack)
-    export(pack)
-    notes += unexported(pack)
-    for note in notes:
+    with hold(pack.slug):
+        pack.reload()
+        # First, so that a pack whose checks fail has a readme too.
+        readme.write(pack)
+        notes = verify_lock(pack)
+        secrets, others = leaks.find(pack)
+        _fail_on(secrets, f"{pack.slug}: these look like secrets or account data", leaks.advice(pack))
+        fetch(pack)
+        _fail_on(requirements.missing(pack), f"{pack.slug}: required mods are missing")
+        export(pack)
+        report(pack, notes, others + unexported(pack))
+
+
+def report(pack: Pack, lock_notes: list[str], others: list[str]) -> None:
+    """Prints the notes that the last commit did not have, and the result as the last line."""
+    known = _committed_notes(pack)
+    new = [note for note in lock_notes if note not in known] + others
+    for note in new:
         say(f"  note: {note}")
+    file = state_dir(pack.slug) / "notes.txt"
+    file.write_text("".join(f"{note}\n" for note in lock_notes + others))
+    hidden = len(lock_notes) + len(others) - len(new)
+    more = f" Notes that the last commit had too: {hidden}, listed in {os.path.relpath(file, ROOT)}" if hidden else ""
+    say(f"[{pack.slug}] PASSED. {len(pack.projects)} projects.{more}")
+
+
+def _committed_notes(pack: Pack) -> set[str]:
+    """The notes about the lock file in the last commit. None if there is no such file."""
+    committed = Pack(pack.slug)
+    for attribute, name in (("lock", "pakku-lock.json"), ("config", "pakku.json")):
+        result = subprocess.run(
+            ["git", "-C", str(pack.dir), "show", f"HEAD:./{name}"], capture_output=True, check=False
+        )
+        if result.returncode != 0:
+            return set()
+        setattr(committed, attribute, json.loads(result.stdout))
+    return set(lock_findings(committed)[1])
 
 
 def verify_lock(pack: Pack) -> list[str]:
@@ -94,10 +140,28 @@ def lock_findings(pack: Pack) -> tuple[list[str], list[str]]:
         elif len({f["file_name"] for f in project.files}) > 1:
             names = ", ".join(f"{f['type']}: {f['file_name']}" for f in project.files)
             notes.append(f"{project.name} has a different file on each platform ({names}).")
+        if _address_is_wrong(project):
+            notes.append(
+                f"{project.name} has a wrong CurseForge address, by a bug in Pakku, so it cannot be downloaded there. "
+                f"To take it from Modrinth alone, remove it and run: bin/pakku {pack.slug} add prj --mr=<name>"
+            )
     return problems, notes
 
 
+def _address_is_wrong(project: Project) -> bool:
+    """CurseForge splits a file's number into thousands and the rest. Pakku splits it after four digits."""
+    file = project.file_on("curseforge") or {}
+    match = re.search(r"/files/(\d+)/(\d+)/", file.get("url") or "")
+    return match is not None and (int(match[1]), int(match[2])) != divmod(int(file["id"]), 1000)
+
+
 def fetch(pack: Pack) -> None:
+    with hold(pack.slug):
+        pack.reload()
+        _fetch(pack)
+
+
+def _fetch(pack: Pack) -> None:
     # --shelve moves unknown files to .pakku/shelf. Without it Pakku deletes them.
     pack.pakku("fetch", "--shelve")
     problems = []
@@ -105,7 +169,8 @@ def fetch(pack: Pack) -> None:
         folder = pack.dir / pack.folder(project.type)
         paths = [path for f in project.files for path in folder.rglob(f["file_name"]) if path.is_file()]
         if not paths:
-            problems.append(f"{project.name}: not downloaded")
+            why = " (Pakku has a wrong CurseForge address for it)" if _address_is_wrong(project) else ""
+            problems.append(f"{project.name}: not downloaded{why}")
         elif not any(file_hash(path, "sha1") in project.sha1s for path in paths):
             problems.append(f"{project.name}: the file does not match the lock file")
     _fail_on(problems, f"{pack.slug}: the downloads have problems")
@@ -118,6 +183,12 @@ def archive_path(pack: Pack, kind: str) -> Path:
 
 
 def export(pack: Pack) -> None:
+    with hold(pack.slug):
+        pack.reload()
+        _export(pack)
+
+
+def _export(pack: Pack) -> None:
     kinds = [*pack.platforms, "serverpack"]
     for kind in kinds:
         archive_path(pack, kind).unlink(missing_ok=True)
@@ -238,5 +309,5 @@ def _own_files(pack: Pack) -> set[str]:
     return {file_hash(path, "sha1") for folder in folders for path in folder.rglob("*") if path.is_file()}
 
 
-def _fail_on(problems: list[str], title: str) -> None:
-    check(not problems, f"{title}:\n  " + "\n  ".join(problems))
+def _fail_on(problems: list[str], title: str, advice: str = "") -> None:
+    check(not problems, f"{title}:\n  " + "\n  ".join(problems) + advice)

@@ -14,8 +14,9 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from . import readme
+from . import leaks, readme
 from .build import create, lock_findings
+from .busy import hold
 from .core import TYPE_PATHS, CheckFailed, Pack, SetupError, check, inside, say, unpack
 from .jvm import CLIENT_FILE, DEFAULT_HEAP, SERVER_FILE, heap_mb
 
@@ -79,7 +80,7 @@ def import_pack(slug: str, file: Path, target: str) -> None:
         archive = zipfile.ZipFile(file.expanduser())
     except (OSError, zipfile.BadZipFile) as error:
         raise SetupError(f"Cannot read {file}: {error}") from error
-    with archive:
+    with archive, hold(slug):
         source = read_source(archive)
         name = re.sub(r'[\\/:*?"<>|\s]+', " ", source.name).strip(" .-") or slug
         version = re.sub(r"[^\w.+-]+", "-", source.version).strip(".-") or "0.1.0"
@@ -176,6 +177,12 @@ def _report(pack: Pack, source: Source, copied: int, bundled: list[str]) -> None
         say(f"  note: {note}")
     problems += [f"{entry}: not imported" for entry in missing]
     problems += [f"{path}: bundled in the archive, not copied" for path in bundled]
+    secrets, others = leaks.find(pack)
+    for note in others:
+        say(f"  note: {note}")
+    if secrets:
+        found = "\n  ".join(secrets)
+        say(f"These look like secrets or account data, so do not commit them yet:\n  {found}{leaks.advice(pack)}")
     if problems:
         raise CheckFailed(
             f"packs/{pack.slug} was created, but is not complete:\n  "
@@ -184,4 +191,5 @@ def _report(pack: Pack, source: Source, copied: int, bundled: list[str]) -> None
             "If Pakku cannot add it, for example because it is made for another Minecraft version, put the file in "
             f"packs/{pack.slug}/.pakku/overrides/mods/ or resourcepacks/ there, if its licence allows that."
         )
+    check(not secrets, f"packs/{pack.slug} was created, but has secrets or account data. See above.")
     say(f"Next: just check {pack.slug}")

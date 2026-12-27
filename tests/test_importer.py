@@ -152,3 +152,16 @@ def test_java_options_of_the_archive_replace_the_default(tmp_path: Path, pakku: 
     source = archive(tmp_path / "a", importer.MODRINTH, MODRINTH, f"overrides/{SERVER_FILE}")
     import_pack("demo", source, "modrinth")
     assert (Pack("demo").dir / ".pakku/server-overrides" / SERVER_FILE).read_text() == f"overrides/{SERVER_FILE}"
+
+
+def test_secrets_of_the_archive_fail_the_import(
+    tmp_path: Path, pakku: Make, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pakku(project("jei"))
+    source = archive(tmp_path / "a", importer.MODRINTH, MODRINTH)
+    with zipfile.ZipFile(source, "a") as file:
+        file.writestr("overrides/config/web.json", '{"password": "hunter22"}')
+    with pytest.raises(CheckFailed, match="has secrets"):
+        import_pack("demo", source, "modrinth")
+    output = capsys.readouterr().out
+    assert "config/web.json: password" in output and "hunter22" not in output
