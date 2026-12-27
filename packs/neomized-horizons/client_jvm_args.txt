@@ -1,0 +1,2 @@
+# Java options for 'just client' and the client tests. Exports cannot contain them, so players set their own.
+-Xmx10G

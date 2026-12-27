@@ -5,12 +5,14 @@ import json
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 from conftest import project
 
 from packtools import prism, prism_sync
 from packtools.core import Pack, SetupError
+from packtools.instance import client_files
 from packtools.prism_sync import STATE, Shipped, compare
 
 MODS = "mods/a-1.jar", "mods/a-2.jar"
@@ -243,6 +245,26 @@ def test_a_curseforge_pack_gets_what_its_export_names(make_pack: Callable[..., P
     pack.reload()
     prism_sync.sync(pack)
     assert written(game) == {"mods/both.jar": "both", "mods/server.jar": "server", "config/a": "1"}
+
+
+def test_finds_a_jar_that_pakku_saved_under_its_other_name(make_pack: Callable[..., Pack]) -> None:
+    def file(platform: str, name: str, sha1: str) -> dict[str, Any]:
+        return {"type": platform, "file_name": name, "hashes": {"sha1": sha1}}
+
+    renamed = project("a", files=[file("curseforge", "a-1.jar", "1"), file("modrinth", "a+1.jar", "1")])
+    pack = make_pack(renamed, lock={"target": "curseforge"})
+    (pack.dir / "mods").mkdir()
+    (pack.dir / "mods" / "a+1.jar").write_text("a")
+    archive = prism_sync.archive_path(pack, "curseforge")
+    archive.parent.mkdir(parents=True)
+    zipfile.ZipFile(archive, "w").close()
+    with client_files(pack) as files:
+        assert list(files) == ["mods/a-1.jar"]
+    # Another version is not the same file.
+    other = project("a", files=[file("curseforge", "a-1.jar", "1"), file("modrinth", "a+1.jar", "2")])
+    pack = make_pack(other, lock={"target": "curseforge"})
+    with pytest.raises(SetupError, match=r"a-1\.jar is not downloaded"), client_files(pack):
+        pass
 
 
 def test_versions_are_only_written_if_they_changed(tmp_path: Path) -> None:

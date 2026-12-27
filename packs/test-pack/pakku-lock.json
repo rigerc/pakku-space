@@ -248,6 +248,67 @@
             ]
         },
         {
+            "pakku_id": "40xhpWtKh1oguskP",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "curseforge": "balm",
+                "modrinth": "balm"
+            },
+            "name": {
+                "curseforge": "Balm",
+                "modrinth": "Balm"
+            },
+            "id": {
+                "curseforge": "531761",
+                "modrinth": "MBAkmtvl"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "balm-neoforge-1.21.1-21.0.68.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10032/224/balm-neoforge-1.21.1-21.0.68.jar",
+                    "id": "10032224",
+                    "parent_id": "531761",
+                    "hashes": {
+                        "sha1": "be8a1146d9d551edb115096c3045711360775fb0",
+                        "md5": "19bbfcd94fb876e0f90f49861b718b14"
+                    },
+                    "required_dependencies": [],
+                    "size": 786009,
+                    "date_published": "2026-12-04T11:29:32.270Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "balm-neoforge-1.21.1-21.0.68.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/b9HO7oBA/balm-neoforge-1.21.1-21.0.68.jar",
+                    "id": "b9HO7oBA",
+                    "parent_id": "MBAkmtvl",
+                    "hashes": {
+                        "sha512": "a581c766b6a286e8534f7a5a18d12850e24f7665daa4a74c39bfb44c44cc93ba2b1e6f8ee3ef621040fde4436f17ab15a43741668eeee8f1b4774e0a99a0c760",
+                        "sha1": "be8a1146d9d551edb115096c3045711360775fb0"
+                    },
+                    "required_dependencies": [],
+                    "size": 786009,
+                    "date_published": "2026-12-04T11:29:01.351788Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "vlNU1Q0ssrrEOTRq",
             "type": "MOD",
             "side": "BOTH",
@@ -502,6 +563,74 @@
                     "required_dependencies": [],
                     "size": 30530,
                     "date_published": "2026-12-18T16:27:12.640Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "WmQ5jxPR88Y74nl1",
+            "pakku_links": [
+                "40xhpWtKh1oguskP"
+            ],
+            "type": "MOD",
+            "side": "CLIENT",
+            "slug": {
+                "curseforge": "default-options",
+                "modrinth": "default-options"
+            },
+            "name": {
+                "curseforge": "Default Options",
+                "modrinth": "Default Options"
+            },
+            "id": {
+                "curseforge": "232131",
+                "modrinth": "WEg59z5b"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "defaultoptions-neoforge-1.21.1-21.1.8.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/8498/229/defaultoptions-neoforge-1.21.1-21.1.8.jar",
+                    "id": "8498229",
+                    "parent_id": "232131",
+                    "hashes": {
+                        "sha1": "d682687ec41236092c5206a21e2ed34bdb7f6b79",
+                        "md5": "54c2d449be5555c5dbb2cdb1b20ad81c"
+                    },
+                    "required_dependencies": [
+                        "531761"
+                    ],
+                    "size": 105507,
+                    "date_published": "2026-07-24T06:56:02.980Z"
+                },
+                {
+                    "type": "modrinth",
+                    "file_name": "defaultoptions-neoforge-1.21.1-21.1.8.jar",
+                    "mc_versions": [
+                        "1.21.1"
+                    ],
+                    "loaders": [
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/WEg59z5b/versions/1zt17WsC/defaultoptions-neoforge-1.21.1-21.1.8.jar",
+                    "id": "1zt17WsC",
+                    "parent_id": "WEg59z5b",
+                    "hashes": {
+                        "sha512": "29f66777068d92b1e149630d569441e5176ac40ec5cb4ee6c63c565aa7d475587a5097f59c433d69a39fd238b64902e2ba742b30c26419de901c86a3300b848e",
+                        "sha1": "d682687ec41236092c5206a21e2ed34bdb7f6b79"
+                    },
+                    "required_dependencies": [
+                        "MBAkmtvl"
+                    ],
+                    "size": 105507,
+                    "date_published": "2026-07-24T06:56:35.955822Z"
                 }
             ]
         },
