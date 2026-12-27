@@ -28,7 +28,6 @@
         "creatorsword.keybinds.keybind.rotate_cogwheel",
         "key.analogleverdrag.gear_reverse",
         "key.back",
-        "key.buildinggadgets2.range",
         "key.chat",
         "key.chromeware.capri_rotate",
         "key.create_aeronautics_toolgun.open_menu",
@@ -98,10 +97,6 @@
     },
     {
       "actions": [
-        "key.buildinggadgets2.range",
-        "key.buildinggadgets2.settings_menu",
-        "key.buildinggadgets2.undo",
-        "key.buildinggadgets2.anchor",
         "creatorsword.keybinds.keybind.rotate_cogwheel",
         "create_radar.key.binocular.use",
         "create_radar.key.binocular.fire",
@@ -173,10 +168,6 @@
     },
     {
       "actions": [
-        "key.buildinggadgets2.range",
-        "key.buildinggadgets2.settings_menu",
-        "key.buildinggadgets2.undo",
-        "key.buildinggadgets2.anchor",
         "creatorsword.keybinds.keybind.rotate_cogwheel",
         "create_radar.key.binocular.use",
         "create_radar.key.binocular.fire",
