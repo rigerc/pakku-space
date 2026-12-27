@@ -48,12 +48,12 @@ def write_options(file: Path, options: list[str]) -> None:
     file.write_text("".join(f"{quoted(option)}\n" for option in options))
 
 
-def heap_mb(options: list[str]) -> int:
-    """The memory limit. Like Java, this takes the last one."""
-    limit = [option for option in options if option.startswith("-Xmx")][-1]
-    match = re.fullmatch(r"-Xmx(\d+)([kmg])", limit, re.IGNORECASE)
+def heap_mb(options: list[str], flag: str = "-Xmx") -> int:
+    """The memory limit, or the start size with -Xms. Like Java, this takes the last one."""
+    limit = [option for option in options if option.startswith(flag)][-1]
+    match = re.fullmatch(rf"{flag}(\d+)([kmg])", limit, re.IGNORECASE)
     if match is None:
-        raise SetupError(f"Write the memory limit like -Xmx10G or -Xmx1536M, not '{limit}'.")
+        raise SetupError(f"Write the memory limit like {flag}10G or {flag}1536M, not '{limit}'.")
     amount, unit = int(match[1]), match[2].lower()
     return {"k": amount // 1024, "m": amount, "g": amount * 1024}[unit]
 

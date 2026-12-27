@@ -49,7 +49,7 @@ New packs allow the server and the client 10 GB each. Change that, or add other 
 | File in `packs/<slug>/` | Used by |
 |---|---|
 | `.pakku/server-overrides/user_jvm_args.txt` | Every server run here, and people who install your server pack |
-| `client_jvm_args.txt` | `just client` and the client tests. Exports cannot contain it, so players set their own memory |
+| `client_jvm_args.txt` | `just client`, `just prism-launch` and the client tests. Exports cannot contain it, so players set their own memory |
 
 To allow less for one run: `PACK_SERVER_MEMORY=4G PACK_CLIENT_MEMORY=6G just test my-pack`. Tests refuse to start when the allowed memory is not free.
 
@@ -159,7 +159,9 @@ just prism-launch my-pack
 
 An update keeps your worlds and the mods you added yourself. It replaces the pack's mods and every other file the pack ships, so copy config changes you made in Prism into the pack first. If a pack ships `options.txt` or `servers.dat`, each update resets your settings or server list.
 
-Prism is found on the `PATH` or as `~/Applications/PrismLauncher*.AppImage`. Set `PRISM_BIN` to use another command, and `PRISM_DIR` if its data is not in `~/.local/share/PrismLauncher`. Memory and Java options come from Prism's own settings.
+Prism is found on the `PATH` or as `~/Applications/PrismLauncher*.AppImage`. Set `PRISM_BIN` to use another command, and `PRISM_DIR` if its data is not in `~/.local/share/PrismLauncher`.
+
+`just prism-launch` puts the memory and Java options from `client_jvm_args.txt` in the instance's settings, and replaces what you set there. If they have to change while Prism is open, it asks you to close Prism first. The play button in Prism uses the options that are in the instance at that moment.
 
 ## Agent setup
 
