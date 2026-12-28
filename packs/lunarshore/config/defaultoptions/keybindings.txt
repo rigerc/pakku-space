@@ -66,11 +66,6 @@ key_key.sophisticatedbackpacks.toggle_upgrade_1:key.keyboard.z:ALT
 key_key.hypertube.tube_escape:key.keyboard.left.shift:
 key_keyinfo.copycats.fill_copycat:key.keyboard.left.alt:
 key_key.toastcontrol.clear:key.keyboard.delete:
-key_key.buildinggadgets2.settings_menu:key.keyboard.g:
-key_key.buildinggadgets2.undo:key.keyboard.u:
-key_key.buildinggadgets2.anchor:key.keyboard.h:
-key_key.buildinggadgets2.range:key.keyboard.r:
-key_key.prone_was_pressed.prone:key.keyboard.caps.lock:
 key_key.curios.open.desc:key.keyboard.g:ALT
 key_create_tweaked_controllers.keybind.mouse_focus:key.keyboard.left.alt:
 key_create_tweaked_controllers.keybind.mouse_reset:key.keyboard.r:
